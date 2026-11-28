@@ -13,6 +13,25 @@
   --hero-wash: linear-gradient(180deg, #e8f7fc 0%, var(--body-color) 42%);
 }
 
+/* Dark trial palette: light text on deep navy, brighter cyan accents.
+   Title/body text stay at least AA against --body-color / --container-color. */
+body.dark-theme {
+  --first-color: #5cc8ef;
+  --button-hover-bg: #3eb6e0;
+  --first-color-second: #0d1f33;
+  --first-color-alt: #8ad8f4;
+  --first-color-lighter: #1a3a55;
+  --title-color: #f4fbfe;
+  --navy: #071422;
+  --text-color: #c5d5e0;
+  --text-color-light: #9db0bf;
+  --body-color: #071422;
+  --container-color: #0f2438;
+  --input-color: #143049;
+  --border-color: rgba(255, 255, 255, 0.14);
+  --hero-wash: linear-gradient(180deg, #071422 0%, var(--body-color) 48%);
+}
+
 .home.section {
   padding-bottom: 1.25rem;
 }
@@ -782,8 +801,9 @@ body {
   }
 }
 
-/* a11y (WCAG 1.4.3): white on --first-color is 2.37:1. Navy text on the
-   accent matches the case-tabs fix in PR #8. */
+/* a11y (WCAG 1.4.3): white on light-theme --first-color is 2.37:1. Navy text
+   on the accent matches the case-tabs fix in PR #8. In dark theme the accent
+   is brighter (#5cc8ef), so navy text still clears 4.5:1. */
 .button,
 .button--ghost:hover {
   color: var(--navy);
@@ -791,8 +811,17 @@ body {
 .button--ghost {
   color: var(--title-color);
 }
-/* White on --first-color is below 4.5:1; kept by request for the hero Resume
-   button. Hover stays on the darker accent so white text never sits on #5cc8ef. */
+body.dark-theme .button--ghost {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: var(--title-color);
+}
+body.dark-theme .button--ghost:hover {
+  background: var(--first-color-lighter);
+  color: var(--title-color);
+}
+/* Hero Resume: white text. In light mode hover uses the darker accent.
+   In dark mode the resting accent is already light, so both states use a
+   deeper cyan so white text stays readable. */
 .button.button--light-text,
 .button.button--light-text:hover {
   color: #fff;
@@ -800,12 +829,21 @@ body {
 .button.button--light-text:hover {
   background-color: var(--first-color-alt);
 }
+body.dark-theme .button.button--light-text {
+  /* White on #12739a is ~5.3:1 (AA). Lighter cyan fails AA for white text. */
+  background-color: #12739a;
+  color: #fff;
+}
+body.dark-theme .button.button--light-text:hover {
+  background-color: #0e668c;
+  color: #fff;
+}
 /* --first-color-alt (#1689b5) with navy text is 4.25:1; use the lighter
-   lighter accent for hover (navy on #5cc8ef is 8.9:1+). */
-
+   accent for light-theme hover (navy on #5cc8ef is 8.9:1+). */
+body:not(.dark-theme) .button:not(.button--ghost):hover {
   background-color: var(--button-hover-bg);
 }
-/* Text that was #29b5e8 (2.32:1 on light surfaces) uses the navy title color. */
+/* Text that was #29b5e8 (2.32:1 on light surfaces) uses the title color. */
 .section__subtitle,
 #projects .section__subtitle,
 .project-group__label,
@@ -817,13 +855,6 @@ body {
 .fold__toggle,
 .bx-kicker {
   color: var(--title-color);
-}
-
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
 }
 .project-tile__kicker,
 .impact__kicker {

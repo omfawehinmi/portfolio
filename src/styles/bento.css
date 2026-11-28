@@ -1974,3 +1974,95 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-size: 0.62rem;
   color: #0f7a4c;
 }
+
+/*========== Dark theme contrast retunes ==========*/
+body.dark-theme .bx-tile {
+  border-color: rgba(255, 255, 255, 0.12);
+  background: var(--container-color);
+}
+
+body.dark-theme .bx-lead {
+  background: linear-gradient(180deg, #10263f, var(--container-color) 70%);
+  border-color: var(--first-color);
+}
+
+body.dark-theme .bx-kicker,
+body.dark-theme p.bx-subhead,
+body.dark-theme .bx-fig figcaption,
+body.dark-theme .bx-morehead {
+  color: var(--title-color) !important;
+}
+
+body.dark-theme .bx-svgprev {
+  background: transparent;
+}
+
+body.dark-theme .bx-big img {
+  background: var(--container-color);
+}
+
+body.dark-theme .bx-fig .bx-svg,
+body.dark-theme .bx-fig svg {
+  filter: none;
+}
+
+body.dark-theme .bx-dbtab {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: #10263f;
+  color: var(--title-color);
+}
+
+body.dark-theme .bx-dbtab.is-active,
+body.dark-theme .bx-dbtab:hover,
+body.dark-theme .bx-dbtab:focus-visible {
+  border-color: var(--first-color);
+  background: #1a3a55;
+}
+
+body.dark-theme .bx-node-pop {
+  background: #0f2438;
+  border-color: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
+
+body.dark-theme .bx-node-pop strong {
+  color: #f4fbfe;
+}
+
+body.dark-theme .bx-node-pop span {
+  color: #c5d5e0;
+}
+
+body.dark-theme .bx-dialog .services__modal-close {
+  background: var(--first-color-lighter);
+  color: #f4fbfe;
+}
+
+body.dark-theme .bx-roles__table {
+  color: #c5d5e0;
+}
+
+body.dark-theme .bx-roles__table code {
+  color: #f4fbfe;
+}
+
+body.dark-theme .bx-roles__group td {
+  color: #9db0bf;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+}
+
+body.dark-theme .bx-roles__wh {
+  color: #6ee7b7;
+}
+
+@media (min-width: 1024px) {
+  body.dark-theme .bx-rail__list:hover,
+  body.dark-theme .bx-rail__list:focus-within {
+    background: rgba(15, 36, 56, 0.96);
+    border-color: rgba(255, 255, 255, 0.12);
+  }
+
+  body.dark-theme .bx-rail__link {
+    color: var(--title-color);
+  }
+}
