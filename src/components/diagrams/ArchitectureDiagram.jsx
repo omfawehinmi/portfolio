@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react'
 import { DIAG } from '../../data/architecture.js'
 import { noteFor, tableNote } from '../../data/nodeNotes.js'
 import {
+  applyDiagramTheme,
   dAirflow,
   dTerraform,
   dDatabase,
@@ -43,8 +44,16 @@ export default function ArchitectureDiagram({
 }) {
   const [markup, setMarkup] = useState('')
   const [pop, setPop] = useState(null)
+  const [dark, setDark] = useState(() => document.body.classList.contains('dark-theme'))
   const hostRef = useRef(null)
   const popRef = useRef(null)
+
+  useLayoutEffect(() => {
+    const sync = () => setDark(document.body.classList.contains('dark-theme'))
+    const observer = new MutationObserver(sync)
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] })
+    return () => observer.disconnect()
+  }, [])
 
   useLayoutEffect(() => {
     const build = builders[kind]
@@ -54,6 +63,7 @@ export default function ArchitectureDiagram({
     }
     let cancelled = false
     const render = () => {
+      applyDiagramTheme(dark)
       if (!cancelled) setMarkup(build(tall, inst, variant ?? dbId))
     }
     if (document.fonts && document.fonts.ready) {
@@ -64,7 +74,7 @@ export default function ArchitectureDiagram({
     return () => {
       cancelled = true
     }
-  }, [kind, tall, inst, dbId, variant])
+  }, [kind, tall, inst, dbId, variant, dark])
 
   useLayoutEffect(() => {
     const host = hostRef.current

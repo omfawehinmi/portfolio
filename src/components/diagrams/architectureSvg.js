@@ -3,10 +3,10 @@ import { ERD_MODELS } from '../../data/erdModels.js'
 // Flat architecture diagrams. Object names are real structural names from the
 // platform repos (see README SOURCES). Do not invent names.
 // Visual language: Liam ERD Style A (green accent) for ALL diagrams - process
-// flows and ERDs share chrome (white cards, soft shadows, gray borders, green
-// accent). Process flows keep flow structure (not table/column ERD layout).
-// Light-mode only. Page chrome / cards / nav stay on site tokens.
-/* Liam Style A - shared by process flows + ERDs */
+// flows and ERDs share chrome. Process flows keep flow structure (not
+// table/column ERD layout). applyDiagramTheme(dark) retunes fills/ink for
+// light or dark page chrome while keeping contrast readable.
+/* Liam Style A - shared by process flows + ERDs (mutated by theme) */
 const LIAM={
   green:'#12b76a',
   soft:'rgba(18,183,106,0.12)',
@@ -30,15 +30,51 @@ const C={
   panel:'transparent',
   soft:LIAM.header,
   node:'#ffffff',
+  hero:'#f4fbf7',
   disc:LIAM.header,
+  onInk:'#ffffff',
+  shadow:'#101828',
+  shadowOp:'0.10',
+  shadowOpH:'0.14',
 };
-/* Zone chrome = Liam ERD cards: white fill, 1px gray border; green only on hero nodes */
+/* Zone chrome = Liam ERD cards; green only on hero nodes */
 const Z={
   data:{f:'#ffffff',s:LIAM.border,k:'#0f7a4c',n:'Snowflake data and catalogs',tint:'#ffffff'},
   agent:{f:'#ffffff',s:LIAM.border,k:'#0f7a4c',n:'MCP and agents',tint:'#ffffff'},
   sec:{f:'#ffffff',s:LIAM.border,k:LIAM.schema,n:'Roles and access',tint:'#ffffff'},
   src:{f:'#ffffff',s:LIAM.border,k:'#0f6b4c',n:'Sources and scheduling',tint:'#ffffff'}
 };
+
+const LIGHT_THEME={
+  liam:{green:'#12b76a',soft:'rgba(18,183,106,0.12)',header:'#f3f5f8',border:'#e2e5eb',type:'#9aa3b2',ink:'#1a1f2c',conn:'#98a2b3',schema:'#6b7280'},
+  c:{tint:'#e8f8ef',accInk:'#0f7a4c',node:'#ffffff',hero:'#f4fbf7',onInk:'#ffffff',shadow:'#101828',shadowOp:'0.10',shadowOpH:'0.14'},
+  zoneK:'#0f7a4c',
+  zoneSrcK:'#0f6b4c',
+};
+const DARK_THEME={
+  // Deep navy nodes, near-white ink, brighter green accent for AA on dark.
+  liam:{green:'#34d399',soft:'rgba(52,211,153,0.18)',header:'#1a3a55',border:'#2f4b66',type:'#8fa3b5',ink:'#f4fbfe',conn:'#7d93a8',schema:'#9db0bf'},
+  c:{tint:'#0f2e24',accInk:'#6ee7b7',node:'#143049',hero:'#0f2e24',onInk:'#071422',shadow:'#000000',shadowOp:'0.45',shadowOpH:'0.55'},
+  zoneK:'#6ee7b7',
+  zoneSrcK:'#6ee7b7',
+};
+
+let DIAGRAM_DARK=false;
+export function applyDiagramTheme(dark){
+  DIAGRAM_DARK=!!dark;
+  const t=DIAGRAM_DARK?DARK_THEME:LIGHT_THEME;
+  Object.assign(LIAM,t.liam);
+  C.ink=LIAM.ink;C.sub=LIAM.schema;C.line=LIAM.border;C.conn=LIAM.conn;C.acc=LIAM.green;
+  C.tint=t.c.tint;C.accInk=t.c.accInk;C.dark=LIAM.ink;C.soft=LIAM.header;
+  C.node=t.c.node;C.hero=t.c.hero;C.disc=LIAM.header;C.onInk=t.c.onInk;
+  C.shadow=t.c.shadow;C.shadowOp=t.c.shadowOp;C.shadowOpH=t.c.shadowOpH;
+  const node=C.node;
+  Z.data={f:node,s:LIAM.border,k:t.zoneK,n:'Snowflake data and catalogs',tint:node};
+  Z.agent={f:node,s:LIAM.border,k:t.zoneK,n:'MCP and agents',tint:node};
+  Z.sec={f:node,s:LIAM.border,k:LIAM.schema,n:'Roles and access',tint:node};
+  Z.src={f:node,s:LIAM.border,k:t.zoneSrcK,n:'Sources and scheduling',tint:node};
+}
+applyDiagramTheme(typeof document!=='undefined'&&document.body?.classList.contains('dark-theme'));
 // Zones are all white/gray now (Liam ERD look), so color-swatch legends carry no information.
 const SHOW_LEGEND=false;
 let COMPACT=false;
@@ -61,8 +97,8 @@ const fs=(n)=>Math.max(6.8,(COMPACT?Math.max(7.2,n-1.15):n)*DENSITY);
 const T=(x,y,t,o={})=>`<text x="${x}" y="${y}" text-anchor="${o.a||'middle'}" dominant-baseline="middle" font-family="${o.mono?MONO:F}" font-size="${o.sz||fs(10)}" font-weight="${o.w||400}"${o.it?' font-style="italic"':''}${o.ls?` letter-spacing="${o.ls}"`:''} fill="${o.c||C.ink}">${esc(t)}</text>`;
 const lab=(x,y,t,c=C.accInk,a='start')=>T(x,y,t.toUpperCase(),{sz:fs(8.2),w:500,ls:.55,c,a,mono:1});
 let ID='a';
-const defs=()=>`<defs><filter id="${ID}sh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity="0.10"/></filter>
- <filter id="${ID}shH" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="#101828" flood-opacity="0.14"/></filter>
+const defs=()=>`<defs><filter id="${ID}sh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="${C.shadow}" flood-opacity="${C.shadowOp}"/></filter>
+ <filter id="${ID}shH" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="3.2" flood-color="${C.shadow}" flood-opacity="${C.shadowOpH}"/></filter>
  <marker id="${ID}a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.conn}"/></marker>
  <marker id="${ID}c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.green}"/></marker>
  <marker id="${ID}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.ink}"/></marker></defs>`;
@@ -138,7 +174,7 @@ const discNode=(cx,cy,r,label,glyph='●',o={})=>{
   const lbl=label?T(cx,labY,label,{sz:fs(8.4),w:500,c:C.ink}):'';
   const nid=o.id||`disc-${Math.round(cx)}-${Math.round(cy)}`;
   return {g:`<g class="nd nd-disc" tabindex="0" role="button" data-node="${esc(nid)}" data-b="${x},${y},${w},${h+ (label?16:0)},0,0" data-shape="disc">${face}${icon}${lbl}</g>`,h:h+(label?16:0),x,y,w}};
-const badge=(cx,cy,n)=>{const r=(COMPACT?6.5:8)*Math.min(1,DENSITY+0.05);return `<g class="nd" tabindex="0" role="button" data-node="badge-${n}" data-b="${cx-r},${cy-r},${r*2},${r*2},0,0" data-shape="badge"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.ink}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,String(n),{sz:fs(8),w:600,c:'#fff'})+`</g>`};
+const badge=(cx,cy,n)=>{const r=(COMPACT?6.5:8)*Math.min(1,DENSITY+0.05);return `<g class="nd" tabindex="0" role="button" data-node="badge-${n}" data-b="${cx-r},${cy-r},${r*2},${r*2},0,0" data-shape="badge"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.ink}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,String(n),{sz:fs(8),w:600,c:C.onInk})+`</g>`};
 const tag=(cx,cy,t,o={})=>{const tw=meas(t,fs(8),500,0,1)/0.9+14;const h=(COMPACT?14:16)*Math.min(1,DENSITY+0.05);return `<g class="nd nd-tag" data-b="${cx-tw/2},${cy-h/2},${tw},${h},4,0" data-shape="pill"><rect x="${cx-tw/2}" y="${cy-h/2}" width="${tw}" height="${h}" rx="${h/2}" fill="${C.node}" stroke="${C.line}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,t,{sz:fs(8),w:500,mono:1,c:C.sub})+`</g>`};
 const svg=(W,H,title,body,cls='')=>`<svg class="bx-arch bx-arch--liam${cls&&!String(cls).includes('liam')?` ${cls}`:cls?` ${cls}`:''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" text-rendering="geometricPrecision" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg">${defs()}<title>${esc(title)}</title>${panel(W,H)}${body}</svg>`;
 const ns=(n,L)=>L.find(x=>x.label===n);
@@ -354,7 +390,9 @@ export function dStack(D, inst=""){
 export function dWorkflow(D, inst="", platformId){
   begin(true,inst);setDensity(1);ID='wf'+inst+(platformId||'');const Wf=D.workflow;let o='',a='';
   const P=Wf.platforms.find((p)=>p.id===platformId)||Wf.platforms[0];
-  const GATE={c:'#b54708',f:'#fffaeb',s:'#fedf89'};
+  const GATE=DIAGRAM_DARK
+    ? {c:'#fdb022',f:'#2a1f08',s:'#f79009'}
+    : {c:'#b54708',f:'#fffaeb',s:'#fedf89'};
   const steps=[{t:'Pull request',s:P.path},...P.pr,{t:'Merge',s:P.merge},...P.post];
   const narrow=typeof window!=='undefined'&&window.innerWidth<560;
   const pad=10,gx=22,cols=narrow?2:3,cw=154;
@@ -366,13 +404,13 @@ export function dWorkflow(D, inst="", platformId){
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
     c.sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
     if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+14;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="14" rx="7" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.4,st.gate,{sz:gsz,w:600,c:GATE.c})}
-    return `<g class="nd" tabindex="0" role="button" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
+    return `<g class="nd" tabindex="0" role="button" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?C.hero:C.node}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
   // Shared trunk: small, top-right, out of the way of the platform flow.
   const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?6.8:7.6,ph=16,pg=narrow?10:14;
   const tws=tr.map(([t])=>meas(t,psz,600)/0.9+14);const tw=tws.reduce((s,w)=>s+w,0)+pg*(tr.length-1);
   let x=W-pad-tw;const ty0=6;
   if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
-  tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" tabindex="0" role="button" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?'#f4fbf7':'#fff'}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
+  tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" tabindex="0" role="button" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?C.hero:C.node}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
     if(k<tr.length-1)a+=arrow(`M${x+w+2},${ty0+ph/2} H${x+w+pg-3}`,'c');x+=w+pg});
   let y=ty0+ph+14;
   if(narrow){o+=lab(pad,y,`${P.label} release path`);y+=12}else o+=lab(pad,ty0+ph/2,`${P.label} release path`);const C2=steps.map(lay);const rows=[];
@@ -417,7 +455,7 @@ export function dDatabaseLanes(D, dbId, inst=""){
     by[k].forEach((t)=>{
       const w=Math.ceil(meas(t.name,sz,500,0,1))+16;
       if(x>pad&&x+w>W-pad){x=pad;y+=chipH+gap}
-      o+=`<g class="nd" tabindex="0" role="button" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${chipH},8,0" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${chipH}" rx="5" fill="#fff" stroke="${LIAM.border}"/></g>`+T(x+8,y+chipH/2,t.name,{sz,w:500,mono:1,a:'start',c:LIAM.ink})+'</g>';
+      o+=`<g class="nd" tabindex="0" role="button" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${chipH},8,0" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${chipH}" rx="5" fill="${C.node}" stroke="${LIAM.border}"/></g>`+T(x+8,y+chipH/2,t.name,{sz,w:500,mono:1,a:'start',c:LIAM.ink})+'</g>';
       x+=w+gap;
     });
     y+=chipH+22;
@@ -521,7 +559,7 @@ export function dDatabase(D, dbId, inst=""){
     maxX=Math.max(maxX,x+w); maxY=Math.max(maxY,y+h);
     const hi=ti===0;
     let g=`<g class="nd" tabindex="0" role="button" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${h},10,6" data-shape="box">`;
-    g+=`<g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${hi?LIAM.green:LIAM.border}" stroke-width="${hi?2:1}"/></g>`;
+    g+=`<g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${C.node}" stroke="${hi?LIAM.green:LIAM.border}" stroke-width="${hi?2:1}"/></g>`;
     g+=`<rect x="${x}" y="${y}" width="${w}" height="${headH}" rx="8" fill="${LIAM.header}"/>`;
     g+=`<rect x="${x}" y="${y+headH-8}" width="${w}" height="8" fill="${LIAM.header}"/>`;
     g+=`<path d="M${x},${y+headH} H${x+w}" stroke="${LIAM.border}"/>`;
@@ -571,7 +609,9 @@ export function dAirflow(D, inst=""){
   const cw=narrow?158:156,gx=22,x0=10;
   const half=x0+cw*3+gx*2+10,sgap=24,wide=!narrow&&inst!=='open';
   const W=narrow?10*2+cw*2+gx-4:wide?half*2+sgap:half;
-  const PILL={schedule:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},'parent DAG':{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'},'window step':{c:'#175cd3',f:'#f5faff',s:'#d1e9ff'},Mondays:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},'also on demand':{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},other:{c:LIAM.schema,f:'#fff',s:LIAM.border}};
+  const PILL=DIAGRAM_DARK
+    ? {schedule:{c:'#6ee7b7',f:'#0f2e24',s:'#12b76a'},'parent DAG':{c:'#93c5fd',f:'#0f2744',s:'#3b82f6'},'window step':{c:'#93c5fd',f:'#0f2744',s:'#60a5fa'},Mondays:{c:'#fdb022',f:'#2a1f08',s:'#f79009'},'also on demand':{c:'#6ee7b7',f:'#0f2e24',s:'#12b76a'},other:{c:LIAM.schema,f:C.node,s:LIAM.border}}
+    : {schedule:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},'parent DAG':{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'},'window step':{c:'#175cd3',f:'#f5faff',s:'#d1e9ff'},Mondays:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},'also on demand':{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},other:{c:LIAM.schema,f:C.node,s:LIAM.border}};
   const tsz=8.8,ssz=7.8,psz=7,lh=1.25;
   const by=Object.fromEntries(A.dags.map((d)=>[d.id,d]));
   const col=(d)=>narrow?(d.ncol??0):(d.col??0);
@@ -588,7 +628,7 @@ export function dAirflow(D, inst=""){
     c.sl.forEach((l,k)=>{const last=k>=c.sl.length-c.nw;g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:last?LIAM.schema:LIAM.ink,mono:!last});ty+=ssz*lh});
     c.rows.forEach((row,ri)=>{let px=x+9;const py=ty+ri*17;row.forEach((t)=>{const P=PILL[t]||PILL.other,w=pillW(t);g+=`<rect x="${px}" y="${py+4}" width="${w}" height="13" rx="6.5" fill="${P.f}" stroke="${P.s}"/>`+T(px+w/2,py+10.9,t,{sz:psz,w:600,c:P.c});px+=w+4})});
     const h=c.h;
-    return `<g class="nd" tabindex="0" role="button" data-node="${esc(d.id)}" data-b="${x},${y},${cw},${h},9,7" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"/></g>${g}${platformBadge(x,y,cw,h,d.logo)}</g>`};
+    return `<g class="nd" tabindex="0" role="button" data-node="${esc(d.id)}" data-b="${x},${y},${cw},${h},9,7" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?C.hero:C.node}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"/></g>${g}${platformBadge(x,y,cw,h,d.logo)}</g>`};
   const C2=Object.fromEntries(A.dags.map((d)=>[d.id,lay(d)]));
   const ys=[6,6],seen=[0,0];const pos={};
   const guides=[];
@@ -613,7 +653,9 @@ export function dAirflow(D, inst=""){
   return svg(W,y-8,A.title,a+o)};
 
 /** Left-aligned card (Ship path style) with optional pill and platform badge; returns {g,h}. */
-const PILLS={gate:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},ok:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},plain:{c:LIAM.schema,f:'#fff',s:LIAM.border},red:{c:'#b42318',f:'#fef3f2',s:'#fecdca'},blue:{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'}};
+const pillsForTheme=()=>DIAGRAM_DARK
+  ? {gate:{c:'#fdb022',f:'#2a1f08',s:'#f79009'},ok:{c:'#6ee7b7',f:'#0f2e24',s:'#12b76a'},plain:{c:LIAM.schema,f:C.node,s:LIAM.border},red:{c:'#fda29b',f:'#3b1219',s:'#f97066'},blue:{c:'#93c5fd',f:'#0f2744',s:'#3b82f6'}}
+  : {gate:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},ok:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},plain:{c:LIAM.schema,f:C.node,s:LIAM.border},red:{c:'#b42318',f:'#fef3f2',s:'#fecdca'},blue:{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'}};
 const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;const rsv=badgeReserve(c.logo);
   const tl=wrapW(c.t,w-18-rsv,tsz,600),sl=c.s?wrapW(c.s,w-18-rsv,ssz,400):[];
   const pills=c.pills||(c.gate?[{t:c.gate,k:'gate'}]:c.target?[{t:c.target,k:'ok'}]:[]);
@@ -622,19 +664,20 @@ const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;const rsv
   const h=Math.max(o.h||0,12+tl.length*tsz*lh+sl.length*ssz*lh+rows*17+(rows?2:0));let g='',ty=y+6;
   tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
   sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
+  const PILLS=pillsForTheme();
   pl.forEach((p)=>{const P=PILLS[p.k]||PILLS.ok;const px0=x+9+p.dx,py=ty+3+p.row*17;g+=`<rect x="${px0}" y="${py}" width="${p.pw}" height="14" rx="7" fill="${P.f}" stroke="${P.s}"/>`+T(px0+p.pw/2,py+7.4,p.t,{sz:7.4,w:600,c:P.c,mono:1})});
   const hero=!!c.hero;const dash=!!o.dash;
-  return {h,g:`<g class="nd" tabindex="0" role="button" data-node="${esc(c.t)}" data-b="${x},${y},${w},${h},9,6" data-shape="box"><g class="nd-face"${dash?'':` filter="url(#${ID}sh)"`}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"${dash?' stroke-dasharray="3.5 3.5"':''}/></g>${g}${platformBadge(x,y,w,h,c.logo)}</g>`}};
+  return {h,g:`<g class="nd" tabindex="0" role="button" data-node="${esc(c.t)}" data-b="${x},${y},${w},${h},9,6" data-shape="box"><g class="nd-face"${dash?'':` filter="url(#${ID}sh)"`}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero?C.hero:C.node}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"${dash?' stroke-dasharray="3.5 3.5"':''}/></g>${g}${platformBadge(x,y,w,h,c.logo)}</g>`}};
 
-const SKIN='#f2dfcf',SKIN2='#c99a78',HAIR='#2b2f3a',INK=LIAM.ink;
+const SKIN='#f2dfcf',SKIN2='#c99a78',HAIR='#2b2f3a';
 const bust=(shirt,skin=SKIN)=>`<path d="M4,32 C4,23 9,20.5 16,20.5 C23,20.5 28,23 28,32 Z" fill="${shirt}"/><rect x="13.6" y="16.5" width="4.8" height="5" fill="${skin}"/><circle cx="16" cy="11.5" r="6.4" fill="${skin}"/>`;
-const eyes=(y=12)=>`<circle cx="13.6" cy="${y}" r="0.75" fill="${INK}"/><circle cx="18.4" cy="${y}" r="0.75" fill="${INK}"/><path d="M14.2,14.6 Q16,15.8 17.8,14.6" fill="none" stroke="${INK}" stroke-width="0.7" stroke-linecap="round"/>`;
+const eyes=(y=12)=>`<circle cx="13.6" cy="${y}" r="0.75" fill="${LIAM.ink}"/><circle cx="18.4" cy="${y}" r="0.75" fill="${LIAM.ink}"/><path d="M14.2,14.6 Q16,15.8 17.8,14.6" fill="none" stroke="${LIAM.ink}" stroke-width="0.7" stroke-linecap="round"/>`;
 const FIGS={
-  Stephen:()=>bust('#344054')+`<path d="M13.2,20.6 L16,24 L18.8,20.6 Z" fill="#fff"/><path d="M15.2,21.6 L16.8,21.6 L17.2,27 L16,28.4 L14.8,27 Z" fill="${LIAM.green}"/><path d="M9.6,10.4 C9.8,5.2 22.2,5.2 22.4,10.4 C20,8.4 13.6,8 9.6,10.4 Z" fill="${HAIR}"/>`+eyes()+`<circle cx="13.6" cy="12" r="1.9" fill="none" stroke="${INK}" stroke-width="0.6"/><circle cx="18.4" cy="12" r="1.9" fill="none" stroke="${INK}" stroke-width="0.6"/><path d="M15.5,12 H16.5" stroke="${INK}" stroke-width="0.6"/>`,
+  Stephen:()=>bust('#344054')+`<path d="M13.2,20.6 L16,24 L18.8,20.6 Z" fill="${C.node}"/><path d="M15.2,21.6 L16.8,21.6 L17.2,27 L16,28.4 L14.8,27 Z" fill="${LIAM.green}"/><path d="M9.6,10.4 C9.8,5.2 22.2,5.2 22.4,10.4 C20,8.4 13.6,8 9.6,10.4 Z" fill="${HAIR}"/>`+eyes()+`<circle cx="13.6" cy="12" r="1.9" fill="none" stroke="${LIAM.ink}" stroke-width="0.6"/><circle cx="18.4" cy="12" r="1.9" fill="none" stroke="${LIAM.ink}" stroke-width="0.6"/><path d="M15.5,12 H16.5" stroke="${LIAM.ink}" stroke-width="0.6"/>`,
   'Grok desks':()=>`<g transform="translate(6,-1) scale(0.78)" opacity="0.55">${bust('#98a2b3')}<path d="M9.6,10.4 C9.8,5.4 22.2,5.4 22.4,10.4 C19,8.6 13,8.6 9.6,10.4 Z" fill="${HAIR}"/></g><g transform="translate(-3,1) scale(0.9)">${bust('#d1fadf',SKIN2)}<path d="M9.4,11 C9,4.6 23,4.6 22.6,11 C21,8 11,8 9.4,11 Z" fill="${HAIR}"/>${eyes()}</g>`,
-  Eta:()=>bust(LIAM.green)+`<circle cx="16" cy="3.6" r="2.8" fill="${HAIR}"/><path d="M9.6,12 C9,4.8 23,4.8 22.4,12 C21,8.6 11,8.6 9.6,12 Z" fill="${HAIR}"/>`+eyes()+`<path d="M9.2,12 C9.2,6 22.8,6 22.8,12" fill="none" stroke="${INK}" stroke-width="0.9"/><rect x="8.2" y="10.6" width="2" height="3.4" rx="1" fill="${INK}"/><path d="M9.2,14 Q10.6,17 13.4,16.4" fill="none" stroke="${INK}" stroke-width="0.7"/>`,
+  Eta:()=>bust(LIAM.green)+`<circle cx="16" cy="3.6" r="2.8" fill="${HAIR}"/><path d="M9.6,12 C9,4.8 23,4.8 22.4,12 C21,8.6 11,8.6 9.6,12 Z" fill="${HAIR}"/>`+eyes()+`<path d="M9.2,12 C9.2,6 22.8,6 22.8,12" fill="none" stroke="${LIAM.ink}" stroke-width="0.9"/><rect x="8.2" y="10.6" width="2" height="3.4" rx="1" fill="${LIAM.ink}"/><path d="M9.2,14 Q10.6,17 13.4,16.4" fill="none" stroke="${LIAM.ink}" stroke-width="0.7"/>`,
   Michael:()=>bust('#1a1f2c',SKIN2)+[10.6,13,15.4,17.8,20.2,21.6].map((x,i)=>`<circle cx="${x}" cy="${i%2?6.6:7.4}" r="2.2" fill="${HAIR}"/>`).join('')+eyes()+`<path d="M10.4,13.4 C11,19.6 21,19.6 21.6,13.4 C20,16.4 12,16.4 10.4,13.4 Z" fill="${HAIR}"/><circle cx="25.4" cy="25" r="3.6" fill="${LIAM.green}" stroke="#fff" stroke-width="0.9"/><path d="M23.8,25 L25,26.2 L27,23.8" fill="none" stroke="#fff" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>`,
-  Cursor:()=>`<path d="M5,32 C5,24 9,21.5 16,21.5 C23,21.5 27,24 27,32 Z" fill="#e4e7ec"/><path d="M16,3 V6" stroke="${INK}" stroke-width="0.9"/><circle cx="16" cy="2.6" r="1.3" fill="${LIAM.green}"/><rect x="8.5" y="6" width="15" height="12.5" rx="3.5" fill="#fff" stroke="${INK}" stroke-width="0.9"/><rect x="11.4" y="10" width="3" height="3" rx="0.6" fill="${INK}"/><rect x="17.6" y="10" width="3" height="3" rx="0.6" fill="${INK}"/><path d="M13.6,15.6 H18.4" stroke="${LIAM.green}" stroke-width="1" stroke-linecap="round"/><path d="M13.4,25.4 L11.6,27.2 L13.4,29 M18.6,25.4 L20.4,27.2 L18.6,29 M16.8,25 L15.2,29.4" fill="none" stroke="${INK}" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>`,
+  Cursor:()=>`<path d="M5,32 C5,24 9,21.5 16,21.5 C23,21.5 27,24 27,32 Z" fill="#e4e7ec"/><path d="M16,3 V6" stroke="${LIAM.ink}" stroke-width="0.9"/><circle cx="16" cy="2.6" r="1.3" fill="${LIAM.green}"/><rect x="8.5" y="6" width="15" height="12.5" rx="3.5" fill="${C.node}" stroke="${LIAM.ink}" stroke-width="0.9"/><rect x="11.4" y="10" width="3" height="3" rx="0.6" fill="${LIAM.ink}"/><rect x="17.6" y="10" width="3" height="3" rx="0.6" fill="${LIAM.ink}"/><path d="M13.6,15.6 H18.4" stroke="${LIAM.green}" stroke-width="1" stroke-linecap="round"/><path d="M13.4,25.4 L11.6,27.2 L13.4,29 M18.6,25.4 L20.4,27.2 L18.6,29 M16.8,25 L15.2,29.4" fill="none" stroke="${LIAM.ink}" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>`,
   Cynthia:()=>`<path d="M8.6,12 C7.4,24 9,25 11.2,24.6 L20.8,24.6 C23,25 24.6,24 23.4,12 Z" fill="#6b3f2a"/>`+bust('#fdb022',SKIN2)+`<path d="M9.4,12.4 C8.6,4.2 23.4,4.2 22.6,12.4 C20.4,7.4 13.2,7 9.4,12.4 Z" fill="#6b3f2a"/>`+eyes()+`<circle cx="9.7" cy="14.6" r="0.9" fill="${LIAM.green}"/><circle cx="22.3" cy="14.6" r="0.9" fill="${LIAM.green}"/>`,
 };
 const figure=(name,x,y,size)=>{const f=FIGS[name];return f?`<g pointer-events="none" transform="translate(${x},${y}) scale(${size/32})">${f()}</g>`:''};
@@ -644,10 +687,10 @@ const pcard=(x,y,w,c,o={})=>{
   const tsz=9.2,ssz=8,lh=1.25,cid=`${ID}fc${FIGN++}`,dash=!!c.go;
   const d=38,cx=x+w/2,cy=y+d/2+2;const tl=wrapW(c.t,w-6,tsz,600),sl=c.s?wrapW(c.s,w-4,ssz,400):[];
   const pw=Math.min(w,meas(tl[0],tsz,600)/0.9+16);let g='',ty=y+d+8;
-  g+=`<rect x="${cx-pw/2}" y="${ty}" width="${pw}" height="${tsz*lh+5}" rx="${(tsz*lh+5)/2}" fill="#fff" stroke="${dash?LIAM.conn:LIAM.green}"${dash?' stroke-dasharray="3 3"':''}/>`+T(cx,ty+(tsz*lh+5)/2,tl[0],{sz:tsz,w:600,c:INK});ty+=tsz*lh+7;
+  g+=`<rect x="${cx-pw/2}" y="${ty}" width="${pw}" height="${tsz*lh+5}" rx="${(tsz*lh+5)/2}" fill="${C.node}" stroke="${dash?LIAM.conn:LIAM.green}"${dash?' stroke-dasharray="3 3"':''}/>`+T(cx,ty+(tsz*lh+5)/2,tl[0],{sz:tsz,w:600,c:LIAM.ink});ty+=tsz*lh+7;
   sl.forEach((l)=>{g+=T(cx,ty+ssz*lh/2,l,{sz:ssz,c:LIAM.schema});ty+=ssz*lh});
   const h=Math.max(o.h||0,ty-y+2);
-  const tok=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${d/2}" fill="#fff" stroke="${LIAM.border}" filter="url(#${ID}sh)"/><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}" fill="${LIAM.soft}"/><g clip-path="url(#${cid})">${figure(c.t,cx-(d-5)/2,cy-(d-5)/2+2,d-5)}</g>`;
+  const tok=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${d/2}" fill="${C.node}" stroke="${LIAM.border}" filter="url(#${ID}sh)"/><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}" fill="${LIAM.soft}"/><g clip-path="url(#${cid})">${figure(c.t,cx-(d-5)/2,cy-(d-5)/2+2,d-5)}</g>`;
   const bk=d/2*0.72,badge=c.logo&&PLATFORM[c.logo]?platformBadge(cx+bk-w+BADGE/2+4,cy+bk-BADGE/2+4,w,BADGE,c.logo):'';
   return {h,g:`<g class="nd" tabindex="0" role="button" data-node="${esc(c.t)}" data-b="${cx-d/2-4},${y},${d+8},${h},9,6" data-shape="box">${tok}${g}${badge}</g>`}};
 

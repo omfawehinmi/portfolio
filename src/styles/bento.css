@@ -2066,3 +2066,71 @@ body.dark-theme .bx-roles__wh {
     color: var(--title-color);
   }
 }
+
+/* Diagram-adjacent HTML chrome (MCP panels, roles, choices) in dark mode */
+body.dark-theme .bx-mcpm {
+  color: var(--title-color);
+}
+
+body.dark-theme .bx-mcpm-box,
+body.dark-theme .bx-mcpm-pill,
+body.dark-theme .bx-mcpm-chips code,
+body.dark-theme .bx-choices__card,
+body.dark-theme .bx-choices__card::after {
+  background: #143049;
+  border-color: rgba(255, 255, 255, 0.14);
+  color: var(--title-color);
+}
+
+body.dark-theme .bx-tile .bx-mcpm .bx-mcpm-lab {
+  color: #6ee7b7;
+}
+
+body.dark-theme .bx-mcpm-pill {
+  color: #c5d5e0;
+}
+
+body.dark-theme .bx-mcpm-pill.is-ok {
+  color: #6ee7b7;
+  background: #0f2e24;
+  border-color: #12b76a;
+}
+
+body.dark-theme .bx-tile .bx-mcpm .bx-mcpm-note {
+  color: #9db0bf;
+}
+
+body.dark-theme .bx-mcpm-table th {
+  color: #9db0bf;
+  border-bottom-color: rgba(255, 255, 255, 0.12);
+  background: #10263f;
+}
+
+body.dark-theme .bx-mcpm-table td {
+  color: var(--title-color);
+  border-bottom-color: rgba(255, 255, 255, 0.08);
+}
+
+body.dark-theme .bx-mcpm-table td.is-zero {
+  color: #7d93a8;
+}
+
+body.dark-theme .bx-mcpm-table tr.is-open td,
+body.dark-theme .bx-mcpm-table tr.is-total td {
+  background: #10263f;
+}
+
+body.dark-theme .bx-mcpm-kind.is-write,
+body.dark-theme .bx-mcpm-kind.is-jobs {
+  color: #fdb022;
+  background: #2a1f08;
+  border-color: #f79009;
+}
+
+body.dark-theme .bx-choices .bx-choices__title {
+  color: var(--title-color);
+}
+
+body.dark-theme .bx-choices__card {
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+}
