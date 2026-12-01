@@ -752,6 +752,18 @@ export default function Projects({ openId, onOpen }) {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [expandedId])
 
+  // Escape collapses the in-place expanded tile (tiles no longer open a dialog).
+  useEffect(() => {
+    if (!expandedId) return undefined
+    const onKey = (event) => {
+      if (event.key !== 'Escape') return
+      if (event.target?.closest?.('.bx-choices')) return
+      onOpen(null)
+    }
+    document.addEventListener('keydown', onKey, true)
+    return () => document.removeEventListener('keydown', onKey, true)
+  }, [expandedId, onOpen])
+
   return (
     <section className="projects section" id="projects">
       <SectionHeader title={COPY.section.title} subtitle={COPY.section.kicker} />

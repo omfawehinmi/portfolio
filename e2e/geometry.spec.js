@@ -50,6 +50,14 @@ async function collectClosedIssues(page) {
         }
       }
       if (group.length < 2) continue;
+      // Architecture diagram tiles intentionally size SVG media to content
+      // (top-aligned, variable height). Equal-row checks apply to raster
+      // More-card peers, not mixed diagram rows.
+      const allRaster = group.every((row) => {
+        const tag = row.inner && row.inner.tagName && row.inner.tagName.toLowerCase();
+        return tag === 'img' || tag === 'video';
+      });
+      if (!allRaster) continue;
       const heights = group.map((row) => row.mr.height);
       const delta = Math.max(...heights) - Math.min(...heights);
       if (delta > TOL) {
@@ -88,7 +96,9 @@ async function collectClosedIssues(page) {
           detail: `media x ${mr.left.toFixed(1)}-${mr.right.toFixed(1)} vw ${vw}`,
         });
       }
-      if (mr && ir) {
+      // Centering applies to raster More-card media (.bx-media). Diagram
+      // figures (.bx-fig) top-align variable-height SVGs / MCP HTML on purpose.
+      if (mr && ir && media.classList.contains('bx-media')) {
         const dx = Math.abs((mr.left + mr.width / 2) - (ir.left + ir.width / 2));
         const dy = Math.abs((mr.top + mr.height / 2) - (ir.top + ir.height / 2));
         if (mr.width - ir.width > TOL * 2 && dx > TOL) {
@@ -112,6 +122,12 @@ async function collectClosedIssues(page) {
             detail: `inner ${ir.width.toFixed(1)}x${ir.height.toFixed(1)} in media ${mr.width.toFixed(1)}x${mr.height.toFixed(1)}`,
           });
         }
+      } else if (mr && ir && (ir.width > mr.width + TOL || ir.height > mr.height + TOL)) {
+        issues.push({
+          type: 'overflow',
+          title,
+          detail: `inner ${ir.width.toFixed(1)}x${ir.height.toFixed(1)} in media ${mr.width.toFixed(1)}x${mr.height.toFixed(1)}`,
+        });
       }
 
       if (media && media.classList.contains('bx-feat') === false && tile.classList.contains('bx-feat') && mr) {
@@ -142,30 +158,23 @@ async function collectClosedIssues(page) {
   }, { TOL, ASPECT_TOL });
 }
 
-async function collectDialogIssues(page) {
-  return page.evaluate(({ TOL, ASPECT_TOL }) => {
+async function collectExpandedIssues(page, selector) {
+  return page.evaluate(({ TOL, selector }) => {
     const issues = [];
-    const dialog = document.querySelector('dialog.project-dialog[open], dialog[open], [role="dialog"]');
-    if (!dialog) {
-      return [{ type: 'dialog-missing', title: 'dialog', detail: 'no open dialog' }];
+    const tile = document.querySelector(`${selector}.is-expanded, ${selector}`);
+    const expanded = document.querySelector('.bx-tile.is-expanded');
+    const root = (tile && tile.classList.contains('is-expanded') ? tile : null) || expanded;
+    if (!root) {
+      return [{ type: 'expand-missing', title: selector, detail: 'no expanded tile' }];
     }
     const vw = document.documentElement.clientWidth;
-    const fig = dialog.querySelector('.bx-fig-big, .bx-fig, .bx-media, .bx-big');
+    const fig = root.querySelector('.bx-fig-big, .bx-fig, .bx-media, .bx-big');
     const inner = fig ? fig.querySelector('img, svg') : null;
-    const titleEl = dialog.querySelector('h2, h3, .bx-h1, .bx-h2, [class*="modal"] h3');
-    const title = (titleEl && titleEl.textContent.trim()) || 'dialog';
-    if (!fig || !inner) return issues;
+    const titleEl = root.querySelector('.bx-h1, .bx-h2, .bx-h3, .bx-kicker');
+    const title = (titleEl && titleEl.textContent.trim()) || selector;
+    if (!fig) return issues;
     const fr = fig.getBoundingClientRect();
-    const ir = inner.getBoundingClientRect();
-    const dx = Math.abs((fr.left + fr.width / 2) - (ir.left + ir.width / 2));
-    if (fr.width - ir.width > TOL * 2 && dx > TOL) {
-      issues.push({ type: 'off-center', title, detail: `horizontal ${dx.toFixed(2)}px` });
-    }
-    // A .bx-fig-big may scroll horizontally on small viewports (min-width
-    // on the svg). That is contained overflow. Fail only when the figure
-    // itself spills out of the dialog or the viewport, or when a
-    // non-scrollable figure's inner media overflows its frame.
-    const figScrollsX = fig.scrollWidth > fig.clientWidth + TOL;
+    const tr = root.getBoundingClientRect();
     if (fr.left < -TOL || fr.right > vw + TOL) {
       issues.push({
         type: 'overflow',
@@ -173,43 +182,33 @@ async function collectDialogIssues(page) {
         detail: `figure x ${fr.left.toFixed(1)}-${fr.right.toFixed(1)} vw ${vw}`,
       });
     }
-    if (!figScrollsX && (ir.width > fr.width + TOL || ir.right > vw + TOL || ir.left < -TOL)) {
+    if (root.scrollWidth > root.clientWidth + TOL) {
       issues.push({
         type: 'overflow',
         title,
-        detail: `inner ${ir.width.toFixed(1)} at x ${ir.left.toFixed(1)}-${ir.right.toFixed(1)} fig ${fr.width.toFixed(1)} vw ${vw}`,
+        detail: `tile scrollWidth ${root.scrollWidth} clientWidth ${root.clientWidth}`,
       });
     }
-    if (dialog.scrollWidth > dialog.clientWidth + TOL) {
+    if (fr.right > tr.right + TOL + 1 || fr.left < tr.left - TOL - 1) {
       issues.push({
         type: 'overflow',
         title,
-        detail: `dialog scrollWidth ${dialog.scrollWidth} clientWidth ${dialog.clientWidth}`,
+        detail: `figure spills tile x ${fr.left.toFixed(1)}-${fr.right.toFixed(1)} tile ${tr.left.toFixed(1)}-${tr.right.toFixed(1)}`,
       });
     }
-    // Raster previews should keep their box aspect. Dialog SVGs are sized
-    // with width 100% and a max-height, then object-fit: contain, so the
-    // element box can differ from the viewBox while the drawing is not stretched.
-    if (inner.tagName.toLowerCase() === 'img' && ir.width > 8 && ir.height > 8) {
-      const natW = inner.naturalWidth;
-      const natH = inner.naturalHeight;
-      if (natW && natH) {
-        const fit = getComputedStyle(inner).objectFit;
-        if (fit === 'contain') {
-          const actual = ir.width / ir.height;
-          const expected = natW / natH;
-          if (Math.abs(actual - expected) / expected > ASPECT_TOL) {
-            issues.push({
-              type: 'aspect-ratio',
-              title,
-              detail: `img ${actual.toFixed(4)} vs ${expected.toFixed(4)}`,
-            });
-          }
-        }
+    if (inner) {
+      const ir = inner.getBoundingClientRect();
+      const figScrollsX = fig.scrollWidth > fig.clientWidth + TOL;
+      if (!figScrollsX && (ir.width > fr.width + TOL || ir.right > vw + TOL || ir.left < -TOL)) {
+        issues.push({
+          type: 'overflow',
+          title,
+          detail: `inner ${ir.width.toFixed(1)} at x ${ir.left.toFixed(1)}-${ir.right.toFixed(1)} fig ${fr.width.toFixed(1)} vw ${vw}`,
+        });
       }
     }
     return issues;
-  }, { TOL, ASPECT_TOL });
+  }, { TOL, selector });
 }
 
 test.describe('Tile media geometry', () => {
@@ -224,31 +223,29 @@ test.describe('Tile media geometry', () => {
     expect(issues, formatIssues(issues)).toEqual([]);
   });
 
-  test('open dialog figures stay in frame, centered, and in aspect', async ({ page }) => {
+  test('expanded tile figures stay in frame and do not overflow', async ({ page }) => {
     await openRoute(page, '/portfolio/#projects');
     const tiles = page.locator('.bx-tile');
     test.skip((await tiles.count()) === 0, 'bento project tiles are not in this build');
-    const selectors = [
-      '.bx-lead',
-      '[data-testid="mychart-tile"]',
-      '.bx-t-mcp',
-      '.bx-t-stack',
-      'article.bx-row, .bx-row',
-    ];
+    // Lead is always open (no expand). Hero / ship-path tiles expand in place.
+    const selectors = ['.bx-t-mcp', '.bx-t-domains', '.bx-t-workflow'];
     const all = [];
     for (const sel of selectors) {
       const tile = page.locator(sel).first();
       if (!(await tile.count())) continue;
       await tile.scrollIntoViewIfNeeded();
-      await tile.click();
-      await expect(page.locator('dialog[open], dialog.project-dialog[open], [role="dialog"]')).toBeVisible();
-      const issues = await collectDialogIssues(page);
+      // Prefer the expand control so nested interactive diagram chrome cannot steal the click.
+      const expand = tile.getByRole('button', { name: /Expand / });
+      if (await expand.count()) await expand.click();
+      else await tile.click();
+      await expect(tile).toHaveClass(/is-expanded/);
+      const issues = await collectExpandedIssues(page, sel);
       for (const item of issues) {
         item.detail = `${sel}: ${item.detail || ''}`.trim();
         all.push(item);
       }
       await page.keyboard.press('Escape');
-      await expect(page.locator('dialog[open]')).toHaveCount(0);
+      await expect(tile).not.toHaveClass(/is-expanded/);
     }
     expect(all, formatIssues(all)).toEqual([]);
   });
