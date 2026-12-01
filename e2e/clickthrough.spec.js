@@ -57,6 +57,15 @@ test.describe('Click-through', () => {
       if (!(await link.count())) continue;
       await link.click();
       await expect(page.locator('#' + id)).toHaveCount(1);
+      // Smooth scroll + consecutive hash clicks can land mid-animation; wait for settle.
+      await expect.poll(async () => page.evaluate(() => {
+        const y = window.scrollY;
+        return new Promise((resolve) => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => resolve(Math.abs(window.scrollY - y) < 1));
+          });
+        });
+      }), { timeout: 4000 }).toBe(true);
       try {
         await expect.poll(async () => page.evaluate((targetId) => {
           const el = document.getElementById(targetId);
@@ -66,7 +75,7 @@ test.describe('Click-through', () => {
           const fr = focus.getBoundingClientRect();
           const hr = head.getBoundingClientRect();
           return fr.bottom <= hr.top + 4 || fr.top >= hr.bottom - 4;
-        }, id), { timeout: 2500 }).toBe(true);
+        }, id), { timeout: 4000 }).toBe(true);
       } catch (err) {
         covered.push('#' + id);
       }
@@ -74,7 +83,7 @@ test.describe('Click-through', () => {
     expect(covered, `sticky header covers: ${covered.join(', ')}`).toEqual([]);
   });
 
-  test('project dialog opens, dismisses with Escape, Close, and the backdrop, and returns focus', async ({ page }) => {
+  test('project tile expands in place, collapses with Escape and the compress control', async ({ page }) => {
     await openRoute(page, '/portfolio/');
     if (isMobileNav()) {
       await openMobileMenu(page);
@@ -82,30 +91,20 @@ test.describe('Click-through', () => {
     } else {
       await header(page).locator('a[href="#projects"]').first().click();
     }
-    const tile = page.locator('.project-tile, [data-testid="project-tile"]').first();
+    // Lead is always open; architecture / More tiles expand in place (no dialog).
+    const tile = page.locator('[data-testid="project-tile"].bx-t-workflow').first();
     await expect(tile).toBeVisible();
-    await tile.click();
-    const dialog = page.getByRole('dialog');
-    await expect(dialog).toBeVisible();
+    await tile.scrollIntoViewIfNeeded();
+    await tile.getByRole('button', { name: /Expand / }).click();
+    await expect(tile).toHaveClass(/is-expanded/);
     await page.keyboard.press('Escape');
-    await expect(dialog).toHaveCount(0);
+    await expect(tile).not.toHaveClass(/is-expanded/);
     await expect(tile).toBeVisible();
 
-    await tile.click();
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole('button', { name: 'Close' }).click();
-    await expect(dialog).toHaveCount(0);
-
-    await tile.click();
-    await expect(dialog).toBeVisible();
-    // Main uses a full-page .services__modal overlay. The redesign uses a
-    // native <dialog>, whose dimmed ::backdrop is outside the panel. A
-    // click at the viewport corner hits the overlay on main and the
-    // backdrop on the redesign.
-    const overlay = page.locator('.services__modal.active-modal, dialog.project-dialog[open]');
-    await expect(overlay).toBeVisible();
-    await page.mouse.click(2, 2);
-    await expect(dialog).toHaveCount(0);
+    await tile.getByRole('button', { name: /Expand / }).click();
+    await expect(tile).toHaveClass(/is-expanded/);
+    await tile.getByRole('button', { name: /Collapse / }).click();
+    await expect(tile).not.toHaveClass(/is-expanded/);
   });
 
   test('skills panels open and close', async ({ page }) => {
