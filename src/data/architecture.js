@@ -257,20 +257,6 @@ export const COPY = {
       ],
     },
     {
-      prev: 'myorglab',
-      title: 'MyOrgLab',
-      line:
-        'Customer-facing practice built from the same pattern as HOUSEHOLD_LEDGER: in-account Cortex agents, semantic views, and MCP bridges. It is not a multi-tenant copy of customer data.',
-      tags: ['Snowflake', 'Cortex', 'semantic views', 'MCP', 'Streamlit', 'Power BI'],
-    },
-    {
-      prev: 'sof-portal',
-      title: 'SOF client portal',
-      line:
-        'The portal clients still log into: document vault, messaging, and live status, with MFA, on AWS.',
-      tags: ['React', 'Flask', 'AWS', 'MFA'],
-    },
-    {
       prev: 'palms',
       title: 'Robotic punching bag',
       line:
@@ -824,12 +810,6 @@ Object.assign(DIAG.pipes, {
   ocr: DIAG.pipes.layers[1].nodes[1],
   dbt: DIAG.pipes.layers[3].nodes[0],
 })
-
-COPY.industries = {
-  line: 'The same pattern also covers Healthcare, Logistics, Legal, Finance and Operations, and Public Sector.',
-  link: 'See all industries',
-  href: 'https://www.myorglab.com/intelligence',
-}
 
 DIAG.databases = Object.fromEntries(
   (COPY.tiles.find((t) => t.id === 'domains')?.databases || []).map((db) => [db.id, db]),
