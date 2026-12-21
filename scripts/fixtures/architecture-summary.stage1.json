@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0.0",
+  "source_repo": "myorglab-repos/household-platform",
+  "counts": {
+    "prod_databases": 6,
+    "dags": 22,
+    "warehouses": 11,
+    "semantic_views": 15,
+    "cortex_search_services": 6,
+    "mcp_tools": 89,
+    "mcp_servers": 3,
+    "dbt_models": 59,
+    "breakdown": {
+      "mcp_tools_by_server": {
+        "MCP_HOUSEHOLD_LEDGER": 46,
+        "MCP_HOUSEHOLD_LEDGER_GROK": 26,
+        "MCP_MOONSHOTS": 17
+      },
+      "prod_databases": ["AGENTIC_WORKFORCE", "AUDIT", "CONTROL", "HOUSEHOLD_HEALTH", "HOUSEHOLD_LEDGER", "MOONSHOTS"],
+      "semantic_views": ["SV_ACCOUNTS_RECEIVABLE", "SV_BALANCES_NET_WORTH", "SV_BUDGET_VARIANCE", "SV_CASHFLOW", "SV_DEBT_PAYOFF", "SV_DOCUMENT_STANDING", "SV_EARLY_ACTIVITY", "SV_INVESTMENTS", "SV_LIABILITIES_DUES", "SV_OBLIGATIONS", "SV_OPS_FRESHNESS", "SV_RECURRING_FIXED", "SV_SAVINGS_GOALS", "SV_SPENDING", "SV_TRANSACTIONS"],
+      "unique_mcp_tool_names": 63,
+      "warehouses": ["ADHOC_WH", "CI_WH", "DBT_CI_WH", "DEV_MIGRATION_WH", "GROK_WH", "INGEST_WH", "LEDGER_RO_XS_WH", "LEDGER_WH", "TF_WH", "WH_AGENTIC_WORKFORCE", "YT_SYNC_WH"]
+    }
+  },
+  "security_posture": {
+    "aws_secrets_manager": "Runtime credentials are stored in AWS Secrets Manager. Secret values are not committed to git.",
+    "ci_secret_scanning": "gitleaks scans git history on pull requests and pushes to main.",
+    "key_rotation": "platform/rotation implements automated Snowflake key-pair rotation with a 90-day credential life.",
+    "least_privilege_snowflake_roles": "Snowflake access uses least-privilege account roles and database roles defined in Terraform.",
+    "zero_hardcoded_credentials": "Pipeline and application configs reference secret names or environment variables, not credential values."
+  }
+}

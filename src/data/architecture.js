@@ -1,6 +1,7 @@
 // Portfolio Snowflake section rewritten from the as-built in
 // myorglab-repos/household-data-architecture (synced to household-platform
-// fdff221 via HDA PR #12 - 20 DAG pages). Real databases, MCP servers, catalogs,
+// fdff221 via HDA PR #12). Counts and security posture sync from
+// household-platform docs/architecture-summary.json. Real databases, MCP servers, catalogs,
 // EAIs, and DAG names. No secrets, PATs, or account locators. Status language
 // matches the as-built: production vs paused; source-data gaps called out honestly.
 
@@ -9,12 +10,12 @@ export const COPY = {
     kicker: 'Snowflake, agents, and MCP as personal infrastructure',
     title: 'Built for life, not just the office',
     intro:
-      'The lead project is the household data platform I run on Snowflake. It has five production databases for finance, YouTube, AI agents, shared operations and health records. Assistant tools can only reach approved data, and every change takes a careful path from pull request to production. The tiles below show how changes ship, how data feeds land, how models and schedules run, how access and cost are controlled, and how agents connect. A shorter list of other shipped work follows.',
+      'The lead project is the household data platform I run on Snowflake. It has six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Assistant tools can only reach approved data, and every change takes a careful path from pull request to production. The tiles below show how changes ship, how data feeds land, how models and schedules run, how access and cost are controlled, and how agents connect. A shorter list of other shipped work follows.',
   },
   lead: {
     title: 'Household Snowflake Data Architecture and MCP',
     oneLine:
-      '5 prod databases · 3 MCP servers · 20 Airflow DAG files · Monarch, Gmail, Drive, YouTube, Epic MyChart · Grokbot, Cursor and OpenAI chat history in AGENTIC_WORKFORCE · 15 semantic views · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
+      '6 prod databases · 3 MCP servers · 22 Airflow DAG files · Monarch, Gmail, Drive, YouTube, Epic MyChart · Grokbot, Cursor and OpenAI chat history in AGENTIC_WORKFORCE · 15 semantic views · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
     tags: [
       'Snowflake',
       'HOUSEHOLD_LEDGER',
@@ -28,15 +29,15 @@ export const COPY = {
       'Gmail',
     ],
     stats: [
-      { n: '5', label: 'prod databases' },
+      { n: '6', label: 'prod databases' },
       { n: '3', label: 'MCP servers' },
-      { n: '20', label: 'Airflow DAG files' },
-      { n: '4', label: 'warehouses' },
+      { n: '22', label: 'Airflow DAG files' },
+      { n: '11', label: 'warehouses' },
       { n: '15', label: 'semantic views' },
       { n: '6', label: 'Cortex Search services' },
     ],
     intro:
-      'This is the household data platform I build and run on Snowflake. It has five production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail and Google Drive feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
+      'This is the household data platform I build and run on Snowflake. It has six production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. AUDIT holds add-only pipeline, security, CI/CD and app logs. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail and Google Drive feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
   },
   tiles: [
     {
@@ -69,7 +70,7 @@ export const COPY = {
       title: 'Airflow: the production DAGs',
       svg: 'airflow',
       body:
-        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 20 DAG files, 16 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, drive_poll checks Google Drive. drive_poll has no Snowflake connection. It asks the Drive Changes API for everything since a saved page token, keeps PDFs and images in the watched snowflake_docs folders, and skips Google-native files. If nothing changed, it moves the token and stops, so an empty poll costs no warehouse time. If files changed, it starts doc_extract with their IDs and checksums, and moves the token only after that trigger succeeds, so a failed or missed run picks up the same changes next time. doc_extract downloads the files, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
+        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 22 DAG files, 19 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, drive_poll checks Google Drive. drive_poll has no Snowflake connection. It asks the Drive Changes API for everything since a saved page token, keeps PDFs and images in the watched snowflake_docs folders, and skips Google-native files. If nothing changed, it moves the token and stops, so an empty poll costs no warehouse time. If files changed, it starts doc_extract with their IDs and checksums, and moves the token only after that trigger succeeds, so a failed or missed run picks up the same changes next time. doc_extract downloads the files, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
     },
     {
       id: 'dbt',
@@ -77,7 +78,7 @@ export const COPY = {
       title: 'dbt: layers and what starts them',
       svg: 'dbt',
       body:
-        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds staging models, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
+        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds 59 models across staging, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
     },
     {
       id: 'terraform',
@@ -93,7 +94,7 @@ export const COPY = {
       title: 'Databases: columns, tables, modeling',
       svg: 'erd',
       body:
-        'Five production databases, each with a *_DEV twin that has the same schemas, tables and columns. Open a database below to see its schemas, example tables and grain. HOUSEHOLD_LEDGER has PUBLIC, RAW, CORE, CTRL, ANALYTICS and AI, plus temporary STAGING and INTERMEDIATE schemas. MOONSHOTS has RAW, CORE, CTRL and AI. AGENTIC_WORKFORCE has AGENTS, CONVERSATIONS, GRAPH and CAPTURE, plus STAGING, INTERMEDIATE, ANALYTICS, AI, TRANSFORM and SECURITY. It is where chat history from Grokbot, Cursor and OpenAI collects, through a daily capture and a nightly chat backup, before agentic_workforce_dbt_daily builds ANALYTICS. CONTROL has PROC, QUEUE, STAGE, FLAGS, TASKS, MCP, SECURITY and TESTS. HOUSEHOLD_HEALTH is the Epic MyChart database, with RAW, STAGING, CORE and CTRL, kept apart so no ledger, Moonshots or agent role reaches health data through inheritance. In every database, a RAW row is one landed payload, a CORE row is one business object, and ANALYTICS holds reporting tables and semantic views.',
+        'Six production databases. HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE and CONTROL each have a *_DEV twin with the same schemas, tables and columns. Open a database below to see its schemas, example tables and grain. HOUSEHOLD_LEDGER has PUBLIC, RAW, CORE, CTRL, ANALYTICS and AI, plus temporary STAGING and INTERMEDIATE schemas. MOONSHOTS has RAW, CORE, CTRL and AI. AGENTIC_WORKFORCE has AGENTS, CONVERSATIONS, GRAPH and CAPTURE, plus STAGING, INTERMEDIATE, ANALYTICS, AI, TRANSFORM and SECURITY. It is where chat history from Grokbot, Cursor and OpenAI collects, through a daily capture and a nightly chat backup, before agentic_workforce_dbt_daily builds ANALYTICS. CONTROL has PROC, QUEUE, STAGE, FLAGS, TASKS, MCP, SECURITY and TESTS. HOUSEHOLD_HEALTH is the Epic MyChart database, with RAW, STAGING, CORE and CTRL, kept apart so no ledger, Moonshots or agent role reaches health data through inheritance. AUDIT is the add-only log database, with PIPELINE, SECURITY, CICD and APP. In every database, a RAW row is one landed payload, a CORE row is one business object, and ANALYTICS holds reporting tables and semantic views.',
       databases: [
         {
           id: 'ledger',
@@ -181,6 +182,21 @@ export const COPY = {
             { layer: 'RAW', name: 'RAW.FHIR_RESOURCES', note: 'Terraform-managed · dbt builds STAGING and CORE' },
           ],
         },
+        {
+          id: 'audit',
+          name: 'AUDIT',
+          status: 'Production',
+          oneLine: 'Add-only audit logs for pipeline, security, CI/CD and app events',
+          schemas: ['PIPELINE', 'SECURITY', 'CICD', 'APP'],
+          detail:
+            'Add-only audit database. Writers get schema-scoped write roles rather than broad database write. R_AUDIT_OWNER owns it, and no person holds that role. R_AUDIT_READ is for reviews. Pipeline, security, CI/CD and app events land here so the product databases stay the operating grain.',
+          objects: [
+            { layer: 'PIPELINE', name: 'pipeline and gate logs', note: 'Add-only' },
+            { layer: 'SECURITY', name: 'security events', note: 'Add-only' },
+            { layer: 'CICD', name: 'CI/CD records', note: 'Add-only' },
+            { layer: 'APP', name: 'app alerts', note: 'Add-only' },
+          ],
+        },
       ],
     },
     {
@@ -189,7 +205,7 @@ export const COPY = {
       title: 'MCP servers, agents, and tools',
       svg: 'mcp',
       body:
-        'Three MCP servers connect agents to tools. MCP_HOUSEHOLD_LEDGER_GROK is the read server that Grok desks use. It gives household_finance_agent and ledger_ops_agent analyst tools on the 15 semantic views, search over CS_DOCUMENTS, CS_EMAIL_MESSAGES, CS_GAPS_IDEA and CS_PARSE_REVIEW, and document listing and download. MCP_HOUSEHOLD_LEDGER is the write server that Cursor and Eta (Household COO) use. It has the same reads plus approved procedures for Monarch updates, ledger changes, the Gmail and document pipelines, reconciliation, analytics rebuilds, freshness checks and metal prices. MCP_MOONSHOTS is a separate YouTube server for Cynthia (Moonshot and architecture advisory), with video and channel lookups, transcript and video search over CS_TRANSCRIPTS and CS_VIDEOS, sync status, and sync and embedding jobs. Two Cortex agents, AGENT_HOUSEHOLD_FINANCE and AGENT_LEDGER_OPS, sit behind the ledger servers on the same certified data. Clients sign in with a Snowflake access token under the MCP_LEDGER_CLIENT role, and a read client never gets write tools.',
+        'Three MCP servers connect agents to 89 tools: 46 on MCP_HOUSEHOLD_LEDGER, 26 on MCP_HOUSEHOLD_LEDGER_GROK and 17 on MCP_MOONSHOTS. MCP_HOUSEHOLD_LEDGER_GROK is the read server that Grok desks use. It gives household_finance_agent and ledger_ops_agent analyst tools on the 15 semantic views, search over CS_DOCUMENTS, CS_EMAIL_MESSAGES, CS_GAPS_IDEA and CS_PARSE_REVIEW, and document listing and download. MCP_HOUSEHOLD_LEDGER is the write server that Cursor and Eta (Household COO) use. It has the same reads plus approved procedures for Monarch updates, ledger changes, the Gmail and document pipelines, reconciliation, analytics rebuilds, freshness checks and metal prices. MCP_MOONSHOTS is a separate YouTube server for Cynthia (Moonshot and architecture advisory), with video and channel lookups, transcript and video search over CS_TRANSCRIPTS and CS_VIDEOS, sync status, and sync and embedding jobs. Two Cortex agents, AGENT_HOUSEHOLD_FINANCE and AGENT_LEDGER_OPS, sit behind the ledger servers on the same certified data. Clients sign in with a Snowflake access token under the MCP_LEDGER_CLIENT role, and a read client never gets write tools.',
       rows: [
         {
           name: 'MCP_HOUSEHOLD_LEDGER_GROK',
@@ -220,7 +236,7 @@ export const COPY = {
       title: 'Roles, warehouses & cost',
       svg: 'security',
       body:
-        'Each kind of work gets its own warehouse, so cost stays easy to see and easy to cap. Eight warehouses run today. LEDGER_WH runs the morning dbt builds for R_PIPELINE. INGEST_WH wakes once at 07:15 ET for the Airflow loads under R_PC_PIPELINE, and YT_SYNC_WH runs the YouTube sync under the same role. GROK_WH is the default for the Grok bots, so a question from a bot never wakes the ledger warehouse, and ADHOC_WH holds my own ad-hoc queries. CI_WH takes test results from GitHub Actions, TF_WH runs Terraform, and DEV_MIGRATION_WH serves the dev twins only. Each one sleeps within a minute of going idle and has its own resource monitor with a monthly quota. Account-wide caps sit on top: an account monitor over every warehouse, a root budget, a Cortex AI budget that cuts off agent access at 100%, and a budget on the ingest search services. Monitors only cap warehouse compute, so the budgets are what hold serverless Cortex. People and bots reach data through MCP servers, never an open warehouse login. The table lists every role and what it is for.',
+        'Each kind of work gets its own warehouse, so cost stays easy to see and easy to cap. Eleven warehouses run today. LEDGER_WH runs the morning dbt builds for R_PIPELINE. INGEST_WH wakes once at 07:15 ET for the Airflow loads under R_PC_PIPELINE, and YT_SYNC_WH runs the YouTube sync under the same role. GROK_WH is the default for the Grok bots, so a question from a bot never wakes the ledger warehouse, and ADHOC_WH holds my own ad-hoc queries. CI_WH takes test results from GitHub Actions, TF_WH runs Terraform, and DEV_MIGRATION_WH serves the dev twins only. DBT_CI_WH runs pull-request dbt builds, LEDGER_RO_XS_WH is the extra-small warehouse for ledger read tools, and WH_AGENTIC_WORKFORCE serves the agentic workforce desks. Production warehouses sleep within a minute of going idle, and named resource monitors cap the warehouses that have them. Account-wide caps sit on top: an account monitor over every warehouse, a root budget, a Cortex AI budget that cuts off agent access at 100%, and a budget on the ingest search services. Monitors only cap warehouse compute, so the budgets are what hold serverless Cortex. People and bots reach data through MCP servers, never an open warehouse login. The table lists every role and what it is for.',
     },
     {
       id: 'infra',
@@ -228,7 +244,7 @@ export const COPY = {
       title: 'Security & infrastructure',
       svg: 'infra',
       body:
-        'Every connection into Snowflake leaves through one WireGuard tunnel on a small Lightsail server, so the account only has to trust a single static address. I am the only person with a password login, and it requires MFA. Airflow signs in with a key pair, the Grok bots use access tokens locked to one role, and a key-only break-glass user covers the day the tunnel is down. Going out, four external access integrations each pair a host allow list with the secrets that call needs, so a procedure can reach Monarch, Gmail, YouTube or a price feed and nothing else. Secrets live in Snowflake, AWS Secrets Manager and encrypted Airflow connections, never in code. A daily check watches for a changed address, blocked logins and any break-glass use.',
+        'Every connection into Snowflake leaves through one WireGuard tunnel on a small Lightsail server, so the account only has to trust a single static address. I am the only person with a password login, and it requires MFA. Airflow signs in with a key pair, the Grok bots use access tokens locked to one role, and a key-only break-glass user covers the day the tunnel is down. Going out, four external access integrations each pair a host allow list with the secrets that call needs, so a procedure can reach Monarch, Gmail, YouTube or a price feed and nothing else. Secrets live in Snowflake, AWS Secrets Manager and encrypted Airflow connections, never in code. Runtime credentials live in AWS Secrets Manager, and Snowflake key pairs rotate automatically with a 90-day credential life. A daily check watches for a changed address, blocked logins and any break-glass use.',
     },
     {
       id: 'grokbot',
@@ -414,6 +430,9 @@ export const DIAG = {
       { group: 'Platform', wh: { t: 'CI_WH', s: 'CI test results', logo: 'snowflake' }, who: { t: 'GitHub Actions · R_TEST_RESULTS_WRITE', s: 'JUnit push, batched to one wake per CI burst', logo: 'github' }, stop: { t: 'Own monitor', pills: [{ t: 'RM_CI', k: 'ok' }, { t: '1 credit', k: 'plain' }] } },
       { group: 'Platform', wh: { t: 'TF_WH', s: 'Terraform plans and applies', logo: 'snowflake' }, who: { t: 'Terraform · R_TF_ADMIN', s: 'tf-snowflake plan and apply sessions', logo: 'terraform' }, stop: { t: 'Own monitor', pills: [{ t: 'RM_TF', k: 'ok' }, { t: '3 credits', k: 'plain' }] } },
       { group: 'Dev', wh: { t: 'DEV_MIGRATION_WH', s: 'dev pipelines', logo: 'snowflake' }, who: { t: 'Airflow dev DAGs · R_DEV_PIPELINE', s: 'the *_DEV databases only; production jobs refuse this warehouse', logo: 'airflow' }, stop: { t: 'Own monitor', pills: [{ t: 'RM_DEV_MIGRATION', k: 'ok' }, { t: '8 credits', k: 'plain' }, { t: 'suspend 100%', k: 'red' }, { t: 'hard stop 110%', k: 'red' }] } },
+      { group: 'Platform', wh: { t: 'DBT_CI_WH', s: 'pull-request dbt builds', logo: 'snowflake' }, who: { t: 'GitHub Actions · R_DBT_CI', s: 'temporary per-PR schemas, never production', logo: 'github' }, stop: { t: 'Sleeps after 60s', pills: [{ t: 'auto-suspend 60s', k: 'plain' }] } },
+      { group: 'Agents and people', wh: { t: 'LEDGER_RO_XS_WH', s: 'ledger read tools', logo: 'snowflake' }, who: { t: 'MCP read clients', s: 'extra-small warehouse for approved ledger read tools', logo: 'snowflake' }, stop: { t: 'Sleeps after 60s', pills: [{ t: 'auto-suspend 60s', k: 'plain' }] } },
+      { group: 'Agents and people', wh: { t: 'WH_AGENTIC_WORKFORCE', s: 'agentic workforce desks', logo: 'snowflake' }, who: { t: 'Desks sync and app', s: 'AGENTIC_WORKFORCE.CORE only', logo: 'snowflake' }, stop: { t: 'Sleeps after 60s', pills: [{ t: 'auto-suspend 60s', k: 'plain' }] } },
     ],
     caps: [
       { t: 'Account monitor', s: '50 credits a month across every warehouse, suspends at 100%', pills: [{ t: 'ACCOUNT_MONITOR_40', k: 'ok' }] },
@@ -482,7 +501,7 @@ export const DIAG = {
       ] },
       { label: 'Secrets', cards: [
         { t: 'Snowflake secrets', s: 'SECRET objects in CTRL' },
-        { t: 'AWS Secrets Manager', s: 'sign-in, break-glass and tunnel keys' },
+        { t: 'AWS Secrets Manager', s: 'runtime credentials · 90-day key rotation' },
         { t: 'Airflow connections', s: 'Fernet-encrypted' },
         { t: 'Terraform', s: 'no secrets in code' },
       ] },
@@ -712,10 +731,10 @@ export const DIAG = {
 
 DIAG.lead.airflow = {
   t: 'Airflow',
-  s: '16 production DAGs · 3 dev twins',
+  s: '19 production DAGs · 3 dev twins',
 }
 DIAG.airflow = {
-  title: 'All 16 production Airflow DAGs, one lane per warehouse',
+  title: 'All 19 production Airflow DAGs, one lane per warehouse',
   lanes: [
     { id: 'ledger', t: 'LEDGER_WH', s: '06:00 ET dbt window', logo: 'snowflake' },
     { id: 'ingest', t: 'INGEST_WH', s: '07:15 ET load window', logo: 'snowflake' },
@@ -741,6 +760,9 @@ DIAG.airflow = {
     { id: 'platform_smoke', lane: 'manual', col: 0, trigger: 'manual', by: 'read-only connection check', runs: 'On demand', writes: 'counts only' },
     { id: 'moonshots_transcript_backfill', lane: 'manual', col: 1, ncol: 1, trigger: 'manual', by: 'one day per run, LEDGER_WH', runs: 'On demand', writes: 'MOONSHOTS transcripts', logo: 'youtube' },
     { id: 'ledger_email_pull_poll', lane: 'manual', col: 0, ncol: 1, trigger: 'manual', by: 'metadata count', runs: 'On demand', writes: 'no warehouse' },
+    { id: 'dbt_daily', lane: 'manual', col: 1, ncol: 1, trigger: 'manual', by: 'ships paused beside ledger_dbt_daily', runs: 'On demand', writes: 'ledger models', logo: 'dbt' },
+    { id: 'cortex_gate_release', lane: 'manual', col: 0, ncol: 1, trigger: 'manual', by: 'Cortex approval gate', runs: 'On demand', writes: 'approved Cortex releases on LEDGER_WH' },
+    { id: 'pc_weekly_org_and_ingest', lane: 'pc', col: 2, ncol: 1, at: '16:00', trigger: 'schedule', by: 'cron 0 16 * * 0', runs: 'Sundays', writes: 'PC catalog, then one LEDGER_WH ingest' },
   ],
 }
 DIAG.mcpMatrix = {
@@ -813,7 +835,7 @@ DIAG.code = {
   svOps: 'CTRL.SV_OPS_FRESHNESS',
   svDoc: 'SV_DOCUMENT_STANDING',
   cs: 'CS_DOCUMENTS',
-  airflow: '16 production DAGs · runs the pulled release tag',
+  airflow: '19 production DAGs · runs the pulled release tag',
   land: 'pipeline_load_window → monarch + email',
   ocr: 'doc_extract · local OCR in Airflow',
   dbt: 'ledger_dbt_daily → hr → agentic',

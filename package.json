@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test": "node --test scripts/modern-web-guidance-test.mjs"
+    "test": "node --test scripts/modern-web-guidance-test.mjs",
+    "test:sync": "node --test scripts/sync-architecture.test.mjs",
+    "sync:architecture": "node scripts/sync-architecture.mjs"
   },
   "dependencies": {
     "mermaid": "^11.17.2",
