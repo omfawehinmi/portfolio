@@ -241,22 +241,6 @@ export const COPY = {
   ],
   more: [
     {
-      prev: 'hr-intelligence',
-      title: 'HR Intelligence',
-      line:
-        'Workday and SuccessFactors landed as governed Snowflake semantics, the same grain agents and dashboards read. At Novanta I was the sole engineer on the Workday-to-Snowflake integration and put Cortex on that grain so recurring Tier 0 and Tier 1 reporting queues went away. At NetApp I land SuccessFactors, Fieldglass, Eightfold, and Visier into Snowflake and One Model.',
-      tags: [
-        'Workday',
-        'SuccessFactors',
-        'Fieldglass',
-        'Eightfold',
-        'Visier',
-        'One Model',
-        'Snowflake',
-        'Cortex',
-      ],
-    },
-    {
       prev: 'palms',
       title: 'Robotic punching bag',
       line:

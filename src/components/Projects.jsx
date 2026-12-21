@@ -37,7 +37,6 @@ const KICKERS = {
 }
 
 const MORE_PREVIEW = {
-  'hr-intelligence': { src: publicUrl('assets/img/bento/hr-intelligence.jpg'), sample: false },
   /* Full assembly still + Blender punch clip (repo assets - not the cropped bento crop alone). */
   palms: {
     src: publicUrl('assets/img/palms-punch.png'),
@@ -63,8 +62,6 @@ const OPEN_ALIASES = {
   grokbot: 'grokbot',
   stack: 'mcp',
   mychart: 'domains',
-  'semantic-hr': 'more-hr-intelligence',
-  'cortex-self-serve': 'more-hr-intelligence',
   'camera-tracking': 'more-camera',
   'palms-bag': 'more-palms',
   inpainting: 'more-inpainting',
@@ -479,12 +476,12 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   )
 }
 
-function MoreCard({ item, featured, onOpen, expanded }) {
-  // Option 3: full-width featured strip + uniform media-top cards in an even grid.
+function MoreCard({ item, onOpen, expanded }) {
+  // Uniform media-top cards in an even grid.
   return (
     <article
       id={`project-${item.id}`}
-      className={`bx-tile bx-card ${featured ? 'bx-more-hero' : 'bx-more-card'}${
+      className={`bx-tile bx-card bx-more-card${
         item.prev === 'palms' ? ' bx-card--palms' : ''
       }${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
@@ -497,7 +494,7 @@ function MoreCard({ item, featured, onOpen, expanded }) {
         </div>
       ) : (
         <>
-          <PreviewMedia item={item} big={featured} />
+          <PreviewMedia item={item} />
           <div className="bx-cardtext">
             <h4 className="bx-h3">{item.title}</h4>
             <FoldBody project={item} lines={3} />
@@ -712,8 +709,8 @@ export default function Projects({ openId, onOpen }) {
             More shipped work
           </h3>
           <div className="bx-grid bx-more">
-            {moreItems.map((item, index) => (
-              <MoreCard key={item.id} item={item} featured={index === 0} onOpen={onOpen} expanded={expandedId === item.id} />
+            {moreItems.map((item) => (
+              <MoreCard key={item.id} item={item} onOpen={onOpen} expanded={expandedId === item.id} />
             ))}
           </div>
         </div>

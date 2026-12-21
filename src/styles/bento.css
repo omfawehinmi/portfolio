@@ -617,7 +617,6 @@ p.bx-subhead {
 
 .bx-row .project-tile__outcome.is-clamped,
 .bx-feat .project-tile__outcome.is-clamped,
-.bx-more-hero .project-tile__outcome.is-clamped,
 .bx-more-card .project-tile__outcome.is-clamped {
   display: -webkit-box;
   -webkit-box-orient: vertical;
@@ -839,37 +838,7 @@ p.bx-subhead {
     align-items: stretch;
   }
 
-  /* Option 3: featured full-width strip, then even media-top cards. */
-  .bx-more-hero {
-    grid-column: span 12;
-    flex-direction: row;
-    align-items: stretch;
-    gap: 1.25rem;
-    padding: 1.1rem 1.25rem;
-  }
-
-  .bx-more-hero .bx-media {
-    width: min(280px, 34%);
-    flex: 0 0 auto;
-    aspect-ratio: 16 / 10;
-    margin: 0;
-    max-height: 11.5rem;
-  }
-
-  .bx-more-hero .bx-cardtext {
-    flex: 1;
-    min-width: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-  }
-
-  .bx-more-hero .bx-open {
-    position: absolute;
-    right: 1.25rem;
-    top: 1.25rem;
-  }
-
+  /* Even media-top cards. */
   .bx-more-card {
     grid-column: span 4;
     flex-direction: column;
@@ -906,7 +875,6 @@ p.bx-subhead {
 
   .bx-row .project-tile__outcome:not(.is-clamped),
   .bx-feat .project-tile__outcome:not(.is-clamped),
-  .bx-more-hero .project-tile__outcome:not(.is-clamped),
   .bx-more-card .project-tile__outcome:not(.is-clamped) {
     display: block;
     overflow: visible;
@@ -915,22 +883,10 @@ p.bx-subhead {
   }
 }
 
-/* Mobile/tablet: stack hero; keep cards consistent. */
-.bx-more-hero .bx-media,
+/* Mobile/tablet: keep cards consistent. */
 .bx-more-card .bx-media {
   border-radius: 0.8rem;
   overflow: hidden;
-}
-
-@media (max-width: 1023px) {
-  .bx-more-hero {
-    flex-direction: column;
-  }
-
-  .bx-more-hero .bx-media {
-    width: 100%;
-    max-height: 14rem;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
