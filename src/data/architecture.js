@@ -241,36 +241,6 @@ export const COPY = {
   ],
   more: [
     {
-      prev: 'hr-intelligence',
-      title: 'HR Intelligence',
-      line:
-        'Workday and SuccessFactors landed as governed Snowflake semantics, the same grain agents and dashboards read. At Novanta I was the sole engineer on the Workday-to-Snowflake integration and put Cortex on that grain so recurring Tier 0 and Tier 1 reporting queues went away. At NetApp I land SuccessFactors, Fieldglass, Eightfold, and Visier into Snowflake and One Model.',
-      tags: [
-        'Workday',
-        'SuccessFactors',
-        'Fieldglass',
-        'Eightfold',
-        'Visier',
-        'One Model',
-        'Snowflake',
-        'Cortex',
-      ],
-    },
-    {
-      prev: 'myorglab',
-      title: 'MyOrgLab',
-      line:
-        'Customer-facing practice built from the same pattern as HOUSEHOLD_LEDGER: in-account Cortex agents, semantic views, and MCP bridges. It is not a multi-tenant copy of customer data.',
-      tags: ['Snowflake', 'Cortex', 'semantic views', 'MCP', 'Streamlit', 'Power BI'],
-    },
-    {
-      prev: 'sof-portal',
-      title: 'SOF client portal',
-      line:
-        'The portal clients still log into: document vault, messaging, and live status, with MFA, on AWS.',
-      tags: ['React', 'Flask', 'AWS', 'MFA'],
-    },
-    {
       prev: 'palms',
       title: 'Robotic punching bag',
       line:
@@ -824,12 +794,6 @@ Object.assign(DIAG.pipes, {
   ocr: DIAG.pipes.layers[1].nodes[1],
   dbt: DIAG.pipes.layers[3].nodes[0],
 })
-
-COPY.industries = {
-  line: 'The same pattern also covers Healthcare, Logistics, Legal, Finance and Operations, and Public Sector.',
-  link: 'See all industries',
-  href: 'https://www.myorglab.com/intelligence',
-}
 
 DIAG.databases = Object.fromEntries(
   (COPY.tiles.find((t) => t.id === 'domains')?.databases || []).map((db) => [db.id, db]),

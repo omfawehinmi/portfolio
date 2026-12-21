@@ -37,9 +37,6 @@ const KICKERS = {
 }
 
 const MORE_PREVIEW = {
-  'hr-intelligence': { src: publicUrl('assets/img/bento/hr-intelligence.jpg'), sample: false },
-  myorglab: { src: publicUrl('assets/img/bento/myorglab.jpg'), sample: false },
-  'sof-portal': { src: publicUrl('assets/img/bento/sof-portal.jpg'), sample: true },
   /* Full assembly still + Blender punch clip (repo assets - not the cropped bento crop alone). */
   palms: {
     src: publicUrl('assets/img/palms-punch.png'),
@@ -50,23 +47,6 @@ const MORE_PREVIEW = {
   camera: { src: publicUrl('assets/img/bento/camera.jpg'), sample: false },
   inpainting: { src: publicUrl('assets/img/bento/inpainting.jpg'), sample: false },
 }
-
-/** Live MyOrgLab marketing + app shots (from Project media / Cloudflare preview). */
-const MYORGLAB_INDUSTRIES = [
-  { id: 'healthcare', label: 'Healthcare', src: publicUrl('assets/img/myorglab/industry-healthcare.png') },
-  { id: 'logistics', label: 'Logistics', src: publicUrl('assets/img/myorglab/industry-logistics.png') },
-  { id: 'legal', label: 'Legal', src: publicUrl('assets/img/myorglab/industry-legal.png') },
-  { id: 'finance', label: 'Finance', src: publicUrl('assets/img/myorglab/industry-finance.png') },
-  { id: 'public-sector', label: 'Public Sector', src: publicUrl('assets/img/myorglab/industry-public-sector.png') },
-]
-
-const MYORGLAB_APPS = [
-  { id: 'healthcare', label: 'Healthcare app', src: publicUrl('assets/img/myorglab/app-healthcare.png') },
-  { id: 'logistics', label: 'Logistics app', src: publicUrl('assets/img/myorglab/app-logistics.png') },
-  { id: 'legal', label: 'Legal app', src: publicUrl('assets/img/myorglab/app-legal.png') },
-  { id: 'finance', label: 'Finance app', src: publicUrl('assets/img/myorglab/app-finance.png') },
-  { id: 'public-sector', label: 'Public Sector app', src: publicUrl('assets/img/myorglab/app-public-sector.png') },
-]
 
 const OPEN_ALIASES = {
   lead: 'lead',
@@ -82,10 +62,6 @@ const OPEN_ALIASES = {
   grokbot: 'grokbot',
   stack: 'mcp',
   mychart: 'domains',
-  myorglab: 'more-myorglab',
-  'semantic-hr': 'more-hr-intelligence',
-  'cortex-self-serve': 'more-hr-intelligence',
-  sof: 'more-sof-portal',
   'camera-tracking': 'more-camera',
   'palms-bag': 'more-palms',
   inpainting: 'more-inpainting',
@@ -500,30 +476,12 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   )
 }
 
-function MoreCard({ item, featured, onOpen, expanded }) {
-  const isMyOrgLab = item.prev === 'myorglab'
-  const industries = isMyOrgLab ? COPY.industries : null
-  const industryExtra = industries ? (
-    <div className="bx-fold-industries">
-      <p className="bx-industries">
-        {industries.line}{' '}
-        <a
-          href={industries.href}
-          onClick={(event) => event.stopPropagation()}
-          target="_blank"
-          rel="noreferrer"
-        >
-          {industries.link}
-        </a>
-      </p>
-      <ShotStrip title="Industry pages" shots={MYORGLAB_INDUSTRIES} />
-    </div>
-  ) : null
-  // Option 3: full-width featured strip + uniform media-top cards in an even grid.
+function MoreCard({ item, onOpen, expanded }) {
+  // Uniform media-top cards in an even grid.
   return (
     <article
       id={`project-${item.id}`}
-      className={`bx-tile bx-card ${featured ? 'bx-more-hero' : 'bx-more-card'}${isMyOrgLab ? ' bx-card--myorglab' : ''}${
+      className={`bx-tile bx-card bx-more-card${
         item.prev === 'palms' ? ' bx-card--palms' : ''
       }${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
@@ -536,10 +494,10 @@ function MoreCard({ item, featured, onOpen, expanded }) {
         </div>
       ) : (
         <>
-          <PreviewMedia item={item} big={featured} />
+          <PreviewMedia item={item} />
           <div className="bx-cardtext">
             <h4 className="bx-h3">{item.title}</h4>
-            <FoldBody project={item} expandedExtra={industryExtra} lines={isMyOrgLab ? 3 : 3} />
+            <FoldBody project={item} lines={3} />
           </div>
         </>
       )}
@@ -695,45 +653,12 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb }) {
   )
 }
 
-function ShotStrip({ title, shots }) {
-  if (!shots?.length) return null
-  return (
-    <div className="bx-shots">
-      <p className="bx-shots__label">{title}</p>
-      <ul className="bx-shots__list">
-        {shots.map((shot) => {
-          const size = intrinsicImageSize(shot.src)
-          return (
-            <li key={shot.id}>
-              <img
-                src={shot.src}
-                alt={shot.label}
-                width={size?.width}
-                height={size?.height}
-                loading="lazy"
-              />
-              <span>{shot.label}</span>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
-}
-
 function MorePanel({ item }) {
-  const showMyOrgLabShots = item.prev === 'myorglab'
   return (
     <div className="bx-panel-body">
       <PreviewMedia item={item} big />
       <p>{item.line}</p>
       <Chips tags={item.tags} />
-      {showMyOrgLabShots ? (
-        <>
-          <ShotStrip title="Industry pages" shots={MYORGLAB_INDUSTRIES} />
-          <ShotStrip title="App surfaces" shots={MYORGLAB_APPS} />
-        </>
-      ) : null}
     </div>
   )
 }
@@ -784,8 +709,8 @@ export default function Projects({ openId, onOpen }) {
             More shipped work
           </h3>
           <div className="bx-grid bx-more">
-            {moreItems.map((item, index) => (
-              <MoreCard key={item.id} item={item} featured={index === 0} onOpen={onOpen} expanded={expandedId === item.id} />
+            {moreItems.map((item) => (
+              <MoreCard key={item.id} item={item} onOpen={onOpen} expanded={expandedId === item.id} />
             ))}
           </div>
         </div>
