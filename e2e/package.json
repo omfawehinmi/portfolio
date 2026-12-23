@@ -1,7 +1,7 @@
 {
   "name": "portfolio-e2e",
   "private": true,
-  "description": "Playwright gate for the portfolio. Run against a Vite production build served on :3000 at /portfolio/.",
+  "description": "Playwright gate for the portfolio. Run against a Vite production build served on :3000 at /.",
   "scripts": {
     "test": "playwright test",
     "test:e2e": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-375 --project=chromium-768 --project=chromium-1280 --project=chromium-1440 nav.spec.js clickthrough.spec.js geometry.spec.js",

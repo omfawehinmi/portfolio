@@ -1,4 +1,4 @@
-The live site is a React (Vite) app hosted on GitHub Pages: https://omfawehinmi.github.io/portfolio/
+The live site is a React (Vite) app hosted on GitHub Pages: https://fawehinmi.io/
 
 ```bash
 npm install

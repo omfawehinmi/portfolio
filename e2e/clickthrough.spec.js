@@ -12,10 +12,10 @@ async function openMobileMenu(page) {
 test.describe('Click-through', () => {
   test('header links and section anchors reach their targets', async ({ page }) => {
     test.setTimeout(120000);
-    await openRoute(page, '/portfolio/');
+    await openRoute(page, '/');
 
     for (const id of SECTION_IDS) {
-      await openRoute(page, '/portfolio/');
+      await openRoute(page, '/');
       if (isMobileNav()) {
         await openMobileMenu(page);
         await page.locator(`#nav-menu a[href="#${id}"]`).click();
@@ -39,7 +39,7 @@ test.describe('Click-through', () => {
   });
 
   test('the page loads and in-page anchors in main are not covered by the header', async ({ page }) => {
-    await openRoute(page, '/portfolio/');
+    await openRoute(page, '/');
     await assertUsableDestination(page);
     const ids = await page.locator('main a[href^="#"]').evaluateAll((els) => {
       const seen = [];
@@ -84,7 +84,7 @@ test.describe('Click-through', () => {
   });
 
   test('project tile expands in place, collapses with Escape and the compress control', async ({ page }) => {
-    await openRoute(page, '/portfolio/');
+    await openRoute(page, '/');
     if (isMobileNav()) {
       await openMobileMenu(page);
       await page.locator('#nav-menu a[href="#projects"]').click();
@@ -108,7 +108,7 @@ test.describe('Click-through', () => {
   });
 
   test('skills panels open and close', async ({ page }) => {
-    await openRoute(page, '/portfolio/#skills');
+    await openRoute(page, '/#skills');
     const trigger = page.locator('.skills__header').first();
     await expect(trigger).toBeVisible();
     await trigger.click();
@@ -119,7 +119,7 @@ test.describe('Click-through', () => {
 
   test('contact copy control works without posting to a backend', async ({ page }) => {
     await page.context().grantPermissions(['clipboard-write', 'clipboard-read']).catch(() => {});
-    await openRoute(page, '/portfolio/#contact');
+    await openRoute(page, '/#contact');
     // exact: true, so project tiles whose accessible name includes the
     // word "copy" (the redesign) do not match. Main and the redesign
     // both label this control "Copy".

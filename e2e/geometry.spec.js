@@ -213,7 +213,7 @@ async function collectExpandedIssues(page, selector) {
 
 test.describe('Tile media geometry', () => {
   test('closed tiles keep even row heights, centering, aspect, and no overflow', async ({ page }) => {
-    await openRoute(page, '/portfolio/#projects');
+    await openRoute(page, '/#projects');
     // The bento tiles exist on the redesign. Main still uses .project-tile,
     // so this check waits until that build is the page under test.
     const tiles = page.locator('.bx-tile');
@@ -224,7 +224,7 @@ test.describe('Tile media geometry', () => {
   });
 
   test('expanded tile figures stay in frame and do not overflow', async ({ page }) => {
-    await openRoute(page, '/portfolio/#projects');
+    await openRoute(page, '/#projects');
     const tiles = page.locator('.bx-tile');
     test.skip((await tiles.count()) === 0, 'bento project tiles are not in this build');
     // Lead is always open (no expand). Hero / ship-path tiles expand in place.
