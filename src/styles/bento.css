@@ -662,7 +662,8 @@ p.bx-subhead {
   .bx-t-dbt,
   .bx-t-domains,
   .bx-t-mcp,
-  .bx-t-terraform {
+  .bx-t-terraform,
+  .bx-t-openmetadata {
     grid-column: span 12;
   }
 
@@ -1693,4 +1694,87 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.62rem;
   color: #0f7a4c;
+}
+
+.bx-om-diagram {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.bx-t-openmetadata .bx-fig svg.bx-om-diagram {
+  width: auto;
+  max-width: 100%;
+  height: auto;
+}
+
+.bx-om-writeup-link {
+  display: inline-flex;
+  align-self: flex-start;
+  margin-top: 0.55rem;
+  color: var(--title-color);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.bx-om-writeup-link:hover,
+.bx-om-writeup-link:focus-visible {
+  color: var(--first-color-alt);
+}
+
+.om-writeup {
+  scroll-margin-top: 5.5rem;
+}
+
+.om-writeup__body {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.om-writeup__intro {
+  max-width: 46rem;
+  margin: 0 auto 1rem;
+  text-align: center;
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+.om-writeup__fig {
+  margin: 0 auto 1.25rem;
+  max-width: 40rem;
+}
+
+.om-writeup__grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1rem;
+}
+
+.om-writeup__card {
+  background: var(--container-color);
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 1.25rem;
+  padding: 1.15rem 1.2rem;
+}
+
+.om-writeup__card h3 {
+  margin: 0 0 0.4rem;
+  color: var(--title-color);
+  font-size: 1.05rem;
+}
+
+.om-writeup__card p {
+  margin: 0;
+  color: var(--text-color);
+  line-height: 1.6;
+}
+
+@media (min-width: 768px) {
+  .om-writeup__grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

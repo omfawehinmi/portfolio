@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { COPY, DIAG } from '../data/architecture.js'
+import { OPENMETADATA_CARD } from '../data/openmetadataCard.js'
 import ArchitectureDiagram from './diagrams/ArchitectureDiagram.jsx'
+import OpenMetadataDiagram from './diagrams/OpenMetadataDiagram.jsx'
 import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
@@ -19,6 +21,7 @@ const PROJECT_RAIL = [
   { id: 'security', label: 'Roles · WH · cost' },
   { id: 'infra', label: 'Security · access' },
   { id: 'grokbot', label: 'Grokbot · per MCP' },
+  { id: 'openmetadata', label: 'OpenMetadata' },
 ]
 
 const KICKERS = {
@@ -48,6 +51,7 @@ const OPEN_ALIASES = {
   grokbot: 'grokbot',
   stack: 'mcp',
   mychart: 'domains',
+  openmetadata: 'openmetadata',
 }
 
 function resolveOpen(openId) {
@@ -56,6 +60,7 @@ function resolveOpen(openId) {
   if (mapped === 'lead') return { kind: null }
   const tile = COPY.tiles.find((item) => item.id === mapped)
   if (tile) return { kind: 'tile', tile }
+  if (mapped === OPENMETADATA_CARD.id) return { kind: 'openmetadata' }
   return { kind: null }
 }
 
@@ -285,6 +290,59 @@ function ProjectsJumpRail({ items, activeId }) {
         ))}
       </ol>
     </nav>
+  )
+}
+
+function OpenMetadataCard({ tall, expanded, onOpen }) {
+  const card = OPENMETADATA_CARD
+  return (
+    <article
+      id={`project-${card.id}`}
+      className={`bx-tile bx-t-openmetadata${expanded ? ' is-expanded' : ''}`}
+      data-testid="project-tile"
+      {...tileHandlers(expanded, card.id, onOpen)}
+    >
+      <div className="bx-head">
+        <div>
+          <p className="bx-kicker">{card.kicker}</p>
+          <h4 className="bx-h2">{card.title}</h4>
+        </div>
+        <ExpandToggle
+          expanded={expanded}
+          label={card.title}
+          onToggle={() => onOpen(expanded ? null : card.id)}
+        />
+      </div>
+      {expanded ? (
+        <div className="bx-panel-body">
+          <figure className="bx-fig bx-fig-big">
+            <OpenMetadataDiagram tall={tall} />
+          </figure>
+          <p>{card.body}</p>
+          <a
+            className="bx-om-writeup-link"
+            href={card.writeupHref}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {card.writeupLabel}
+          </a>
+        </div>
+      ) : (
+        <>
+          <p className="project-tile__outcome bx-body">{card.body}</p>
+          <a
+            className="bx-om-writeup-link"
+            href={card.writeupHref}
+            onClick={(event) => event.stopPropagation()}
+          >
+            {card.writeupLabel}
+          </a>
+          <figure className="bx-fig">
+            <OpenMetadataDiagram tall={tall} />
+          </figure>
+        </>
+      )}
+    </article>
   )
 }
 
@@ -563,7 +621,7 @@ export default function Projects({ openId, onOpen }) {
   const open = resolveOpen(openId)
   const railIds = PROJECT_RAIL.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
-  const expandedId = open.kind === 'tile' ? open.tile.id : null
+  const expandedId = open.kind === 'tile' ? open.tile.id : open.kind === 'openmetadata' ? OPENMETADATA_CARD.id : null
 
   useEffect(() => {
     if (!expandedId) return
@@ -598,6 +656,7 @@ export default function Projects({ openId, onOpen }) {
             {COPY.tiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}
+            <OpenMetadataCard tall={tall} expanded={expandedId === OPENMETADATA_CARD.id} onOpen={onOpen} />
           </div>
         </div>
       </div>

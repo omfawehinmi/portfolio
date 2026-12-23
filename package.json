@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:preview": "vite build --mode preview",
     "preview": "vite preview",
     "test": "node --test scripts/modern-web-guidance-test.mjs",
     "test:sync": "node --test scripts/sync-architecture.test.mjs",
