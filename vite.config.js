@@ -45,7 +45,7 @@ export default defineConfig({
     host: '127.0.0.1',
     port: previewPort,
     strictPort: true,
-    allowedHosts: ['.trycloudflare.com', 'localhost', '127.0.0.1'],
+    allowedHosts: ['.trycloudflare.com', 'localhost', '127.0.0.1', 'kg-review.fawehinmi.io'],
     headers: {
       'X-Robots-Tag': 'noindex, nofollow',
     },
@@ -55,6 +55,15 @@ export default defineConfig({
         changeOrigin: true,
         rewrite: (path) => path.replace(/^\/local-kg-api/, ''),
       },
+    },
+  },
+  preview: {
+    host: '127.0.0.1',
+    port: 5180,
+    strictPort: true,
+    allowedHosts: ['kg-review.fawehinmi.io', 'localhost', '127.0.0.1'],
+    headers: {
+      'X-Robots-Tag': 'noindex, nofollow',
     },
   },
 })

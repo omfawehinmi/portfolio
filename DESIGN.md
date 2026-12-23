@@ -49,7 +49,22 @@ Spacing uses `--mb-0-25` through `--mb-3`. The sticky header height is `--header
 
 ## Knowledge Graph explorer
 
-The explorer is a local catalog page. It keeps Poppins from the portfolio, then uses a neutral gray palette and one accent.
+The explorer is a local catalog page. Tokens are scoped to `.kg-shell`. Portfolio pages keep the tokens above.
+
+| Token | Value |
+|---|---|
+| `--kg-bg` | `#f5f6f8` |
+| `--kg-panel` | `#ffffff` |
+| `--kg-canvas` | `#fbfcfd` |
+| `--kg-line` | `#e6e8ec` |
+| `--kg-border-strong` | `#7f8c99` |
+| `--kg-text` | `#1f2933` |
+| `--kg-title` | `#0b1d36` |
+| `--kg-muted` | `#5f6b76` |
+| `--kg-accent` | `#2f57c9` |
+| `--kg-accent-soft` | `#e8eeff` |
+| `--kg-edge` | `#6b7785` |
+| `--kg-target` | `44px` |
 
 | Token | Value | Use |
 |---|---|---|

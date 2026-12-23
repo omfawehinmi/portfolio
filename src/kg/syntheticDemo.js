@@ -3,7 +3,14 @@ import evalExample from '../../kg-api/fixtures/eval-report.example.json'
 import allowlist from '../../kg-api/fixtures/ontology-allowlist.json'
 
 export const SYNTHETIC_NOTICE =
-  'Public and static builds show synthetic example data only. Live graph rows stay on this PC, and every current row is still marked not eligible for public export.'
+  'Example data for review. Public builds show synthetic example nodes only; live graph rows stay on this PC.'
+
+export const SYNTHETIC_GLOSSARY = {
+  ExampleStudio: 'A synthetic studio that publishes example shows for the public demo.',
+  ExampleShow: 'A synthetic show hosted by the example studio and tagged with example topics.',
+  ExampleTopic: 'A synthetic topic tag attached to an example show.',
+  OntologyNode: 'Base label for catalog entities in the local graph.',
+}
 
 export function filterPublic(data) {
   const nodes = data.nodes.filter((node) => node.public_export_eligible === true)

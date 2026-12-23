@@ -34,6 +34,16 @@ npx vite --host 127.0.0.1 --port 5173
 
 The UI talks to `/local-kg-api`, which Vite proxies to `http://127.0.0.1:8787`.
 
+A production-style local preview can bind only to loopback:
+
+```powershell
+$env:VITE_ENABLE_KG_EXPLORER = "true"
+npm run build
+node scripts/serve-local-preview.mjs
+```
+
+That server listens on `127.0.0.1:5180`, accepts `Host: kg-review.fawehinmi.io`, sends `X-Robots-Tag: noindex, nofollow` on every response, and answers `/healthz` with 200. Public builds still omit the explorer unless the flag is set.
+
 ## Providers
 
 The switch lists Grok (xAI), OpenAI, and local Qwen. Cloud options are testing/showcase only and show **not configured** until a key exists. Local Qwen (`qwen2.5:7b-instruct` on `G:\models\ollama-models`) is the active default.

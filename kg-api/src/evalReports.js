@@ -115,7 +115,7 @@ export function compareRuns(catalog, selectedId) {
 
 export function sanitizeReportForClient(run, mode) {
   const clone = structuredClone(run)
-  if (mode !== 'internal' && clone.report) {
+  if (clone.report) {
     clone.report.adapter_path = 'redacted-local-path'
     clone.report.dataset_dir = undefined
   }

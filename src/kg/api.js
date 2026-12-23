@@ -1,6 +1,6 @@
 const API_BASE = import.meta.env.VITE_KG_API_BASE || '/local-kg-api'
 
-async function request(path, options) {
+async function request(path, options = {}) {
   const response = await fetch(`${API_BASE}${path}`, options)
   const data = await response.json().catch(() => ({}))
   if (!response.ok) {
@@ -21,13 +21,11 @@ export async function probeApi() {
 }
 
 export function searchGraph(params) {
-  const query = new URLSearchParams(params)
-  return request(`/graph/search?${query}`)
+  return request(`/graph/search?${new URLSearchParams(params)}`)
 }
 
 export function expandGraph(params) {
-  const query = new URLSearchParams(params)
-  return request(`/graph/expand?${query}`)
+  return request(`/graph/expand?${new URLSearchParams(params)}`)
 }
 
 export function loadProviders() {
@@ -35,15 +33,19 @@ export function loadProviders() {
 }
 
 export function loadEval(params) {
-  const query = new URLSearchParams(params)
-  return request(`/eval?${query}`)
+  return request(`/eval?${new URLSearchParams(params)}`)
 }
 
-export function runGraphRag(body) {
+export function loadGlossary(params = {}) {
+  return request(`/glossary?${new URLSearchParams(params)}`)
+}
+
+export function runGraphRag(body, signal) {
   return request('/graphrag', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(body),
+    signal,
   })
 }
 

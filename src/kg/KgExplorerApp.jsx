@@ -1,91 +1,100 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   expandGraph,
   loadEval,
+  loadGlossary,
   loadProviders,
   probeApi,
   runGraphRag,
   searchGraph,
 } from './api.js'
 import {
+  SYNTHETIC_GLOSSARY,
   SYNTHETIC_NOTICE,
-  allowlist,
   evalExample,
   expandDemo,
   searchDemo,
 } from './syntheticDemo.js'
-import ForceGraph from './ForceGraph.jsx'
-import { classLabel, humanizeToken, predicateLabel, sourceLabel } from './labels.js'
+import DetailDrawer from './DetailDrawer.jsx'
+import ForceGraph, { lineageRows } from './ForceGraph.jsx'
+import {
+  LIVE_DOMAINS,
+  PUBLIC_DOMAINS,
+  classLabel,
+  domainLabel,
+  predicateLabel,
+  sourceLabel,
+  stepLabel,
+} from './labels.js'
 
+const REAL = import.meta.env.VITE_KG_REAL_PREVIEW === 'true'
 const DEFAULT_PROVIDERS = {
-  grok: { id: 'grok', label: 'Grok (xAI API)', showcaseOnly: true, available: false, message: 'not configured' },
-  openai: { id: 'openai', label: 'OpenAI API', showcaseOnly: true, available: false, message: 'not configured' },
-  qwen: {
-    id: 'qwen',
-    label: 'Local Qwen',
-    showcaseOnly: false,
-    available: true,
-    message: 'Active default until a cloud key is placed. Ollama qwen2.5:7b-instruct.',
-  },
+  grok: { id: 'grok', label: 'Grok (xAI API)', showcaseOnly: true, available: false },
+  openai: { id: 'openai', label: 'OpenAI API', showcaseOnly: true, available: false },
+  qwen: { id: 'qwen', label: 'Local Qwen', showcaseOnly: false, available: true },
 }
-
-const NAV = [
+const RAIL = [
   { id: 'explore', label: 'Explore' },
   { id: 'lineage', label: 'Lineage' },
   { id: 'glossary', label: 'Glossary' },
+  { id: 'graphrag', label: 'GraphRAG' },
   { id: 'eval', label: 'Eval' },
   { id: 'settings', label: 'Settings' },
 ]
-
 const TABS = ['Overview', 'Schema', 'Lineage', 'Glossary', 'Relationships']
-
-const GLOSSARY = {
-  ExampleStudio: 'A synthetic studio that publishes example shows for the public demo.',
-  ExampleShow: 'A synthetic show hosted by the example studio.',
-  ExampleTopic: 'A synthetic topic tag attached to an example show.',
-  OntologyNode: 'Base label for catalog entities in the local graph.',
-}
+const STEPS = ['retrieved_subgraph', 'generated_cypher', 'result_rows', 'llm_answer']
 
 function pct(value) {
   if (value == null) return 'n/a'
   return `${(Number(value) * 100).toFixed(1)}%`
 }
-
 function seconds(ms) {
   if (ms == null) return 'n/a'
   return `${(Number(ms) / 1000).toFixed(2)} s`
 }
-
-function isLocalHost() {
-  return ['127.0.0.1', 'localhost'].includes(window.location.hostname)
+function clock(ms) {
+  const total = Math.max(0, Math.floor(ms / 1000))
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`
 }
-
-function domainFor(node) {
-  if (!node) return 'Catalog'
-  if (String(node.label || '').startsWith('Example')) return 'Synthetic catalog'
-  return 'Ontology'
+function pts(base, lora) {
+  if (base == null || lora == null) return 'n/a'
+  const delta = (Number(lora) - Number(base)) * 100
+  return `${delta > 0 ? '+' : ''}${delta.toFixed(1)} pts`
 }
 
 export default function KgExplorerApp() {
+  const localHost = typeof window !== 'undefined' && ['127.0.0.1', 'localhost', 'kg-review.fawehinmi.io'].includes(window.location.hostname)
   const [apiLive, setApiLive] = useState(false)
-  const [mode, setMode] = useState('public')
-  const localHost = typeof window !== 'undefined' && isLocalHost()
-  const [nav, setNav] = useState('explore')
+  const [mode, setMode] = useState(REAL && localHost ? 'internal' : 'public')
+  const [rail, setRail] = useState('explore')
   const [tab, setTab] = useState('Overview')
+  const [menuOpen, setMenuOpen] = useState(false)
   const [q, setQ] = useState('')
   const [label, setLabel] = useState('')
   const [predicate, setPredicate] = useState('')
   const [sourceDb, setSourceDb] = useState('')
-  const [hops, setHops] = useState(1)
+  const [hops, setHops] = useState(2)
+  const [graphView, setGraphView] = useState('graph')
+  const [zoom, setZoom] = useState(1)
   const [graph, setGraph] = useState(() => searchDemo({ mode: 'public' }))
+  const [focusId, setFocusId] = useState('syn-studio-1')
   const [selectedId, setSelectedId] = useState('syn-studio-1')
-  const [expandedIds, setExpandedIds] = useState(() => new Set(['syn-studio-1']))
+  const [selectedEdgeId, setSelectedEdgeId] = useState('')
+  const [expandedIds, setExpandedIds] = useState(() => new Set())
+  const [drawer, setDrawer] = useState(null)
   const [providers, setProviders] = useState(DEFAULT_PROVIDERS)
   const [provider, setProvider] = useState('qwen')
   const [question, setQuestion] = useState(
-    'Which shows does Northwind Studio host, and what topics are they tagged with?',
+    REAL
+      ? 'Which institutions hold ledger accounts, and which transactions posted to them?'
+      : 'Which shows does Northwind Studio host, and what topics are they tagged with?',
   )
   const [trace, setTrace] = useState(null)
+  const [traceState, setTraceState] = useState('idle')
+  const [traceStep, setTraceStep] = useState(0)
+  const [elapsed, setElapsed] = useState(0)
+  const [traceError, setTraceError] = useState('')
+  const abortRef = useRef(null)
   const [evalCard, setEvalCard] = useState({
     source: 'synthetic',
     baseline: { run_id: 'slice-1c-v1', report: evalExample },
@@ -93,45 +102,52 @@ export default function KgExplorerApp() {
     same: true,
     runs: [{ run_id: 'slice-1c-v1', model_label: evalExample.model_label, pinned_baseline: true }],
   })
-  const [selectedRun, setSelectedRun] = useState('slice-1c-v1')
-  const [status, setStatus] = useState('Synthetic demo mode')
-  const [busy, setBusy] = useState(false)
-  const [railOpen, setRailOpen] = useState(false)
+  const [glossary, setGlossary] = useState({ definition: '' })
+  const [status, setStatus] = useState('Loading')
+  const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024)
 
-  const selectedNode = useMemo(
-    () => graph.nodes.find((node) => node.node_id === selectedId) || graph.nodes[0],
-    [graph, selectedId],
-  )
-  const relatedEdges = graph.edges.filter(
-    (edge) => edge.start_node_id === selectedNode?.node_id || edge.end_node_id === selectedNode?.node_id,
-  )
-  const onlyBaseline = (evalCard.runs || []).length < 2 || evalCard.same
+  const selectedNode = graph.nodes.find((node) => node.node_id === selectedId) || graph.nodes[0]
+  const focusNode = graph.nodes.find((node) => node.node_id === focusId) || selectedNode
+  const selectedEdge = graph.edges.find((edge) => edge.edge_id === selectedEdgeId)
+  const related = useMemo(() => {
+    const seen = new Set()
+    return graph.edges.filter((edge) => {
+      if (edge.start_node_id !== selectedNode?.node_id && edge.end_node_id !== selectedNode?.node_id) return false
+      if (seen.has(edge.edge_id)) return false
+      seen.add(edge.edge_id)
+      return true
+    })
+  }, [graph, selectedNode])
+  const domains = REAL && mode === 'internal' ? LIVE_DOMAINS : PUBLIC_DOMAINS
+  const entitySection = rail === 'explore' || rail === 'lineage' || rail === 'glossary'
+  const demoMode = !(REAL && mode === 'internal' && apiLive)
+
+  useEffect(() => {
+    const onResize = () => setCompact(window.innerWidth < 1024)
+    window.addEventListener('resize', onResize)
+    return () => window.removeEventListener('resize', onResize)
+  }, [])
 
   useEffect(() => {
     let cancelled = false
     async function boot() {
       const health = await probeApi()
       if (cancelled) return
-      if (!health) {
-        setApiLive(false)
-        setGraph(searchDemo({ mode: 'public' }))
-        setStatus('Synthetic demo mode. Local API is not required for this preview.')
-        return
-      }
-      setApiLive(true)
-      try {
-        const providerPayload = await loadProviders()
-        if (!cancelled && providerPayload.providers) {
-          const next = { ...DEFAULT_PROVIDERS, ...providerPayload.providers }
-          setProviders(next)
-          if (next.grok?.available) setProvider('grok')
+      setApiLive(Boolean(health))
+      if (health) {
+        try {
+          const payload = await loadProviders()
+          if (!cancelled && payload.providers) {
+            setProviders(payload.providers)
+            setProvider(payload.defaultProvider || 'qwen')
+          }
+          const evalPayload = await loadEval({ mode: REAL ? 'internal' : 'public' })
+          if (!cancelled) setEvalCard(evalPayload)
+        } catch {
+          /* keep defaults */
         }
-        const evalPayload = await loadEval({ mode: 'public', demo: '1' })
-        if (!cancelled) setEvalCard(evalPayload)
-      } catch {
-        /* keep synthetic defaults */
       }
-      await runSearch(true)
+      await loadGraph(Boolean(health) && REAL)
     }
     boot()
     return () => {
@@ -140,109 +156,130 @@ export default function KgExplorerApp() {
   }, [])
 
   useEffect(() => {
+    if (!selectedNode) return
+    const fallback = SYNTHETIC_GLOSSARY[selectedNode.label] || ''
+    setGlossary({ definition: fallback, term: classLabel(selectedNode.label) })
     if (!apiLive) return
-    runSearch(mode !== 'internal')
-  }, [mode])
+    loadGlossary({ label: selectedNode.label, mode })
+      .then((payload) => {
+        if (payload.definition) setGlossary(payload)
+      })
+      .catch(() => {})
+  }, [selectedNode?.node_id, apiLive, mode])
 
-  async function runSearch(forceDemo = false) {
-    setBusy(true)
+  useEffect(() => {
+    if (traceState !== 'running') return undefined
+    const started = Date.now()
+    const timer = setInterval(() => {
+      const ms = Date.now() - started
+      setElapsed(ms)
+      setTraceStep(Math.min(3, Math.floor(ms / 8000)))
+    }, 500)
+    return () => clearInterval(timer)
+  }, [traceState])
+
+  async function loadGraph(liveInternal) {
     try {
-      const useDemo = forceDemo || mode !== 'internal' || !apiLive
       const next =
-        !apiLive || useDemo
-          ? searchDemo({ q, label, predicate, sourceDb, mode: 'public' })
-          : await searchGraph({ q, label, predicate, sourceDb, mode, demo: '0' })
+        liveInternal
+          ? await searchGraph({ q, label, predicate, sourceDb, mode: 'internal', demo: '0' })
+          : searchDemo({ q, label, predicate, sourceDb, mode: 'public' })
       setGraph(next)
-      if (next.nodes[0]) setSelectedId(next.nodes[0].node_id)
-      setStatus(useDemo ? 'Showing synthetic example nodes only.' : 'Internal mode: live local graph on this PC.')
+      if (next.nodes[0]) {
+        setSelectedId(next.nodes[0].node_id)
+        setFocusId(next.nodes[0].node_id)
+      }
+      setStatus(next.nodes.length ? '' : 'No matching entities.')
     } catch (err) {
-      setGraph(searchDemo({ q, label, predicate, sourceDb, mode: 'public' }))
-      setStatus(err.message)
-    } finally {
-      setBusy(false)
+      setGraph(searchDemo({ mode: 'public' }))
+      setStatus(err.message || 'The graph could not be loaded.')
     }
   }
 
-  async function expandNode(nodeId) {
-    const node = graph.nodes.find((item) => item.node_id === nodeId) || selectedNode
-    if (!node) return
-    setSelectedId(node.node_id)
-    setBusy(true)
+  async function reloadFocus(nodeId, nextHops = hops) {
     try {
-      const useDemo = mode !== 'internal' || !apiLive
-      const next = useDemo
-        ? expandDemo({ nodeId: node.node_id, hops, predicate, mode: 'public' })
-        : await expandGraph({ nodeId: node.node_id, hops: String(hops), predicate, mode, demo: '0' })
+      const next =
+        !demoMode
+          ? await expandGraph({ nodeId, hops: String(nextHops), predicate, mode: 'internal', demo: '0' })
+          : expandDemo({ nodeId, hops: nextHops, predicate, mode: 'public' })
       setGraph(next)
-      setExpandedIds((current) => new Set([...current, node.node_id]))
-      setStatus(`Expanded ${classLabel(node.label)} by ${hops} hop${hops === 1 ? '' : 's'}.`)
+      setFocusId(nodeId)
+      setStatus(`Showing ${nextHops} hops, ${next.nodes.length} entities.`)
     } catch (err) {
-      setStatus(err.message)
-    } finally {
-      setBusy(false)
+      setStatus(err.message || 'The graph could not be loaded.')
     }
   }
 
-  function collapseNode(nodeId) {
-    setExpandedIds((current) => {
-      const next = new Set(current)
-      next.delete(nodeId)
-      return next
-    })
-    setGraph(searchDemo({ mode: 'public' }))
-    setSelectedId(nodeId)
-  }
-
-  async function askTrace() {
-    setBusy(true)
+  async function runTrace(nextProvider = provider) {
+    if (nextProvider !== 'qwen' && !providers[nextProvider]?.available) {
+      setTraceState('blocked')
+      setTraceError(`${providers[nextProvider]?.label || nextProvider} is not configured. The trace did not run, and nothing was sent to a cloud provider. Switch to Local Qwen to run it here.`)
+      return
+    }
+    if (!apiLive) {
+      setTraceError('The local API is offline. Start kg-api to run a trace.')
+      setTraceState('error')
+      return
+    }
+    const controller = new AbortController()
+    abortRef.current = controller
+    setTrace(null)
+    setTraceError('')
+    setTraceState('running')
+    setTraceStep(0)
+    setElapsed(0)
+    setRail('graphrag')
     try {
-      if (provider !== 'qwen' && !providers[provider]?.available) {
-        setStatus('not configured')
-        return
-      }
-      if (!apiLive) {
-        setStatus('Start the local kg-api server to run the GraphRAG trace with Qwen.')
-        return
-      }
-      const next = await runGraphRag({ question, provider, mode, demo: mode !== 'internal' })
-      setTrace(next)
-      setStatus(`Trace finished in ${next.total_ms} ms.`)
+      const result = await runGraphRag(
+        { question, provider: nextProvider, mode: demoMode ? 'public' : 'internal', demo: demoMode, maxTokens: 1024 },
+        controller.signal,
+      )
+      setTrace(result)
+      setTraceState('done')
+      setTraceStep(4)
     } catch (err) {
-      setStatus(err.message)
-    } finally {
-      setBusy(false)
+      if (controller.signal.aborted) {
+        setTraceState('cancelled')
+        setTraceError('Trace cancelled.')
+      } else if (err.status === 429) {
+        setTraceState('error')
+        setTraceError('Too many requests. Try again in a minute.')
+      } else if (err.status === 503) {
+        setTraceState('blocked')
+        setTraceError(err.message)
+      } else {
+        setTraceState('error')
+        setTraceError(err.message || 'The trace took longer than 90 seconds and stopped.')
+      }
     }
   }
 
-  async function refreshEval(runId) {
-    setSelectedRun(runId)
-    if (!apiLive) return
-    try {
-      setEvalCard(await loadEval({ mode: 'public', run: runId }))
-    } catch (err) {
-      setStatus(err.message)
-    }
+  function cancelTrace() {
+    abortRef.current?.abort()
   }
 
-  const baselineMetrics = evalCard.baseline?.report?.metrics
+  const metrics = evalCard.baseline?.report?.metrics
   const latestMetrics = evalCard.latest?.report?.metrics
+  const multi = evalCard.same === false
+  const rows = lineageRows(graph.nodes, graph.edges, focusId)
 
   return (
-    <div className="kg-shell">
-      <aside className={`kg-rail${railOpen ? ' is-open' : ''}`}>
+    <div className={`kg-shell${drawer ? ' is-drawer' : ''}`}>
+      <aside className={`kg-rail${menuOpen ? ' is-open' : ''}`}>
+        <a className="kg-back" href="https://fawehinmi.io/">Back to portfolio</a>
         <div className="kg-rail__brand">
-          <strong>Catalog explorer</strong>
-          <span>Local preview</span>
+          <strong>Knowledge Graph Explorer</strong>
+          <span>Local, read only</span>
         </div>
         <nav aria-label="Explorer sections">
-          {NAV.map((item) => (
+          {RAIL.map((item) => (
             <button
               key={item.id}
               type="button"
-              className={`kg-rail__link${nav === item.id ? ' is-active' : ''}`}
+              className={`kg-rail__link${rail === item.id ? ' is-active' : ''}`}
               onClick={() => {
-                setNav(item.id)
-                setRailOpen(false)
+                setRail(item.id)
+                setMenuOpen(false)
                 if (item.id === 'lineage') setTab('Lineage')
                 if (item.id === 'glossary') setTab('Glossary')
                 if (item.id === 'explore') setTab('Overview')
@@ -252,342 +289,466 @@ export default function KgExplorerApp() {
             </button>
           ))}
         </nav>
+        <p className="kg-rail__domains-label">Domains</p>
+        <ul className="kg-rail__domains">
+          {domains.map((item) => (
+            <li key={item}>{item}</li>
+          ))}
+        </ul>
         <p className="kg-rail__note">
-          Read-only graph search, lineage, glossary terms, eval cards, and provider settings. Public
-          view uses invented example rows only.
+          Layout follows open-source metadata catalog patterns, Apache License 2.0. Not affiliated with OpenMetadata or Collate.
         </p>
       </aside>
 
-      <div className="kg-main">
-        <header className="kg-top">
-          <button type="button" className="kg-rail__toggle" onClick={() => setRailOpen((open) => !open)}>
+      <div className="kg-main" inert={drawer ? '' : undefined}>
+        <header className="kg-topbar">
+          <button type="button" className="kg-menu" onClick={() => setMenuOpen((open) => !open)}>
             Menu
           </button>
-          <div>
-            <p className="kg-crumb">
-              {sourceLabel(selectedNode?.source_database)} / {domainFor(selectedNode)} /{' '}
-              {classLabel(selectedNode?.label)}
-            </p>
-            <h1>{selectedNode?.display_name || 'Catalog explorer'}</h1>
-            <p className="kg-entity-meta">
-              {classLabel(selectedNode?.label)} · {sourceLabel(selectedNode?.source_database)}
-            </p>
-          </div>
+          <strong>Knowledge Graph Explorer</strong>
+          <a href="https://fawehinmi.io/">Portfolio</a>
         </header>
 
-        <div className="kg-notice" role="status">
-          {mode === 'internal'
-            ? 'Internal mode reads the live local graph on this PC only. Public screenshots stay on the synthetic demo.'
-            : SYNTHETIC_NOTICE}
+        <p className="kg-crumb">
+          {rail === 'eval' ? 'Eval / Cypher generation' : rail === 'settings' ? 'Settings / Answer provider' : `${RAIL.find((item) => item.id === rail)?.label} / ${domainLabel(selectedNode?.source_database)} / ${classLabel(selectedNode?.label)}`}
+        </p>
+        <div className="kg-entity">
+          <div className="kg-entity__icon" aria-hidden="true" />
+          <div>
+            <h1>{rail === 'eval' ? 'Eval' : rail === 'settings' ? 'Settings' : rail === 'graphrag' ? 'GraphRAG' : selectedNode?.display_name}</h1>
+            <p className="kg-muted">
+              {rail === 'eval'
+                ? 'Base vs LoRA on Cypher generation'
+                : rail === 'settings'
+                  ? 'Providers for the GraphRAG answer'
+                  : `${classLabel(selectedNode?.label)} · Domain ${domainLabel(selectedNode?.source_database)} · ${sourceLabel(selectedNode?.source_database)}`}
+            </p>
+          </div>
         </div>
-        {localHost && apiLive ? (
-          <label className="kg-mode-row">
-            <input
-              type="checkbox"
-              checked={mode === 'internal'}
-              onChange={(event) => setMode(event.target.checked ? 'internal' : 'public')}
-            />
-            Internal mode (localhost only)
-          </label>
+        <p className="kg-notice">{demoMode ? SYNTHETIC_NOTICE : 'Internal mode. Live graph rows stay on this PC.'}</p>
+
+        {entitySection ? (
+          <div className="kg-tabs" role="tablist" aria-label="Entity views">
+            {TABS.map((item) => (
+              <button
+                key={item}
+                type="button"
+                role="tab"
+                aria-selected={tab === item && rail !== 'graphrag'}
+                className={tab === item ? 'is-active' : ''}
+                onClick={() => {
+                  setTab(item)
+                  if (item === 'Lineage') setRail('lineage')
+                  else if (item === 'Glossary') setRail('glossary')
+                  else setRail('explore')
+                }}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
         ) : null}
 
-        <div className="kg-tabs" role="tablist">
-          {TABS.map((item) => (
-            <button
-              key={item}
-              type="button"
-              role="tab"
-              aria-selected={tab === item}
-              className={tab === item ? 'is-active' : ''}
-              onClick={() => setTab(item)}
-            >
-              {item}
-            </button>
-          ))}
-        </div>
-
-        <div className="kg-body">
+        <div className={`kg-body${tab === 'Lineage' && rail === 'lineage' ? ' kg-body--wide' : ''}`}>
           <section className="kg-panel">
-            {(nav === 'settings' || (nav === 'explore' && tab === 'Overview')) ? (
+            {rail === 'explore' && tab === 'Overview' ? (
               <>
-                {nav !== 'settings' ? (
-                  <>
-                    <div className="kg-toolbar">
-                      <div className="kg-field">
-                        <label htmlFor="kg-q">Search</label>
-                        <input id="kg-q" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Harbor Notes" />
-                      </div>
-                      <div className="kg-field">
-                        <label htmlFor="kg-label">Type</label>
-                        <select id="kg-label" value={label} onChange={(e) => setLabel(e.target.value)}>
-                          <option value="">All types</option>
-                          {allowlist.labels
-                            .filter((item) => item.startsWith('Example') || item === 'OntologyNode')
-                            .map((item) => (
-                              <option key={item} value={item}>
-                                {classLabel(item)}
-                              </option>
-                            ))}
-                        </select>
-                      </div>
-                      <div className="kg-field">
-                        <label htmlFor="kg-pred">Relationship</label>
-                        <select id="kg-pred" value={predicate} onChange={(e) => setPredicate(e.target.value)}>
-                          <option value="">All relationships</option>
-                          {allowlist.predicates
-                            .filter((item) => item.startsWith('example_'))
-                            .map((item) => (
-                              <option key={item} value={item}>
-                                {predicateLabel(item)}
-                              </option>
-                            ))}
-                        </select>
-                      </div>
-                      <button className="kg-btn" type="button" onClick={() => runSearch()} disabled={busy}>
-                        Search
-                      </button>
-                    </div>
-                    <ul className="kg-list">
-                      {graph.nodes.map((node) => (
-                        <li key={node.node_id}>
-                          <button
-                            type="button"
-                            className="kg-node"
-                            aria-pressed={selectedNode?.node_id === node.node_id}
-                            onClick={() => setSelectedId(node.node_id)}
-                          >
-                            {node.display_name}
-                            <span className="kg-meta">
-                              {classLabel(node.label)} · {sourceLabel(node.source_database)}
-                            </span>
-                          </button>
-                        </li>
-                      ))}
-                    </ul>
-                  </>
-                ) : null}
-                {nav === 'settings' ? (
-                  <div className="kg-provider-row">
-                    {['grok', 'openai', 'qwen'].map((id) => {
-                      const item = providers[id] || DEFAULT_PROVIDERS[id]
-                      return (
-                        <label key={id} className="kg-field">
-                          <span>
-                            <input
-                              type="radio"
-                              name="provider"
-                              value={id}
-                              checked={provider === id}
-                              onChange={() => setProvider(id)}
-                            />{' '}
-                            {item.label}
-                            {item.showcaseOnly ? ' · testing/showcase only' : ''}
-                          </span>
-                          {!item.available ? <span className="kg-unavailable">not configured</span> : null}
-                        </label>
-                      )
-                    })}
-                  </div>
-                ) : null}
+                <article className="kg-card">
+                  <h2>Description</h2>
+                  <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                </article>
+                <article className="kg-card">
+                  <h2>Connected entities</h2>
+                  {related.length ? (
+                    <table className="kg-table">
+                      <thead>
+                        <tr><th>Entity</th><th>Type</th><th>Relationship</th><th>Domain</th></tr>
+                      </thead>
+                      <tbody>
+                        {related.map((edge) => {
+                          const outgoing = edge.start_node_id === selectedNode.node_id
+                          const otherId = outgoing ? edge.end_node_id : edge.start_node_id
+                          const other = graph.nodes.find((node) => node.node_id === otherId)
+                          return (
+                            <tr key={edge.edge_id}>
+                              <td><button type="button" className="kg-text-btn" onClick={() => setSelectedId(otherId)}>{other?.display_name}</button></td>
+                              <td>{classLabel(other?.label)}</td>
+                              <td>{predicateLabel(edge.rel_type)} ({outgoing ? 'out' : 'in'})</td>
+                              <td>{domainLabel(other?.source_database)}</td>
+                            </tr>
+                          )
+                        })}
+                      </tbody>
+                    </table>
+                  ) : (
+                    <p>No relationships in view.</p>
+                  )}
+                </article>
+                <article className="kg-card">
+                  <h2>Ask the graph</h2>
+                  <p>GraphRAG retrieves a subgraph, writes read-only Cypher, then answers from the rows.</p>
+                  <label className="kg-field">
+                    Question
+                    <textarea value={question} onChange={(event) => setQuestion(event.target.value)} />
+                  </label>
+                  <button type="button" className="kg-btn" onClick={() => runTrace()}>Run trace</button>
+                  <p className="kg-muted">Answers come from Local Qwen. A trace usually takes about 80 seconds.</p>
+                </article>
               </>
             ) : null}
 
-            {tab === 'Schema' ? (
+            {rail === 'explore' && tab === 'Schema' ? (
               <table className="kg-table">
-                <thead>
-                  <tr>
-                    <th>Field</th>
-                    <th>Value</th>
-                  </tr>
-                </thead>
                 <tbody>
-                  <tr>
-                    <td>Name</td>
-                    <td>{selectedNode?.display_name}</td>
-                  </tr>
-                  <tr>
-                    <td>Type</td>
-                    <td>{classLabel(selectedNode?.label)}</td>
-                  </tr>
-                  <tr>
-                    <td>Source</td>
-                    <td>{sourceLabel(selectedNode?.source_database)}</td>
-                  </tr>
-                  <tr>
-                    <td>Identifier</td>
-                    <td>
-                      <code>{selectedNode?.node_id}</code>
-                    </td>
-                  </tr>
+                  <tr><th>Name</th><td>{selectedNode?.display_name}</td></tr>
+                  <tr><th>Type</th><td>{classLabel(selectedNode?.label)}</td></tr>
+                  <tr><th>Source</th><td>{sourceLabel(selectedNode?.source_database)}</td></tr>
+                  <tr><th>Identifier</th><td><code>{selectedNode?.node_id}</code></td></tr>
+                  {mode === 'internal' && REAL ? (
+                    <>
+                      <tr><th>Visibility</th><td>{selectedNode?.visibility_tier}</td></tr>
+                      <tr><th>Sensitivity</th><td>{selectedNode?.sensitivity_class}</td></tr>
+                    </>
+                  ) : null}
                 </tbody>
               </table>
             ) : null}
 
-            {nav === 'lineage' || (nav === 'explore' && tab === 'Lineage') ? (
+            {(rail === 'lineage' || tab === 'Lineage') && rail !== 'eval' && rail !== 'settings' && rail !== 'graphrag' ? (
               <>
-                <ForceGraph
-                  nodes={graph.nodes}
-                  edges={graph.edges}
-                  selectedId={selectedNode?.node_id}
-                  expandedIds={expandedIds}
-                  onSelect={setSelectedId}
-                  onExpand={expandNode}
-                  onCollapse={collapseNode}
-                />
-                <div className="kg-toolbar" style={{ marginTop: '0.75rem' }}>
-                  <div className="kg-field">
-                    <label htmlFor="kg-hops">Hops</label>
-                    <select id="kg-hops" value={hops} onChange={(e) => setHops(Number(e.target.value))}>
-                      <option value={1}>1 hop</option>
-                      <option value={2}>2 hops</option>
-                      <option value={3}>3 hops</option>
-                    </select>
+                <div className="kg-toolbar">
+                  <span>Hops from {classLabel(focusNode?.label)}</span>
+                  <div className="kg-seg" role="radiogroup" aria-label="Hops">
+                    {[1, 2, 3].map((value) => (
+                      <button
+                        key={value}
+                        type="button"
+                        role="radio"
+                        aria-checked={hops === value}
+                        className={hops === value ? 'is-active' : ''}
+                        onClick={() => {
+                          setHops(value)
+                          reloadFocus(focusId, value)
+                        }}
+                      >
+                        {value} hop{value === 1 ? '' : 's'}
+                      </button>
+                    ))}
                   </div>
-                </div>
-              </>
-            ) : null}
-
-            {nav === 'glossary' || (nav === 'explore' && tab === 'Glossary') ? (
-              <p>{GLOSSARY[selectedNode?.label] || 'No glossary term is attached to this synthetic entity.'}</p>
-            ) : null}
-
-            {tab === 'Relationships' ? (
-              <ul className="kg-list">
-                {relatedEdges.map((edge) => (
-                  <li key={edge.edge_id}>
-                    {predicateLabel(edge.rel_type)} (<code>{edge.rel_type}</code>)
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-
-            {nav === 'eval' ? (
-              <>
-                <div className="kg-eval-toolbar">
-                  <div className="kg-field">
-                    <label htmlFor="kg-run">Run</label>
-                    <select id="kg-run" value={selectedRun} onChange={(e) => refreshEval(e.target.value)}>
-                      {(evalCard.runs || []).map((run) => (
-                        <option key={run.run_id} value={run.run_id}>
-                          {run.run_id}
-                          {run.pinned_baseline ? ' · baseline' : ''}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="kg-seg" role="group" aria-label="Graph or table">
+                    <button type="button" className={graphView === 'graph' ? 'is-active' : ''} onClick={() => setGraphView('graph')}>Graph</button>
+                    <button type="button" className={graphView === 'table' ? 'is-active' : ''} onClick={() => setGraphView('table')}>Table</button>
                   </div>
+                  <button type="button" className="kg-icon-btn" aria-label="Zoom out" onClick={() => setZoom((value) => Math.max(0.7, value - 0.1))}>−</button>
+                  <span>{Math.round(zoom * 100)}%</span>
+                  <button type="button" className="kg-icon-btn" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(1.4, value + 0.1))}>+</button>
+                  <button type="button" className="kg-btn kg-btn-secondary" onClick={() => setZoom(1)}>Fit</button>
                 </div>
-                <p className="kg-help">Newer runs will appear here.</p>
-                <h3>Baseline · base vs LoRA</h3>
+                {status === 'No matching entities.' ? <p role="status">No matching entities.</p> : null}
+                {graphView === 'graph' ? (
+                  <ForceGraph
+                    nodes={graph.nodes}
+                    edges={graph.edges}
+                    focusId={focusId}
+                    selectedId={selectedId}
+                    selectedEdgeId={selectedEdgeId}
+                    expandedIds={expandedIds}
+                    hops={hops}
+                    view={zoom}
+                    compact={compact}
+                    onSelectNode={(id) => {
+                      setSelectedId(id)
+                      setSelectedEdgeId('')
+                      setDrawer('node')
+                    }}
+                    onSelectEdge={(id) => {
+                      setSelectedEdgeId(id)
+                      setDrawer('edge')
+                    }}
+                    onExpand={(id) => {
+                      setExpandedIds((current) => new Set([...current, id]))
+                      reloadFocus(id, 1)
+                    }}
+                    onCollapse={(id) => {
+                      setExpandedIds((current) => {
+                        const next = new Set(current)
+                        next.delete(id)
+                        return next
+                      })
+                    }}
+                  />
+                ) : null}
+                <p className="kg-muted">Table view of this graph ({graph.nodes.length} nodes, {graph.edges.length} relationships)</p>
                 <table className="kg-table">
-                  <thead>
-                    <tr>
-                      <th>Metric</th>
-                      <th>Base</th>
-                      <th>LoRA</th>
-                    </tr>
-                  </thead>
+                  <thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Hops</th></tr></thead>
                   <tbody>
-                    <tr>
-                      <td>Valid Cypher</td>
-                      <td>{pct(baselineMetrics?.base?.valid_cypher)}</td>
-                      <td>{pct(baselineMetrics?.lora?.valid_cypher)}</td>
-                    </tr>
-                    <tr>
-                      <td>Allowlist compliance</td>
-                      <td>{pct(baselineMetrics?.base?.allowlist_ok)}</td>
-                      <td>{pct(baselineMetrics?.lora?.allowlist_ok)}</td>
-                    </tr>
-                    <tr>
-                      <td>Latency</td>
-                      <td>{seconds(baselineMetrics?.base?.latency_ms_mean)}</td>
-                      <td>{seconds(baselineMetrics?.lora?.latency_ms_mean)}</td>
-                    </tr>
+                    {rows.map((row) => (
+                      <tr key={row.edge.edge_id}>
+                        <td><button type="button" className="kg-text-btn" onClick={() => { setSelectedEdgeId(row.edge.edge_id); setDrawer('edge') }}>{row.from.display_name}</button></td>
+                        <td>{predicateLabel(row.edge.rel_type)}</td>
+                        <td>{row.to.display_name}</td>
+                        <td>{row.hops}</td>
+                      </tr>
+                    ))}
                   </tbody>
                 </table>
-                {!onlyBaseline ? (
-                  <>
-                    <h3>Latest run</h3>
-                    <table className="kg-table">
-                      <thead>
-                        <tr>
-                          <th>Metric</th>
-                          <th>Base</th>
-                          <th>LoRA</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td>Valid Cypher</td>
-                          <td>{pct(latestMetrics?.base?.valid_cypher)}</td>
-                          <td>{pct(latestMetrics?.lora?.valid_cypher)}</td>
-                        </tr>
-                        <tr>
-                          <td>Allowlist compliance</td>
-                          <td>{pct(latestMetrics?.base?.allowlist_ok)}</td>
-                          <td>{pct(latestMetrics?.lora?.allowlist_ok)}</td>
-                        </tr>
-                        <tr>
-                          <td>Latency</td>
-                          <td>{seconds(latestMetrics?.base?.latency_ms_mean)}</td>
-                          <td>{seconds(latestMetrics?.lora?.latency_ms_mean)}</td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </>
-                ) : null}
               </>
             ) : null}
 
-            {nav === 'explore' && tab === 'Overview' ? (
-              <div className="kg-trace-block">
-                <h2>GraphRAG query trace</h2>
-                <div className="kg-field">
-                  <label htmlFor="kg-question">Question</label>
-                  <textarea id="kg-question" value={question} onChange={(e) => setQuestion(e.target.value)} />
-                </div>
-                <button className="kg-btn" type="button" onClick={askTrace} disabled={busy}>
-                  Run trace
-                </button>
+            {(rail === 'glossary' || tab === 'Glossary') && rail !== 'eval' && rail !== 'settings' && rail !== 'graphrag' && rail !== 'lineage' ? (
+              <>
+                <p className="kg-muted">Business glossary · Domain {domainLabel(selectedNode?.source_database)}</p>
+                <h2>{classLabel(selectedNode?.label)}</h2>
+                <article className="kg-card">
+                  <h3>Description</h3>
+                  <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                </article>
+                <article className="kg-card">
+                  <h3>Related terms</h3>
+                  <ul className="kg-related">
+                    {related.map((edge) => {
+                      const otherId = edge.start_node_id === selectedNode.node_id ? edge.end_node_id : edge.start_node_id
+                      const other = graph.nodes.find((node) => node.node_id === otherId)
+                      return (
+                        <li key={edge.edge_id}>
+                          <button type="button" className="kg-text-btn" onClick={() => setSelectedId(otherId)}>{other?.display_name}</button>
+                          <span>{predicateLabel(edge.rel_type)}</span>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                </article>
+              </>
+            ) : null}
+
+            {rail === 'explore' && tab === 'Relationships' ? (
+              related.length ? (
+                <ul className="kg-related">
+                  {related.map((edge) => (
+                    <li key={edge.edge_id}>
+                      <span>{predicateLabel(edge.rel_type)}</span>
+                      <span>{graph.nodes.find((node) => node.node_id === edge.start_node_id)?.display_name} to {graph.nodes.find((node) => node.node_id === edge.end_node_id)?.display_name}</span>
+                    </li>
+                  ))}
+                </ul>
+              ) : <p>No relationships in view.</p>
+            ) : null}
+
+            {rail === 'explore' && tab === 'Overview' ? null : null}
+
+            {rail === 'graphrag' ? (
+              <>
+                <article className="kg-card">
+                  <h2>Ask the graph</h2>
+                  <label className="kg-field">
+                    Question
+                    <textarea value={question} onChange={(event) => setQuestion(event.target.value)} />
+                  </label>
+                  <p className="kg-muted">Provider: {providers[provider]?.label || 'Local Qwen'}</p>
+                  <button type="button" className="kg-btn" disabled={traceState === 'running'} onClick={() => runTrace()}>Run trace</button>
+                </article>
+                {traceState === 'running' ? (
+                  <article className="kg-card" role="status">
+                    <div className="kg-progress-head">
+                      <h2>Running trace</h2>
+                      <span>Elapsed {clock(elapsed)} of about 1:20</span>
+                    </div>
+                    <div className="kg-progress"><span style={{ width: `${((traceStep + 1) / 4) * 100}%` }} /></div>
+                    <p>Step {traceStep + 1} of 4. Local Qwen usually takes about 80 seconds.</p>
+                    <ol className="kg-steps">
+                      {STEPS.map((step, index) => (
+                        <li key={step}>
+                          <strong>{stepLabel(step)}</strong>
+                          <span>{index < traceStep ? 'Done' : index === traceStep ? 'Running' : 'Waiting'}</span>
+                        </li>
+                      ))}
+                    </ol>
+                    <button type="button" className="kg-btn kg-btn-secondary" onClick={cancelTrace}>Cancel trace</button>
+                  </article>
+                ) : null}
+                {traceState === 'cancelled' || traceState === 'error' || traceState === 'blocked' ? (
+                  <p className={`kg-notice ${traceState === 'blocked' ? 'is-warn' : 'is-error'}`}>{traceError}</p>
+                ) : null}
+                {traceState === 'blocked' ? (
+                  <button type="button" className="kg-btn" onClick={() => { setProvider('qwen'); runTrace('qwen') }}>Use Local Qwen and run</button>
+                ) : null}
                 {trace ? (
                   <div className="kg-trace">
                     {trace.steps.map((step) => (
-                      <article key={step.step}>
-                        <h3>
-                          {humanizeToken(step.step)} · {step.ms} ms
-                        </h3>
-                        {step.cypher ? (
-                          <pre>
-                            <code>{step.cypher}</code>
-                          </pre>
+                      <article key={step.step} className="kg-card">
+                        <h3>{stepLabel(step.step)} · {step.ms} ms</h3>
+                        {step.cypher ? <pre><code>{step.cypher}</code></pre> : null}
+                        {step.nodes ? <p>{step.nodes.map((node) => node.display_name).join(', ')}</p> : null}
+                        {step.rows ? (
+                          <table className="kg-table">
+                            <tbody>
+                              {step.rows.map((row) => (
+                                <tr key={row.node_id}><td>{row.display_name}</td><td>{classLabel(row.label)}</td></tr>
+                              ))}
+                            </tbody>
+                          </table>
                         ) : null}
                         {step.answer ? <p>{step.answer}</p> : null}
-                        {step.nodes ? <p>{step.nodes.map((node) => node.display_name).join(', ')}</p> : null}
                         {step.error ? <p>{step.error}</p> : null}
                       </article>
                     ))}
                   </div>
+                ) : traceState === 'running' ? (
+                  <article className="kg-card"><h2>Answer</h2><div className="kg-skel" /><div className="kg-skel" /></article>
+                ) : null}
+              </>
+            ) : null}
+
+            {rail === 'settings' ? (
+              <>
+                <h2>Answer provider</h2>
+                <p className="kg-muted">Choose which model writes the GraphRAG answer. Keys are read on this PC only and never shown.</p>
+                <div className="kg-provider-grid">
+                  {['grok', 'openai', 'qwen'].map((id) => {
+                    const item = providers[id] || DEFAULT_PROVIDERS[id]
+                    const blocked = id !== 'qwen' && !item.available
+                    return (
+                      <label key={id} className={`kg-provider${provider === id ? ' is-selected' : ''}${blocked ? ' is-blocked' : ''}`}>
+                        <input
+                          type="radio"
+                          name="provider"
+                          disabled={blocked}
+                          checked={provider === id}
+                          onChange={() => setProvider(id)}
+                        />
+                        <strong>{item.label}</strong>
+                        <span>
+                          {id === 'qwen'
+                            ? 'Default. Uses the local Ollama qwen2.5:7b-instruct model.'
+                            : 'Testing and showcase only. Not configured: no key found for this provider.'}
+                        </span>
+                      </label>
+                    )
+                  })}
+                </div>
+                {traceState === 'blocked' ? <p className="kg-notice is-warn">{traceError}</p> : null}
+              </>
+            ) : null}
+
+            {rail === 'eval' ? (
+              <>
+                {!multi ? (
+                  <article className="kg-card">
+                    <div className="kg-progress-head">
+                      <div>
+                        <h2>Baseline run · slice 1c v1</h2>
+                        <p className="kg-muted">{evalCard.baseline?.report?.base_model} · Slice 1C · {metrics?.base?.n || 7} questions</p>
+                      </div>
+                    </div>
+                    <table className="kg-table">
+                      <thead><tr><th>Metric</th><th>Base</th><th>LoRA</th><th>Change</th></tr></thead>
+                      <tbody>
+                        <tr><td>Valid Cypher</td><td>{pct(metrics?.base?.valid_cypher)}</td><td>{pct(metrics?.lora?.valid_cypher)}</td><td>{pts(metrics?.base?.valid_cypher, metrics?.lora?.valid_cypher)}</td></tr>
+                        <tr><td>Allowlist compliance</td><td>{pct(metrics?.base?.allowlist_ok)}</td><td>{pct(metrics?.lora?.allowlist_ok)}</td><td>{pts(metrics?.base?.allowlist_ok, metrics?.lora?.allowlist_ok)}</td></tr>
+                        <tr><td>Exact match</td><td>{pct(metrics?.base?.exact_match)}</td><td>{pct(metrics?.lora?.exact_match)}</td><td>{pts(metrics?.base?.exact_match, metrics?.lora?.exact_match)}</td></tr>
+                        <tr><td>Mean latency</td><td>{seconds(metrics?.base?.latency_ms_mean)}</td><td>{seconds(metrics?.lora?.latency_ms_mean)}</td><td>{seconds((metrics?.lora?.latency_ms_mean || 0) - (metrics?.base?.latency_ms_mean || 0))}</td></tr>
+                      </tbody>
+                    </table>
+                    <p>Only the baseline run exists, so it is shown once. Newer runs will appear beside it.</p>
+                  </article>
                 ) : (
-                  <p className="kg-help">Ask a question to see retrieval, Cypher, rows, and the model answer.</p>
+                  <div className="kg-eval-split">
+                    <article className="kg-card">
+                      <h2>Baseline · slice 1c v1</h2>
+                      <p className="kg-muted">Pinned baseline</p>
+                      <table className="kg-table">
+                        <thead><tr><th>Metric</th><th>Base</th><th>LoRA</th></tr></thead>
+                        <tbody>
+                          <tr><td>Allowlist compliance</td><td>{pct(metrics?.base?.allowlist_ok)}</td><td>{pct(metrics?.lora?.allowlist_ok)}</td></tr>
+                          <tr><td>Mean latency</td><td>{seconds(metrics?.base?.latency_ms_mean)}</td><td>{seconds(metrics?.lora?.latency_ms_mean)}</td></tr>
+                        </tbody>
+                      </table>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Latest · selected run</h2>
+                      <p className="kg-muted">Compared with the pinned baseline</p>
+                      <table className="kg-table">
+                        <thead><tr><th>Metric</th><th>LoRA</th><th>vs baseline LoRA</th></tr></thead>
+                        <tbody>
+                          <tr><td>Allowlist compliance</td><td>{pct(latestMetrics?.lora?.allowlist_ok)}</td><td>{pts(metrics?.lora?.allowlist_ok, latestMetrics?.lora?.allowlist_ok)}</td></tr>
+                          <tr><td>Mean latency</td><td>{seconds(latestMetrics?.lora?.latency_ms_mean)}</td><td>{seconds((latestMetrics?.lora?.latency_ms_mean || 0) - (metrics?.lora?.latency_ms_mean || 0))}</td></tr>
+                        </tbody>
+                      </table>
+                    </article>
+                  </div>
                 )}
-              </div>
+                <article className="kg-card">
+                  <h2>Latest run</h2>
+                  <p className="kg-muted">A Latest card appears beside the baseline when a newer run exists.</p>
+                </article>
+              </>
+            ) : null}
+
+            {rail === 'explore' ? (
+              <details className="kg-search">
+                <summary>Search the catalog</summary>
+                <div className="kg-toolbar">
+                  <input value={q} onChange={(event) => setQ(event.target.value)} aria-label="Search" />
+                  <button type="button" className="kg-btn" onClick={() => loadGraph(!demoMode)}>Search</button>
+                </div>
+              </details>
             ) : null}
           </section>
 
-          <aside className="kg-glossary">
-            <h2>Glossary</h2>
-            <p className="kg-glossary__term">{classLabel(selectedNode?.label)}</p>
-            <p>{GLOSSARY[selectedNode?.label] || 'Select an entity to read its glossary term.'}</p>
-            <p className="kg-help">
-              Domain: {domainFor(selectedNode)}. Source: {sourceLabel(selectedNode?.source_database)}.
-            </p>
-          </aside>
+          {rail !== 'lineage' && tab !== 'Lineage' ? (
+            <aside className="kg-side">
+              {rail === 'glossary' || tab === 'Glossary' ? (
+                <>
+                  <h2>Term details</h2>
+                  <dl className="kg-dl">
+                    <div><dt>Glossary</dt><dd>Business glossary</dd></div>
+                    <div><dt>Domain</dt><dd>{domainLabel(selectedNode?.source_database)}</dd></div>
+                    <div><dt>Ontology class</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
+                    <div><dt>Source</dt><dd>{sourceLabel(selectedNode?.source_database)}</dd></div>
+                  </dl>
+                  <h2>Domains</h2>
+                  <ul>{domains.map((item) => <li key={item}>{item}</li>)}</ul>
+                </>
+              ) : (
+                <>
+                  <h2>Details</h2>
+                  <dl className="kg-dl">
+                    <div><dt>Type</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
+                    <div><dt>Domain</dt><dd>{domainLabel(selectedNode?.source_database)}</dd></div>
+                    <div><dt>Source</dt><dd>{sourceLabel(selectedNode?.source_database)}</dd></div>
+                    <div><dt>Glossary term</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
+                    <div><dt>Relationships</dt><dd>{related.length}</dd></div>
+                    {REAL && mode === 'internal' ? <div><dt>Visibility</dt><dd>Internal, this PC only</dd></div> : null}
+                  </dl>
+                  <h2>Glossary</h2>
+                  <p><strong>{classLabel(selectedNode?.label)}</strong></p>
+                  <p>{glossary.definition}</p>
+                </>
+              )}
+            </aside>
+          ) : null}
         </div>
 
         <footer className="kg-footer">
-          <p>{status}</p>
           <p>Layout inspiration: open-source metadata catalog patterns, Apache License 2.0.</p>
+          <p>Not affiliated with OpenMetadata or Collate. <a href="https://fawehinmi.io/">Back to portfolio</a></p>
         </footer>
       </div>
+
+      <DetailDrawer
+        open={Boolean(drawer)}
+        kind={drawer}
+        node={selectedNode}
+        edge={selectedEdge}
+        nodes={graph.nodes}
+        internal={REAL && mode === 'internal'}
+        onClose={() => setDrawer(null)}
+        onFocus={() => {
+          setDrawer(null)
+          reloadFocus(selectedId, hops)
+        }}
+        onExpand={() => reloadFocus(selectedId, 1)}
+      />
     </div>
   )
 }

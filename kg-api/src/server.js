@@ -30,12 +30,20 @@ try {
   driver = null
 }
 
-function send(res, status, body) {
+function corsOrigin(req) {
+  const origin = req?.headers?.origin || ''
+  if (/^(http:\/\/(127\.0\.0\.1|localhost):(5173|5180)|https:\/\/kg-review\.fawehinmi\.io)$/.test(origin)) {
+    return origin
+  }
+  return 'http://127.0.0.1:5180'
+}
+
+function send(req, res, status, body) {
   const json = JSON.stringify(body)
   res.writeHead(status, {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
-    'Access-Control-Allow-Origin': 'http://127.0.0.1:5173',
+    'Access-Control-Allow-Origin': corsOrigin(req),
     'Access-Control-Allow-Headers': 'Content-Type',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
   })
@@ -103,7 +111,7 @@ async function neo4jReady() {
 const server = http.createServer(async (req, res) => {
   try {
     if (req.method === 'OPTIONS') {
-      send(res, 204, {})
+      send(req, res, 204, {})
       return
     }
     limiter.check(clientIp(req))
@@ -111,7 +119,7 @@ const server = http.createServer(async (req, res) => {
     const live = await neo4jReady()
 
     if (req.method === 'GET' && url.pathname === '/health') {
-      send(res, 200, {
+      send(req, res, 200, {
         ok: true,
         bind: '127.0.0.1',
         neo4j: live,
@@ -120,15 +128,32 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    if (req.method === 'GET' && url.pathname === '/glossary') {
+      const label = url.searchParams.get('label') || ''
+      const glossary = {
+        ExampleStudio: 'A synthetic studio that publishes example shows for the public demo.',
+        ExampleShow: 'A synthetic show hosted by the example studio and tagged with example topics.',
+        ExampleTopic: 'A synthetic topic tag attached to an example show.',
+        OntologyNode: 'Base label for catalog entities in the local graph.',
+      }
+      send(req, res, 200, {
+        glossary: 'Business glossary',
+        term: label,
+        definition: glossary[label] || '',
+        source: 'synthetic',
+      })
+      return
+    }
+
     if (req.method === 'GET' && url.pathname === '/allowlist') {
-      send(res, 200, allowlist)
+      send(req, res, 200, allowlist)
       return
     }
 
     if (req.method === 'GET' && url.pathname === '/providers') {
       const keys = await resolveProviderKeys(config)
       const providers = publicProviderStatus(keys)
-      send(res, 200, { providers, defaultProvider: defaultProviderId(providers) })
+      send(req, res, 200, { providers, defaultProvider: defaultProviderId(providers) })
       return
     }
 
@@ -150,7 +175,7 @@ const server = http.createServer(async (req, res) => {
       const graph = demo
         ? searchSynthetic(synthetic, { q, label, predicate, sourceDb, mode })
         : await searchGraph(driver, allowlist, { q, label, predicate, sourceDb, mode, limit: 40 })
-      send(res, 200, {
+      send(req, res, 200, {
         ...filterGraph(graph, mode),
         demo,
         notice: demo
@@ -173,7 +198,7 @@ const server = http.createServer(async (req, res) => {
       const graph = demo
         ? expandSynthetic(synthetic, { nodeId, hops, predicate, mode })
         : await expandGraph(driver, allowlist, { nodeId, hops, predicate, mode, limit: 80 })
-      send(res, 200, { ...filterGraph(graph, mode), demo })
+      send(req, res, 200, { ...filterGraph(graph, mode), demo })
       return
     }
 
@@ -181,7 +206,7 @@ const server = http.createServer(async (req, res) => {
       const body = await readBody(req, config.promptCharCap)
       const query = assertReadOnlyCypher(body.query)
       assertAllowlisted(query, allowlist)
-      send(res, 200, { ok: true })
+      send(req, res, 200, { ok: true })
       return
     }
 
@@ -195,7 +220,7 @@ const server = http.createServer(async (req, res) => {
       })
       const selected = url.searchParams.get('run') || ''
       const compared = compareRuns(catalog, selected)
-      send(res, 200, {
+      send(req, res, 200, {
         source: catalog.source,
         notice: catalog.notice || null,
         baseline_run_id: catalog.baseline_run_id,
@@ -233,13 +258,13 @@ const server = http.createServer(async (req, res) => {
         maxTokens: clampMaxTokens(body.maxTokens, config.maxOutputTokens),
         useSynthetic: demo,
       })
-      send(res, 200, trace)
+      send(req, res, 200, trace)
       return
     }
 
-    send(res, 404, { error: 'Not found' })
+    send(req, res, 404, { error: 'Not found' })
   } catch (err) {
-    send(res, err.status || 500, {
+    send(req, res, err.status || 500, {
       error: err.message || 'Request failed',
       failClosed: Boolean(err.failClosed),
     })
