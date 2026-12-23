@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fawehinmi.io/schemas/eval-report.schema.json",
+  "title": "Ontology eval card",
+  "type": "object",
+  "required": ["slice", "handoff", "base_model", "metrics"],
+  "properties": {
+    "run_id": { "type": "string" },
+    "run_date": { "type": "string" },
+    "model_label": { "type": "string" },
+    "slice": { "type": "string" },
+    "handoff": { "type": "string" },
+    "base_model": { "type": "string" },
+    "adapter_path": { "type": "string" },
+    "created_at": { "type": "string" },
+    "mode": { "type": "string" },
+    "paid_cloud_llm": { "type": "boolean" },
+    "seed": { "type": "integer" },
+    "pinned_baseline": { "type": "boolean" },
+    "metrics": {
+      "type": "object",
+      "required": ["base", "lora", "delta_lora_minus_base"],
+      "properties": {
+        "base": { "$ref": "#/$defs/metricBlock" },
+        "lora": { "$ref": "#/$defs/metricBlock" },
+        "delta_lora_minus_base": {
+          "type": "object",
+          "properties": {
+            "valid_cypher": { "type": "number" },
+            "allowlist_ok": { "type": "number" },
+            "exact_match": { "type": "number" },
+            "structural_match": { "type": "number" }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "metricBlock": {
+      "type": "object",
+      "required": ["n", "valid_cypher", "allowlist_ok", "exact_match", "structural_match"],
+      "properties": {
+        "n": { "type": "integer" },
+        "valid_cypher": { "type": "number" },
+        "allowlist_ok": { "type": "number" },
+        "exact_match": { "type": "number" },
+        "structural_match": { "type": "number" },
+        "latency_ms_mean": { "type": ["number", "null"] },
+        "latency_ms_p50": { "type": ["number", "null"] }
+      }
+    }
+  }
+}

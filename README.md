@@ -1,5 +1,7 @@
 The live site is a React (Vite) app hosted on GitHub Pages: https://fawehinmi.io/
 
+The local Knowledge Graph explorer is documented in `docs/kg-explorer-slice-1d.md`. Its layout is inspired by open-source metadata catalog patterns and is attributed under the Apache License 2.0. The explorer chrome does not use third-party product names or logos.
+
 ```bash
 npm install
 npm run dev

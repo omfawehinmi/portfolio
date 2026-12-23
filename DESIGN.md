@@ -1,0 +1,64 @@
+# Portfolio design tokens
+
+This file records the existing visual system in `src/styles.css`. New UI, including the local Knowledge Graph explorer, uses these tokens and the current page chrome.
+
+## Color
+
+| Token | Value | Use |
+|---|---|---|
+| `--hue-color` | `250` | Brand hue |
+| `--first-color` | `hsl(250, 69%, 61%)` | Accent, links, primary buttons |
+| `--first-color-alt` | `hsl(250, 57%, 53%)` | Hover accent |
+| `--first-color-lighter` | `hsl(250, 92%, 85%)` | Soft accent fill |
+| `--title-color` | `hsl(250, 8%, 15%)` | Headings and primary text |
+| `--text-color` | `hsl(250, 8%, 45%)` | Body copy |
+| `--text-color-light` | `hsl(250, 8%, 65%)` | Secondary copy |
+| `--input-color` | `hsl(250, 70%, 96%)` | Input fill |
+| `--body-color` | `hsl(250, 60%, 99%)` | Page background |
+| `--container-color` | `#FFF` | Cards and panels |
+
+Light mode only. Contrast for body text on white and on `--body-color` must stay readable.
+
+## Type
+
+| Token | Value |
+|---|---|
+| `--body-font` | `'Poppins', sans-serif` |
+| `--big-font-size` | `2rem` (`3rem` from 968px) |
+| `--h1-font-size` | `1.5rem` (`2.25rem` from 968px) |
+| `--h2-font-size` | `1.25rem` (`1.5rem` from 968px) |
+| `--h3-font-size` | `1.125rem` (`1.25rem` from 968px) |
+| `--normal-font-size` | `.938rem` (`1rem` from 968px) |
+| `--small-font-size` | `.813rem` (`0.875rem` from 968px) |
+| `--smaller-font-size` | `.75rem` (`0.813rem` from 968px) |
+| `--font-medium` | `500` |
+| `--font-semi-bold` | `600` |
+
+## Spacing and chrome
+
+Spacing uses `--mb-0-25` through `--mb-3`. The sticky header height is `--header-height: 3rem`. Cards sit on `--container-color` with the same title and body colors as the rest of the site.
+
+## Layout guardrails
+
+- Keep cards compact. A card taller than 240px should not be more than 35% empty.
+- Neighboring columns should stay within 2x height of each other.
+- Marketing cards stay at or under 520px tall.
+- A side rail taller than 400px needs at least 150 characters of content.
+- Identifiers such as `held_at` belong in `<code>`, not in running text.
+- Pages must not overflow, clip, or overlap at 1440px, 768px, and 390px.
+
+## Knowledge Graph explorer
+
+The explorer is a local catalog page. It keeps Poppins from the portfolio, then uses a neutral gray palette and one accent.
+
+| Token | Value | Use |
+|---|---|---|
+| `--kg-bg` | `#f5f6f8` | Page background |
+| `--kg-panel` | `#ffffff` | Panels |
+| `--kg-line` | `#e6e8ec` | Borders |
+| `--kg-text` | `#1f2933` | Primary text |
+| `--kg-muted` | `#5f6b76` | Secondary text |
+| `--kg-accent` | `#3d6df2` | Active tabs, buttons, selection |
+| `--kg-rail` | `#1f2933` | Left nav |
+
+Layout: left rail (Explore, Lineage, Glossary, Eval, Settings), entity header with breadcrumb, tabs Overview / Schema / Lineage / Glossary / Relationships, lineage canvas, glossary side panel. Public and static builds show synthetic example rows only. The chrome does not use third-party product names or logos.

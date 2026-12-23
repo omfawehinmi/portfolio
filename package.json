@@ -7,7 +7,9 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "lint": "node scripts/lint.mjs",
     "test": "node --test scripts/modern-web-guidance-test.mjs",
+    "test:kg": "node --test kg-api/test/cypher-guard.test.js kg-api/test/export-filter.test.js kg-api/test/caps.test.js kg-api/test/providers.test.js kg-api/test/eval-reports.test.js",
     "test:sync": "node --test scripts/sync-architecture.test.mjs",
     "sync:architecture": "node scripts/sync-architecture.mjs"
   },
