@@ -33,7 +33,7 @@
 .kg-shell *, .kg-shell *::before, .kg-shell *::after { box-sizing: border-box; }
 .kg-shell.is-drawer .kg-main { padding-right: 416px; }
 .kg-rail { background: var(--kg-panel); border-right: 1px solid var(--kg-line); padding: 16px 12px 24px; }
-.kg-back, .kg-footer a, .kg-text-btn { color: var(--kg-link-portfolio); background: none; border: 0; font: inherit; cursor: pointer; min-height: var(--kg-target); }
+.kg-back, .kg-footer a, .kg-text-btn { color: var(--kg-link-portfolio); background: none; border: 0; font: inherit; cursor: pointer; min-height: var(--kg-target); text-decoration: underline; }
 .kg-rail__brand { display: flex; flex-direction: column; gap: 4px; margin: 12px 0; }
 .kg-rail__brand span, .kg-muted, .kg-rail__note, .kg-crumb, .kg-rail__domains-label { color: var(--kg-muted); font-size: 13px; }
 .kg-rail__link { width: 100%; min-height: var(--kg-target); text-align: left; border: 0; background: transparent; color: var(--kg-text); font: inherit; border-radius: var(--kg-radius-control); padding: 0 12px; cursor: pointer; }

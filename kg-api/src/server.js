@@ -11,6 +11,7 @@ import { compareRuns, loadEvalCatalog, sanitizeReportForClient } from './evalRep
 import { runGraphRagTrace } from './graphrag.js'
 import { assertReadOnlyCypher, assertAllowlisted } from './cypherGuard.js'
 import { loadLiveGlossaryTerm } from './openmetadata.js'
+import { adaptEvalReport } from './evalCard.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -232,21 +233,23 @@ const server = http.createServer(async (req, res) => {
         allowRuntime: mode === 'internal',
       })
       if (mode !== 'internal' && url.searchParams.get('layout') === 'multi') {
-        const laterPath = path.join(config.fixturesDir, 'eval-report.example-later.json')
+        const laterPath = path.join(config.fixturesDir, 'eval-card.example-v2.json')
         if (fs.existsSync(laterPath)) {
           const later = JSON.parse(fs.readFileSync(laterPath, 'utf8'))
           catalog.runs.push({
             run_id: later.run_id,
             run_date: later.run_date,
-            model_label: later.model_label,
+            model_label: 'Synthetic multi-task layout',
             slice: later.slice,
             pinned_baseline: false,
             report: later,
           })
         }
       }
-      const selected = url.searchParams.get('run') || (url.searchParams.get('layout') === 'multi' ? 'slice-1c-layout-later' : '')
+      const selected = url.searchParams.get('run') || (url.searchParams.get('layout') === 'multi' ? 'slice-1c1-layout-synthetic' : '')
       const compared = compareRuns(catalog, selected)
+      const baseline = sanitizeReportForClient(compared.baseline, mode)
+      const latest = sanitizeReportForClient(compared.latest, mode)
       send(req, res, 200, {
         source: catalog.source,
         notice: catalog.notice || null,
@@ -258,8 +261,10 @@ const server = http.createServer(async (req, res) => {
           slice: run.slice,
           pinned_baseline: run.pinned_baseline,
         })),
-        baseline: sanitizeReportForClient(compared.baseline, mode),
-        latest: sanitizeReportForClient(compared.latest, mode),
+        baseline,
+        latest,
+        baseline_card: adaptEvalReport(baseline.report),
+        latest_card: adaptEvalReport(latest.report),
         same: compared.same,
       })
       return

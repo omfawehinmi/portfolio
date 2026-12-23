@@ -1,0 +1,94 @@
+{
+  "schema_version": "1d-eval-card-v2",
+  "run_id": "slice-1c1-layout-synthetic",
+  "run_date": "2026-12-23",
+  "gold_set_version": "synthetic-gold-v0",
+  "slice": "1C.1-layout",
+  "mode": "synthetic-example",
+  "tasks": [
+    {
+      "id": "triple_extraction",
+      "label": "Entity and relation triple extraction",
+      "metrics": ["precision", "recall", "f1", "ontology_validity"]
+    },
+    {
+      "id": "nl_to_cypher",
+      "label": "Natural language to Cypher",
+      "metrics": ["execution_accuracy", "syntax_valid", "latency_ms", "tokens_per_sec"]
+    }
+  ],
+  "models": [
+    { "id": "base_qwen", "label": "Base Qwen" },
+    { "id": "base_kimi", "label": "Base Kimi" },
+    { "id": "lora_qwen", "label": "LoRA Qwen" },
+    { "id": "lora_kimi", "label": "LoRA Kimi", "optional": true }
+  ],
+  "scores": {
+    "base_qwen": {
+      "triple_extraction": { "precision": 0.41, "recall": 0.36, "f1": 0.38, "ontology_validity": 0.72 },
+      "nl_to_cypher": { "execution_accuracy": 0.0, "syntax_valid": 0.14, "latency_ms": 7400, "tokens_per_sec": 18.2 }
+    },
+    "base_kimi": {
+      "triple_extraction": { "precision": 0.44, "recall": 0.39, "f1": 0.41, "ontology_validity": 0.75 },
+      "nl_to_cypher": { "execution_accuracy": 0.0, "syntax_valid": 0.21, "latency_ms": 6900, "tokens_per_sec": 16.4 }
+    },
+    "lora_qwen": {
+      "triple_extraction": { "precision": 0.62, "recall": 0.58, "f1": 0.6, "ontology_validity": 0.91 },
+      "nl_to_cypher": { "execution_accuracy": 0.29, "syntax_valid": 0.57, "latency_ms": 3100, "tokens_per_sec": 22.8 }
+    },
+    "lora_kimi": {
+      "triple_extraction": { "precision": 0.6, "recall": 0.55, "f1": 0.57, "ontology_validity": 0.88 },
+      "nl_to_cypher": { "execution_accuracy": 0.29, "syntax_valid": 0.5, "latency_ms": 3400, "tokens_per_sec": 20.1 }
+    }
+  },
+  "examples": [
+    {
+      "kind": "win",
+      "task": "triple_extraction",
+      "model": "lora_qwen",
+      "prompt": "Northwind Studio hosts Harbor Notes.",
+      "expected": "Example Studio hosts Example Show",
+      "actual": "Example Studio hosts Example Show"
+    },
+    {
+      "kind": "win",
+      "task": "nl_to_cypher",
+      "model": "lora_qwen",
+      "prompt": "Which shows does Northwind Studio host?",
+      "expected": "Rows for the hosted example shows",
+      "actual": "Rows for the hosted example shows"
+    },
+    {
+      "kind": "failure",
+      "task": "triple_extraction",
+      "model": "base_qwen",
+      "prompt": "Harbor Notes is tagged Local Graphs.",
+      "expected": "Example Show tagged Example Topic",
+      "actual": "Example Show related Example Topic"
+    },
+    {
+      "kind": "failure",
+      "task": "nl_to_cypher",
+      "model": "base_kimi",
+      "prompt": "Which topics tag Cedar Briefing?",
+      "expected": "Rows for the tagged example topics",
+      "actual": "The query used a relationship outside the allowlist"
+    },
+    {
+      "kind": "win",
+      "task": "triple_extraction",
+      "model": "lora_kimi",
+      "prompt": "Cedar Briefing is tagged Eval Cards.",
+      "expected": "Example Show tagged Example Topic",
+      "actual": "Example Show tagged Example Topic"
+    },
+    {
+      "kind": "failure",
+      "task": "nl_to_cypher",
+      "model": "base_qwen",
+      "prompt": "Which shows does Northwind Studio host?",
+      "expected": "Rows for the hosted example shows",
+      "actual": "The query was not valid Cypher"
+    }
+  ]
+}

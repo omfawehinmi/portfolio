@@ -16,6 +16,7 @@ import {
   searchDemo,
 } from './syntheticDemo.js'
 import DetailDrawer from './DetailDrawer.jsx'
+import { cardFromPayload, formatMetric, metricLabel } from './evalCard.js'
 import ForceGraph, { lineageRows } from './ForceGraph.jsx'
 import {
   LIVE_DOMAINS,
@@ -43,6 +44,39 @@ const RAIL = [
 ]
 const TABS = ['Overview', 'Schema', 'Lineage', 'Glossary', 'Relationships']
 const STEPS = ['retrieved_subgraph', 'generated_cypher', 'result_rows', 'llm_answer']
+
+function EvalMatrix({ title, card }) {
+  if (!card) return null
+  return (
+    <article className="kg-card">
+      <h2>{title}</h2>
+      <p className="kg-muted">Gold set {card.gold_set_version || 'n/a'} · {card.models.length} models · {card.tasks.length} tasks</p>
+      {card.tasks.map((task) => (
+        <div key={task.id}>
+          <h3>{task.label}</h3>
+          <table className="kg-table">
+            <thead>
+              <tr>
+                <th>Metric</th>
+                {card.models.map((model) => <th key={model.id}>{model.label}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {task.metrics.map((metric) => (
+                <tr key={metric}>
+                  <td>{metricLabel(metric)}</td>
+                  {card.models.map((model) => (
+                    <td key={model.id}>{formatMetric(metric, card.scores?.[model.id]?.[task.id]?.[metric])}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      ))}
+    </article>
+  )
+}
 
 function pct(value) {
   if (value == null) return 'n/a'
@@ -82,6 +116,7 @@ export default function KgExplorerApp() {
   const [selectedEdgeId, setSelectedEdgeId] = useState('')
   const [expandedIds, setExpandedIds] = useState(() => new Set())
   const [drawer, setDrawer] = useState(null)
+  const [examplesOpen, setExamplesOpen] = useState(false)
   const [providers, setProviders] = useState(DEFAULT_PROVIDERS)
   const [provider, setProvider] = useState('qwen')
   const [question, setQuestion] = useState(
@@ -293,6 +328,9 @@ export default function KgExplorerApp() {
   const metrics = evalCard.baseline?.report?.metrics
   const latestMetrics = evalCard.latest?.report?.metrics
   const multi = evalCard.same === false
+  const baselineCard = cardFromPayload(evalCard, 'baseline')
+  const latestCard = cardFromPayload(evalCard, 'latest')
+  const exampleCard = multi ? latestCard : baselineCard
   const rows = lineageRows(graph.nodes, graph.edges, focusId)
 
   return (
@@ -716,55 +754,19 @@ export default function KgExplorerApp() {
                     </select>
                   </label>
                 ) : null}
-                {evalState === 'ready' && !multi ? (
-                  <article className="kg-card">
-                    <div className="kg-progress-head">
-                      <div>
-                        <h2>Baseline run · slice 1c v1</h2>
-                        <p className="kg-muted">{evalCard.baseline?.report?.base_model} · Slice 1C · {metrics?.base?.n || 7} questions</p>
-                      </div>
-                    </div>
-                    <table className="kg-table">
-                      <thead><tr><th>Metric</th><th>Base</th><th>LoRA</th><th>Change</th></tr></thead>
-                      <tbody>
-                        <tr><td>Valid Cypher</td><td>{pct(metrics?.base?.valid_cypher)}</td><td>{pct(metrics?.lora?.valid_cypher)}</td><td>{pts(metrics?.base?.valid_cypher, metrics?.lora?.valid_cypher)}</td></tr>
-                        <tr><td>Allowlist compliance</td><td>{pct(metrics?.base?.allowlist_ok)}</td><td>{pct(metrics?.lora?.allowlist_ok)}</td><td>{pts(metrics?.base?.allowlist_ok, metrics?.lora?.allowlist_ok)}</td></tr>
-                        <tr><td>Exact match</td><td>{pct(metrics?.base?.exact_match)}</td><td>{pct(metrics?.lora?.exact_match)}</td><td>{pts(metrics?.base?.exact_match, metrics?.lora?.exact_match)}</td></tr>
-                        <tr><td>Mean latency</td><td>{seconds(metrics?.base?.latency_ms_mean)}</td><td>{seconds(metrics?.lora?.latency_ms_mean)}</td><td>{seconds((metrics?.lora?.latency_ms_mean || 0) - (metrics?.base?.latency_ms_mean || 0))}</td></tr>
-                      </tbody>
-                    </table>
-                    <p>Only the baseline run exists, so it is shown once. Newer runs will appear beside it.</p>
-                  </article>
-                ) : null}
-                {evalState === 'ready' && multi ? (
-                  <div className="kg-eval-split">
-                    <article className="kg-card">
-                      <h2>Baseline · {evalCard.baseline?.run_id}</h2>
-                      <p className="kg-muted">Pinned baseline</p>
-                      <table className="kg-table">
-                        <thead><tr><th>Metric</th><th>Base</th><th>LoRA</th></tr></thead>
-                        <tbody>
-                          <tr><td>Valid Cypher</td><td>{pct(metrics?.base?.valid_cypher)}</td><td>{pct(metrics?.lora?.valid_cypher)}</td></tr>
-                          <tr><td>Allowlist compliance</td><td>{pct(metrics?.base?.allowlist_ok)}</td><td>{pct(metrics?.lora?.allowlist_ok)}</td></tr>
-                          <tr><td>Exact match</td><td>{pct(metrics?.base?.exact_match)}</td><td>{pct(metrics?.lora?.exact_match)}</td></tr>
-                          <tr><td>Mean latency</td><td>{seconds(metrics?.base?.latency_ms_mean)}</td><td>{seconds(metrics?.lora?.latency_ms_mean)}</td></tr>
-                        </tbody>
-                      </table>
-                    </article>
-                    <article className="kg-card">
-                      <h2>Latest · {evalCard.latest?.run_id}</h2>
-                      <p className="kg-muted">Compared with the pinned baseline</p>
-                      <table className="kg-table">
-                        <thead><tr><th>Metric</th><th>LoRA</th><th>vs baseline LoRA</th></tr></thead>
-                        <tbody>
-                          <tr><td>Valid Cypher</td><td>{pct(latestMetrics?.lora?.valid_cypher)}</td><td>{pts(metrics?.lora?.valid_cypher, latestMetrics?.lora?.valid_cypher)}</td></tr>
-                          <tr><td>Allowlist compliance</td><td>{pct(latestMetrics?.lora?.allowlist_ok)}</td><td>{pts(metrics?.lora?.allowlist_ok, latestMetrics?.lora?.allowlist_ok)}</td></tr>
-                          <tr><td>Exact match</td><td>{pct(latestMetrics?.lora?.exact_match)}</td><td>{pts(metrics?.lora?.exact_match, latestMetrics?.lora?.exact_match)}</td></tr>
-                          <tr><td>Mean latency</td><td>{seconds(latestMetrics?.lora?.latency_ms_mean)}</td><td>{seconds((latestMetrics?.lora?.latency_ms_mean || 0) - (metrics?.lora?.latency_ms_mean || 0))}</td></tr>
-                        </tbody>
-                      </table>
-                    </article>
+                {evalState === 'ready' && baselineCard ? (
+                  <div className={multi ? 'kg-eval-split' : ''}>
+                    <EvalMatrix title={`Baseline · ${baselineCard.run_id}`} card={baselineCard} />
+                    {multi && latestCard ? <EvalMatrix title={`Latest · ${latestCard.run_id}`} card={latestCard} /> : null}
                   </div>
+                ) : null}
+                {evalState === 'ready' && !multi ? (
+                  <p>Only the baseline run exists, so it is shown once. Newer runs will appear beside it.</p>
+                ) : null}
+                {evalState === 'ready' ? (
+                  <button type="button" className="kg-btn kg-btn-secondary" onClick={() => setExamplesOpen(true)}>
+                    Example wins and failures
+                  </button>
                 ) : null}
               </>
             ) : null}
@@ -821,6 +823,39 @@ export default function KgExplorerApp() {
           <p>Not affiliated with OpenMetadata or Collate. <a href="https://fawehinmi.io/">Back to portfolio</a></p>
         </footer>
       </div>
+
+      {examplesOpen ? (
+        <div className="kg-drawer-root">
+          <button type="button" className="kg-scrim" aria-label="Close examples" onClick={() => setExamplesOpen(false)} />
+          <aside className="kg-drawer" role="dialog" aria-modal="true" aria-labelledby="kg-examples-title">
+            <header className="kg-drawer__head">
+              <div>
+                <p className="kg-muted">Eval examples</p>
+                <h2 id="kg-examples-title">Wins and failures</h2>
+              </div>
+              <button type="button" className="kg-icon-btn" aria-label="Close examples" onClick={() => setExamplesOpen(false)}>×</button>
+            </header>
+            <div className="kg-drawer__body">
+              {exampleCard?.examples?.length ? (
+                <ul className="kg-related">
+                  {exampleCard.examples.map((example, index) => (
+                    <li key={`${example.model}-${index}`}>
+                      <div>
+                        <strong>{example.kind === 'win' ? 'Win' : 'Failure'} · {exampleCard.models.find((model) => model.id === example.model)?.label || example.model}</strong>
+                        <p>{example.prompt}</p>
+                        <p className="kg-muted">Expected: {example.expected}</p>
+                        <p className="kg-muted">Actual: {example.actual}</p>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p>This run has no stored examples. A later multi-task run carries 5 to 10 wins and failures.</p>
+              )}
+            </div>
+          </aside>
+        </div>
+      ) : null}
 
       <DetailDrawer
         open={Boolean(drawer)}

@@ -1,6 +1,15 @@
 # Eval card schema and how to add a run
 
-Slice 1D reads versioned eval reports at runtime. The committed files are a JSON Schema and a synthetic example only.
+Slice 1D reads versioned eval reports at runtime. The committed files are JSON Schemas and synthetic examples only.
+
+## Versioned card
+
+`kg-api/fixtures/eval-card.schema.json` accepts two shapes:
+
+- Slice 1C v1, the current baseline report with `metrics.base` and `metrics.lora`. The adapter maps that report onto Base Qwen and LoRA Qwen for the Cypher task. Metrics the v1 report does not contain stay empty.
+- `1d-eval-card-v2`, the parked multi-task shape. Tasks are triple extraction (`precision`, `recall`, `f1`, `ontology_validity`) and natural language to Cypher (`execution_accuracy`, `syntax_valid`, `latency_ms`, `tokens_per_sec`). Models are Base Qwen, Base Kimi, LoRA Qwen, and optional LoRA Kimi. Each v2 run carries `gold_set_version` and 5 to 10 example wins and failures.
+
+The explorer renders N models by M tasks from the adapted card and opens the examples in a drawer. `eval-card.example-v2.json` is a synthetic layout fixture, not a measured Slice 1C.1 result.
 
 ## Schema
 
