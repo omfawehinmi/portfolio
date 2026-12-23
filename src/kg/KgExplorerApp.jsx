@@ -73,7 +73,7 @@ export default function KgExplorerApp() {
   const [label, setLabel] = useState('')
   const [predicate, setPredicate] = useState('')
   const [sourceDb, setSourceDb] = useState('')
-  const [hops, setHops] = useState(2)
+  const [hops, setHops] = useState(REAL ? 1 : 2)
   const [graphView, setGraphView] = useState('graph')
   const [zoom, setZoom] = useState(1)
   const [graph, setGraph] = useState(() => searchDemo({ mode: 'public' }))
@@ -103,6 +103,10 @@ export default function KgExplorerApp() {
     runs: [{ run_id: 'slice-1c-v1', model_label: evalExample.model_label, pinned_baseline: true }],
   })
   const [glossary, setGlossary] = useState({ definition: '' })
+  const [glossaryState, setGlossaryState] = useState('loading')
+  const [graphState, setGraphState] = useState('loading')
+  const [evalState, setEvalState] = useState('loading')
+  const [liveDomains, setLiveDomains] = useState([])
   const [status, setStatus] = useState('Loading')
   const [compact, setCompact] = useState(() => typeof window !== 'undefined' && window.innerWidth < 1024)
 
@@ -118,7 +122,7 @@ export default function KgExplorerApp() {
       return true
     })
   }, [graph, selectedNode])
-  const domains = REAL && mode === 'internal' ? LIVE_DOMAINS : PUBLIC_DOMAINS
+  const domains = liveDomains.length ? liveDomains : REAL && mode === 'internal' ? LIVE_DOMAINS : PUBLIC_DOMAINS
   const entitySection = rail === 'explore' || rail === 'lineage' || rail === 'glossary'
   const demoMode = !(REAL && mode === 'internal' && apiLive)
 
@@ -142,10 +146,15 @@ export default function KgExplorerApp() {
             setProvider(payload.defaultProvider || 'qwen')
           }
           const evalPayload = await loadEval({ mode: REAL ? 'internal' : 'public' })
-          if (!cancelled) setEvalCard(evalPayload)
+          if (!cancelled) {
+            setEvalCard(evalPayload)
+            setEvalState(evalPayload.runs?.length ? 'ready' : 'empty')
+          }
         } catch {
-          /* keep defaults */
+          if (!cancelled) setEvalState('error')
         }
+      } else if (!cancelled) {
+        setEvalState('ready')
       }
       await loadGraph(Boolean(health) && REAL)
     }
@@ -159,12 +168,22 @@ export default function KgExplorerApp() {
     if (!selectedNode) return
     const fallback = SYNTHETIC_GLOSSARY[selectedNode.label] || ''
     setGlossary({ definition: fallback, term: classLabel(selectedNode.label) })
-    if (!apiLive) return
+    setGlossaryState('loading')
+    if (!apiLive) {
+      setGlossaryState(fallback ? 'ready' : 'empty')
+      return
+    }
     loadGlossary({ label: selectedNode.label, mode })
       .then((payload) => {
-        if (payload.definition) setGlossary(payload)
+        if (payload.domains?.length) setLiveDomains(payload.domains)
+        if (payload.definition) {
+          setGlossary(payload)
+          setGlossaryState('ready')
+        } else {
+          setGlossaryState('empty')
+        }
       })
-      .catch(() => {})
+      .catch(() => setGlossaryState('error'))
   }, [selectedNode?.node_id, apiLive, mode])
 
   useEffect(() => {
@@ -179,20 +198,33 @@ export default function KgExplorerApp() {
   }, [traceState])
 
   async function loadGraph(liveInternal) {
+    setGraphState('loading')
     try {
       const next =
         liveInternal
           ? await searchGraph({ q, label, predicate, sourceDb, mode: 'internal', demo: '0' })
           : searchDemo({ q, label, predicate, sourceDb, mode: 'public' })
-      setGraph(next)
-      if (next.nodes[0]) {
-        setSelectedId(next.nodes[0].node_id)
-        setFocusId(next.nodes[0].node_id)
+      let view = next
+      if (liveInternal && next.nodes[0] && next.edges.length === 0) {
+        view = await expandGraph({
+          nodeId: next.nodes[0].node_id,
+          hops: String(hops),
+          predicate,
+          mode: 'internal',
+          demo: '0',
+        })
       }
-      setStatus(next.nodes.length ? '' : 'No matching entities.')
+      setGraph(view)
+      if (view.nodes[0]) {
+        setSelectedId(view.nodes[0].node_id)
+        setFocusId(view.nodes[0].node_id)
+      }
+      setStatus(view.nodes.length ? '' : 'No matching entities.')
+      setGraphState(view.nodes.length ? 'ready' : 'empty')
     } catch (err) {
       setGraph(searchDemo({ mode: 'public' }))
       setStatus(err.message || 'The graph could not be loaded.')
+      setGraphState('error')
     }
   }
 
@@ -355,7 +387,16 @@ export default function KgExplorerApp() {
               <>
                 <article className="kg-card">
                   <h2>Description</h2>
-                  <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                  {glossaryState === 'loading' ? <div className="kg-skel" /> : null}
+                  {glossaryState === 'error' ? (
+                    <p>
+                      The glossary term could not be loaded.{' '}
+                      <button type="button" className="kg-text-btn" onClick={() => setSelectedId(selectedNode.node_id)}>Retry</button>
+                    </p>
+                  ) : null}
+                  {glossaryState !== 'loading' && glossaryState !== 'error' ? (
+                    <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                  ) : null}
                 </article>
                 <article className="kg-card">
                   <h2>Connected entities</h2>
@@ -444,7 +485,17 @@ export default function KgExplorerApp() {
                   <button type="button" className="kg-icon-btn" aria-label="Zoom in" onClick={() => setZoom((value) => Math.min(1.4, value + 0.1))}>+</button>
                   <button type="button" className="kg-btn kg-btn-secondary" onClick={() => setZoom(1)}>Fit</button>
                 </div>
+                {graphState === 'loading' ? <p role="status">Loading graph</p> : null}
+                {graphState === 'error' ? (
+                  <p className="kg-notice is-error">
+                    The graph could not be loaded.{' '}
+                    <button type="button" className="kg-btn" onClick={() => loadGraph(!demoMode)}>Retry</button>
+                  </p>
+                ) : null}
                 {status === 'No matching entities.' ? <p role="status">No matching entities.</p> : null}
+                {graphState === 'empty' && status !== 'No matching entities.' ? (
+                  <p role="status">No connected entities within {hops} hops.</p>
+                ) : null}
                 {graphView === 'graph' ? (
                   <ForceGraph
                     nodes={graph.nodes}
@@ -478,11 +529,11 @@ export default function KgExplorerApp() {
                     }}
                   />
                 ) : null}
-                <p className="kg-muted">Table view of this graph ({graph.nodes.length} nodes, {graph.edges.length} relationships)</p>
+                <p className="kg-muted">Table view of this graph ({graph.nodes.length} nodes, {graph.edges.length} relationships). The canvas shows at most 12 nodes in each hop column.</p>
                 <table className="kg-table">
                   <thead><tr><th>From</th><th>Relationship</th><th>To</th><th>Hops</th></tr></thead>
                   <tbody>
-                    {rows.map((row) => (
+                    {rows.slice(0, 24).map((row) => (
                       <tr key={row.edge.edge_id}>
                         <td><button type="button" className="kg-text-btn" onClick={() => { setSelectedEdgeId(row.edge.edge_id); setDrawer('edge') }}>{row.from.display_name}</button></td>
                         <td>{predicateLabel(row.edge.rel_type)}</td>
@@ -497,11 +548,19 @@ export default function KgExplorerApp() {
 
             {(rail === 'glossary' || tab === 'Glossary') && rail !== 'eval' && rail !== 'settings' && rail !== 'graphrag' && rail !== 'lineage' ? (
               <>
-                <p className="kg-muted">Business glossary · Domain {domainLabel(selectedNode?.source_database)}</p>
-                <h2>{classLabel(selectedNode?.label)}</h2>
+                <p className="kg-muted">{glossary.glossary || 'Business glossary'} · Domain {domainLabel(selectedNode?.source_database)}</p>
+                <h2>{glossary.term || classLabel(selectedNode?.label)}</h2>
                 <article className="kg-card">
                   <h3>Description</h3>
-                  <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                  {glossaryState === 'loading' ? <div className="kg-skel" /> : null}
+                  {glossaryState === 'error' ? <p>The glossary term could not be loaded.</p> : null}
+                  {glossaryState !== 'loading' && glossaryState !== 'error' ? (
+                    <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                  ) : null}
+                </article>
+                <article className="kg-card">
+                  <h3>Assets linked to this term</h3>
+                  <p>{selectedNode?.display_name}</p>
                 </article>
                 <article className="kg-card">
                   <h3>Related terms</h3>
@@ -627,12 +686,37 @@ export default function KgExplorerApp() {
                   })}
                 </div>
                 {traceState === 'blocked' ? <p className="kg-notice is-warn">{traceError}</p> : null}
+                <div className="kg-toolbar">
+                  <button type="button" className="kg-btn" onClick={() => { setProvider('qwen'); runTrace('qwen') }}>Use Local Qwen and run</button>
+                  <button type="button" className="kg-btn kg-btn-secondary" disabled>Run with Grok</button>
+                </div>
               </>
             ) : null}
 
             {rail === 'eval' ? (
               <>
-                {!multi ? (
+                {evalState === 'loading' ? <p role="status">Loading eval</p> : null}
+                {evalState === 'error' ? (
+                  <p className="kg-notice is-error">
+                    Eval results could not be loaded.{' '}
+                    <button type="button" className="kg-btn" onClick={() => loadEval({ mode: REAL ? 'internal' : 'public' }).then(setEvalCard).catch(() => setEvalState('error'))}>Retry</button>
+                  </p>
+                ) : null}
+                {evalState === 'empty' ? <p>No eval runs yet.</p> : null}
+                {evalCard.runs?.length > 1 ? (
+                  <label className="kg-field">
+                    Run
+                    <select
+                      value={evalCard.latest?.run_id || ''}
+                      onChange={(event) => loadEval({ mode: REAL ? 'internal' : 'public', run: event.target.value }).then(setEvalCard)}
+                    >
+                      {evalCard.runs.map((run) => (
+                        <option key={run.run_id} value={run.run_id}>{run.run_id}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : null}
+                {evalState === 'ready' && !multi ? (
                   <article className="kg-card">
                     <div className="kg-progress-head">
                       <div>
@@ -651,36 +735,37 @@ export default function KgExplorerApp() {
                     </table>
                     <p>Only the baseline run exists, so it is shown once. Newer runs will appear beside it.</p>
                   </article>
-                ) : (
+                ) : null}
+                {evalState === 'ready' && multi ? (
                   <div className="kg-eval-split">
                     <article className="kg-card">
-                      <h2>Baseline · slice 1c v1</h2>
+                      <h2>Baseline · {evalCard.baseline?.run_id}</h2>
                       <p className="kg-muted">Pinned baseline</p>
                       <table className="kg-table">
                         <thead><tr><th>Metric</th><th>Base</th><th>LoRA</th></tr></thead>
                         <tbody>
+                          <tr><td>Valid Cypher</td><td>{pct(metrics?.base?.valid_cypher)}</td><td>{pct(metrics?.lora?.valid_cypher)}</td></tr>
                           <tr><td>Allowlist compliance</td><td>{pct(metrics?.base?.allowlist_ok)}</td><td>{pct(metrics?.lora?.allowlist_ok)}</td></tr>
+                          <tr><td>Exact match</td><td>{pct(metrics?.base?.exact_match)}</td><td>{pct(metrics?.lora?.exact_match)}</td></tr>
                           <tr><td>Mean latency</td><td>{seconds(metrics?.base?.latency_ms_mean)}</td><td>{seconds(metrics?.lora?.latency_ms_mean)}</td></tr>
                         </tbody>
                       </table>
                     </article>
                     <article className="kg-card">
-                      <h2>Latest · selected run</h2>
+                      <h2>Latest · {evalCard.latest?.run_id}</h2>
                       <p className="kg-muted">Compared with the pinned baseline</p>
                       <table className="kg-table">
                         <thead><tr><th>Metric</th><th>LoRA</th><th>vs baseline LoRA</th></tr></thead>
                         <tbody>
+                          <tr><td>Valid Cypher</td><td>{pct(latestMetrics?.lora?.valid_cypher)}</td><td>{pts(metrics?.lora?.valid_cypher, latestMetrics?.lora?.valid_cypher)}</td></tr>
                           <tr><td>Allowlist compliance</td><td>{pct(latestMetrics?.lora?.allowlist_ok)}</td><td>{pts(metrics?.lora?.allowlist_ok, latestMetrics?.lora?.allowlist_ok)}</td></tr>
+                          <tr><td>Exact match</td><td>{pct(latestMetrics?.lora?.exact_match)}</td><td>{pts(metrics?.lora?.exact_match, latestMetrics?.lora?.exact_match)}</td></tr>
                           <tr><td>Mean latency</td><td>{seconds(latestMetrics?.lora?.latency_ms_mean)}</td><td>{seconds((latestMetrics?.lora?.latency_ms_mean || 0) - (metrics?.lora?.latency_ms_mean || 0))}</td></tr>
                         </tbody>
                       </table>
                     </article>
                   </div>
-                )}
-                <article className="kg-card">
-                  <h2>Latest run</h2>
-                  <p className="kg-muted">A Latest card appears beside the baseline when a newer run exists.</p>
-                </article>
+                ) : null}
               </>
             ) : null}
 
@@ -689,6 +774,8 @@ export default function KgExplorerApp() {
                 <summary>Search the catalog</summary>
                 <div className="kg-toolbar">
                   <input value={q} onChange={(event) => setQ(event.target.value)} aria-label="Search" />
+                  <input value={label} onChange={(event) => setLabel(event.target.value)} aria-label="Class filter" placeholder="Class" />
+                  <input value={predicate} onChange={(event) => setPredicate(event.target.value)} aria-label="Relationship filter" placeholder="Relationship" />
                   <button type="button" className="kg-btn" onClick={() => loadGraph(!demoMode)}>Search</button>
                 </div>
               </details>
@@ -701,7 +788,7 @@ export default function KgExplorerApp() {
                 <>
                   <h2>Term details</h2>
                   <dl className="kg-dl">
-                    <div><dt>Glossary</dt><dd>Business glossary</dd></div>
+                    <div><dt>Glossary</dt><dd>{glossary.glossary || 'Business glossary'}</dd></div>
                     <div><dt>Domain</dt><dd>{domainLabel(selectedNode?.source_database)}</dd></div>
                     <div><dt>Ontology class</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
                     <div><dt>Source</dt><dd>{sourceLabel(selectedNode?.source_database)}</dd></div>

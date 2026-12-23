@@ -10,6 +10,9 @@ import { selectProvider } from './providers.js'
 import { compareRuns, loadEvalCatalog, sanitizeReportForClient } from './evalReports.js'
 import { runGraphRagTrace } from './graphrag.js'
 import { assertReadOnlyCypher, assertAllowlisted } from './cypherGuard.js'
+import { loadLiveGlossaryTerm } from './openmetadata.js'
+import fs from 'node:fs'
+import path from 'node:path'
 
 const config = loadConfig()
 if (config.host !== '127.0.0.1' && config.host !== 'localhost') {
@@ -130,17 +133,27 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url.pathname === '/glossary') {
       const label = url.searchParams.get('label') || ''
+      const mode = requestMode(req, url, {})
       const glossary = {
         ExampleStudio: 'A synthetic studio that publishes example shows for the public demo.',
         ExampleShow: 'A synthetic show hosted by the example studio and tagged with example topics.',
         ExampleTopic: 'A synthetic topic tag attached to an example show.',
         OntologyNode: 'Base label for catalog entities in the local graph.',
       }
+      if (mode === 'internal') {
+        const live = await loadLiveGlossaryTerm(label)
+        if (live.ok && live.definition) {
+          send(req, res, 200, live)
+          return
+        }
+      }
       send(req, res, 200, {
         glossary: 'Business glossary',
         term: label,
         definition: glossary[label] || '',
-        source: 'synthetic',
+        domains: mode === 'internal' ? [] : ['Synthetic catalog'],
+        relatedTerms: [],
+        source: glossary[label] ? 'synthetic' : 'unlinked',
       })
       return
     }
@@ -218,7 +231,21 @@ const server = http.createServer(async (req, res) => {
         fixturesDir: config.fixturesDir,
         allowRuntime: mode === 'internal',
       })
-      const selected = url.searchParams.get('run') || ''
+      if (mode !== 'internal' && url.searchParams.get('layout') === 'multi') {
+        const laterPath = path.join(config.fixturesDir, 'eval-report.example-later.json')
+        if (fs.existsSync(laterPath)) {
+          const later = JSON.parse(fs.readFileSync(laterPath, 'utf8'))
+          catalog.runs.push({
+            run_id: later.run_id,
+            run_date: later.run_date,
+            model_label: later.model_label,
+            slice: later.slice,
+            pinned_baseline: false,
+            report: later,
+          })
+        }
+      }
+      const selected = url.searchParams.get('run') || (url.searchParams.get('layout') === 'multi' ? 'slice-1c-layout-later' : '')
       const compared = compareRuns(catalog, selected)
       send(req, res, 200, {
         source: catalog.source,

@@ -107,8 +107,6 @@ export default function ForceGraph({
     )
   }
 
-  const width = 920
-  const height = 420
   const columns = new Map()
   for (const node of nodes) {
     const hop = depth.get(node.node_id) || 0
@@ -117,7 +115,16 @@ export default function ForceGraph({
     if (!columns.has(col)) columns.set(col, [])
     columns.get(col).push(node)
   }
+  for (const [col, items] of columns) {
+    columns.set(col, items.slice(0, 12))
+  }
+  const visibleIds = new Set([...columns.values()].flat().map((node) => node.node_id))
+  const visibleNodes = nodes.filter((node) => visibleIds.has(node.node_id))
+  const visibleEdges = edges.filter((edge) => visibleIds.has(edge.start_node_id) && visibleIds.has(edge.end_node_id))
+  const tallest = Math.max(1, ...[...columns.values()].map((items) => items.length))
+  const height = Math.max(420, tallest * 68 + 40)
   const maxCol = Math.max(0, ...columns.keys(), hops * 2)
+  const width = Math.max(920, (maxCol + 1) * 240)
   const positions = new Map()
   for (const [col, items] of columns) {
     items.forEach((node, index) => {
@@ -155,13 +162,13 @@ export default function ForceGraph({
         }
       }}
     >
-      <svg className="kg-canvas__svg" viewBox={`0 0 ${width} ${height}`} style={{ transform: `scale(${view})`, transformOrigin: 'center top' }}>
+      <svg className="kg-canvas__svg" viewBox={`0 0 ${width} ${height}`} style={{ height: `${height}px`, transform: `scale(${view})`, transformOrigin: 'center top' }}>
         <defs>
           <marker id="kg-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
             <path d="M0,0 L8,4 L0,8 Z" fill="var(--kg-edge)" />
           </marker>
         </defs>
-        {edges.map((edge) => {
+        {visibleEdges.map((edge) => {
           const a = positions.get(edge.start_node_id)
           const b = positions.get(edge.end_node_id)
           if (!a || !b) return null
@@ -194,7 +201,7 @@ export default function ForceGraph({
             </g>
           )
         })}
-        {nodes.map((node) => {
+        {visibleNodes.map((node) => {
           const point = positions.get(node.node_id)
           if (!point) return null
           const hop = depth.get(node.node_id) || 0

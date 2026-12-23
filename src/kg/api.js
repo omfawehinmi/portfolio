@@ -33,7 +33,11 @@ export function loadProviders() {
 }
 
 export function loadEval(params) {
-  return request(`/eval?${new URLSearchParams(params)}`)
+  const query = { ...params }
+  if (typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('layout') === 'multi') {
+    query.layout = 'multi'
+  }
+  return request(`/eval?${new URLSearchParams(query)}`)
 }
 
 export function loadGlossary(params = {}) {

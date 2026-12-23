@@ -68,7 +68,7 @@
 .kg-toolbar, .kg-progress-head, .kg-seg { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .kg-seg button.is-active { border-color: var(--kg-accent); background: var(--kg-accent-soft); color: var(--kg-accent); }
 .kg-canvas { background-color: var(--kg-canvas); background-image: radial-gradient(var(--kg-dot) 1px, transparent 1px); background-size: 16px 16px; border: 1px solid var(--kg-line); border-radius: var(--kg-radius-card); overflow: auto; }
-.kg-canvas__svg { width: 100%; height: 420px; display: block; }
+.kg-canvas__svg { width: 100%; height: auto; min-height: 420px; display: block; }
 .kg-canvas__edge { fill: none; stroke: var(--kg-edge); stroke-width: 1.6; }
 .kg-canvas__edge.is-selected { stroke: var(--kg-accent); stroke-width: 2.4; }
 .kg-canvas__edge-label { fill: #fff; stroke: var(--kg-line); }
