@@ -14,9 +14,6 @@ export default function Home() {
             <a href={profile.github} target="_blank" rel="noreferrer" className="home__social-icon" aria-label="GitHub">
               <Icon name="uil-github-alt" />
             </a>
-            <a href={profile.myorglab} target="_blank" rel="noreferrer" className="home__social-icon" aria-label="MyOrgLab">
-              <Icon name="uil-snowflake" />
-            </a>
           </div>
 
           <div className="home__img">
