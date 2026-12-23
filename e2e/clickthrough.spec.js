@@ -91,7 +91,7 @@ test.describe('Click-through', () => {
     } else {
       await header(page).locator('a[href="#projects"]').first().click();
     }
-    // Lead is always open; architecture / More tiles expand in place (no dialog).
+    // Lead is always open; architecture tiles expand in place (no dialog).
     const tile = page.locator('[data-testid="project-tile"].bx-t-workflow').first();
     await expect(tile).toBeVisible();
     await tile.scrollIntoViewIfNeeded();

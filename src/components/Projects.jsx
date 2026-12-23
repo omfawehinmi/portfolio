@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { COPY, DIAG } from '../data/architecture.js'
-import { intrinsicImageSize, publicUrl } from '../utils.js'
 import ArchitectureDiagram from './diagrams/ArchitectureDiagram.jsx'
 import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
@@ -20,7 +19,6 @@ const PROJECT_RAIL = [
   { id: 'security', label: 'Roles · WH · cost' },
   { id: 'infra', label: 'Security · access' },
   { id: 'grokbot', label: 'Grokbot · per MCP' },
-  { id: 'more', label: 'More work' },
 ]
 
 const KICKERS = {
@@ -34,18 +32,6 @@ const KICKERS = {
   security: 'Roles · warehouses · cost',
   infra: 'Network · identity · secrets',
   grokbot: 'Agents per MCP server',
-}
-
-const MORE_PREVIEW = {
-  /* Full assembly still + Blender punch clip (repo assets - not the cropped bento crop alone). */
-  palms: {
-    src: publicUrl('assets/img/palms-punch.png'),
-    sample: false,
-    fit: true,
-    video: publicUrl('assets/video/hybrid-punches.mp4'),
-  },
-  camera: { src: publicUrl('assets/img/bento/camera.jpg'), sample: false },
-  inpainting: { src: publicUrl('assets/img/bento/inpainting.jpg'), sample: false },
 }
 
 const OPEN_ALIASES = {
@@ -62,16 +48,7 @@ const OPEN_ALIASES = {
   grokbot: 'grokbot',
   stack: 'mcp',
   mychart: 'domains',
-  'camera-tracking': 'more-camera',
-  'palms-bag': 'more-palms',
-  inpainting: 'more-inpainting',
 }
-
-const moreItems = COPY.more.map((item) => ({
-  ...item,
-  id: `more-${item.prev}`,
-  outcome: item.line,
-}))
 
 function resolveOpen(openId) {
   if (!openId) return { kind: null }
@@ -79,8 +56,6 @@ function resolveOpen(openId) {
   if (mapped === 'lead') return { kind: null }
   const tile = COPY.tiles.find((item) => item.id === mapped)
   if (tile) return { kind: 'tile', tile }
-  const more = moreItems.find((item) => item.id === mapped)
-  if (more) return { kind: 'more', more }
   return { kind: null }
 }
 
@@ -115,17 +90,6 @@ function useRailVisible() {
   }, [])
 
   return visible
-}
-
-function Chips({ tags }) {
-  if (!tags?.length) return null
-  return (
-    <ul className="bx-chips">
-      {tags.map((tag) => (
-        <li key={tag}>{tag}</li>
-      ))}
-    </ul>
-  )
 }
 
 const COLLAPSE_CHARS = 160
@@ -246,36 +210,6 @@ function DesignChoices({ title, choices }) {
         <BulbIcon />
         <span>Design choices</span>
       </button>
-    </div>
-  )
-}
-
-function PreviewMedia({ item, big = false }) {
-  const preview = MORE_PREVIEW[item.prev]
-  if (!preview) return null
-  const size = intrinsicImageSize(preview.src)
-  const alt = `${item.title} preview${preview.sample ? ', sample data' : ''}`
-  const fitClass = preview.fit || preview.video ? ' bx-media--fit' : ''
-  return (
-    <div className={`bx-media${big ? ' bx-big' : ''}${fitClass}`}>
-      {preview.video ? (
-        <video
-          className="bx-media__video"
-          src={preview.video}
-          poster={preview.src}
-          controls={big}
-          autoPlay={!big}
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-label={alt}
-          width={size?.width}
-          height={size?.height}
-        />
-      ) : (
-        <img alt={alt} src={preview.src} width={size?.width} height={size?.height} />
-      )}
     </div>
   )
 }
@@ -476,36 +410,6 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   )
 }
 
-function MoreCard({ item, onOpen, expanded }) {
-  // Uniform media-top cards in an even grid.
-  return (
-    <article
-      id={`project-${item.id}`}
-      className={`bx-tile bx-card bx-more-card${
-        item.prev === 'palms' ? ' bx-card--palms' : ''
-      }${expanded ? ' is-expanded' : ''}`}
-      data-testid="project-tile"
-      {...tileHandlers(expanded, item.id, onOpen)}
-    >
-      {expanded ? (
-        <div className="bx-cardtext bx-cardtext--open">
-          <h4 className="bx-h3">{item.title}</h4>
-          <MorePanel item={item} />
-        </div>
-      ) : (
-        <>
-          <PreviewMedia item={item} />
-          <div className="bx-cardtext">
-            <h4 className="bx-h3">{item.title}</h4>
-            <FoldBody project={item} lines={3} />
-          </div>
-        </>
-      )}
-      <ExpandToggle expanded={expanded} label={item.title} onToggle={() => onOpen(expanded ? null : item.id)} />
-    </article>
-  )
-}
-
 function StatStrip({ stats }) {
   if (!stats?.length) return null
   return (
@@ -653,23 +557,13 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb }) {
   )
 }
 
-function MorePanel({ item }) {
-  return (
-    <div className="bx-panel-body">
-      <PreviewMedia item={item} big />
-      <p>{item.line}</p>
-      <Chips tags={item.tags} />
-    </div>
-  )
-}
-
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
   const railVisible = useRailVisible()
   const open = resolveOpen(openId)
   const railIds = PROJECT_RAIL.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
-  const expandedId = open.kind === 'tile' ? open.tile.id : open.kind === 'more' ? open.more.id : null
+  const expandedId = open.kind === 'tile' ? open.tile.id : null
 
   useEffect(() => {
     if (!expandedId) return
@@ -703,14 +597,6 @@ export default function Projects({ openId, onOpen }) {
             <LeadTile tall={tall} />
             {COPY.tiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
-            ))}
-          </div>
-          <h3 id="project-more" className="bx-morehead">
-            More shipped work
-          </h3>
-          <div className="bx-grid bx-more">
-            {moreItems.map((item) => (
-              <MoreCard key={item.id} item={item} onOpen={onOpen} expanded={expandedId === item.id} />
             ))}
           </div>
         </div>

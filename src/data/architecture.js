@@ -10,7 +10,7 @@ export const COPY = {
     kicker: 'Snowflake, agents, and MCP as personal infrastructure',
     title: 'Built for life, not just the office',
     intro:
-      'The lead project is the household data platform I run on Snowflake. It has six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Assistant tools can only reach approved data, and every change takes a careful path from pull request to production. The tiles below show how changes ship, how data feeds land, how models and schedules run, how access and cost are controlled, and how agents connect. A shorter list of other shipped work follows.',
+      'The lead project is the household data platform I run on Snowflake. It has six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Assistant tools can only reach approved data, and every change takes a careful path from pull request to production. The tiles below show how changes ship, how data feeds land, how models and schedules run, how access and cost are controlled, and how agents connect.',
   },
   lead: {
     title: 'Household Snowflake Data Architecture and MCP',
@@ -253,28 +253,6 @@ export const COPY = {
       svg: 'grokbot',
       body:
         'This shows who talks to the household data and through which door. Stephen (Household CFO) and the Grok finance desks use the read server, MCP_HOUSEHOLD_LEDGER_GROK, for spending, cash flow, balances and document search, and Stephen is the only one who answers money questions. Eta (Household COO) reads too, and she uses the write server, MCP_HOUSEHOLD_LEDGER, when she relays Michael’s go for a change. Cursor uses the write server for ledger and Monarch changes, pipeline runs and rebuilds. Cynthia (Moonshot advisory) uses MCP_MOONSHOTS for the YouTube catalog and transcript search. Behind the ledger servers, two Cortex agents answer from 15 semantic views and 6 Cortex Search services.',
-    },
-  ],
-  more: [
-    {
-      prev: 'palms',
-      title: 'Robotic punching bag',
-      line:
-        'PALMS I1: three crown cameras find the opponent, then the arms rotate to strike. The punch clip is the mechanism in Blender, not live closed-loop firmware.',
-      tags: ['YOLOv8', 'Raspberry Pi Pico W', 'BLE', 'steppers', 'Blender'],
-    },
-    {
-      prev: 'camera',
-      title: 'Camera tracking',
-      line:
-        'The live vision loop the bag is built to take: YOLOv8 body and head detection on a Pico W that drives the steppers.',
-      tags: ['YOLOv8', 'Raspberry Pi Pico W', 'BLE'],
-    },
-    {
-      prev: 'inpainting',
-      title: 'Inpainting detection',
-      line: 'WPI coursework, not a product: CNN and ensemble snippets on CIFAKE and DeepFake Art.',
-      tags: ['CNN', 'Hyperopt', 'CIFAKE', 'DeepFake Art'],
     },
   ],
 }

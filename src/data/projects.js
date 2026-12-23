@@ -1,10 +1,5 @@
 import { publicUrl } from '../utils.js'
 
-const CAMERA_EMBED =
-  'https://player.vimeo.com/video/938258584?background=1&autoplay=1&loop=1&muted=1&autopause=0'
-const CAMERA_VIDEO =
-  'https://player.vimeo.com/video/938258584?badge=0&autopause=0&player_id=0&app_id=58479'
-
 export const projects = [
   {
     id: 'myorglab',
@@ -284,55 +279,9 @@ export const projects = [
       'ledger_ops_agent stays read-heavy so a freshness check cannot mutate Monarch.',
     ],
   },
-  {
-    id: 'camera-tracking',
-    group: 'Lab',
-    icon: 'uil-webcam',
-    title: 'Camera tracking',
-    outcome: 'YOLOv8 body/head detection on a Pico W that actually drives the steppers. The clip is the control loop PALMS I1 is built to take.',
-    modalTitle: 'Camera tracking: the PALMS vision loop',
-    embed: CAMERA_EMBED,
-    video: CAMERA_VIDEO,
-    summary: [
-      'On-prem person tracking for the punching bag: pretrained YOLOv8 body and head detection, a standard webcam, Raspberry Pi Pico W, BLE, and two 12V steppers on one clock. Detection is supposed to become the azimuth command on PALMS I1’s rotating carrier.',
-    ],
-    github: 'https://github.com/omfawehinmi/portfolio/tree/main/machine_learning/camera_tracking',
-  },
-  {
-    id: 'palms-bag',
-    group: 'Lab',
-    icon: 'uil-box',
-    title: 'Robotic punching bag',
-    outcome: 'PALMS I1: three crown cameras to find the opponent, then rotate the arms to strike.',
-    modalTitle: 'PALMS I1: vision-guided punching bag',
-    videoFile: publicUrl('assets/video/hybrid-punches.mp4'),
-    parts: ['camera-tracking'],
-    summary: [
-      'The computer vision job is to locate the person and command azimuth. Three cameras sit 120 degrees apart on a fixed crown. Detection is supposed to estimate opponent position, then a bounded rotate command turns the shoulder carrier so the arms face the target.',
-      'The live vision loop is the YOLOv8 camera-tracking rig: body and head detection, Raspberry Pi Pico W, BLE, two 12V steppers on one clock. The punch clip here is the mechanism in Blender (corrected palms, full reach, camera crown in the same assembly). It is not live firmware or closed-loop tracking.',
-    ],
-    points: [
-      'Intended chain: camera detection → opponent position → bounded azimuth → carrier drive.',
-      'Crown cameras stay fixed; only the padded shoulder band and arms orbit, so the vision mount does not spin with the punch.',
-      'Safety and stop behavior still need engineering. Vision is how it aims, not how it is declared safe.',
-    ],
-  },
-  {
-    id: 'inpainting',
-    group: 'Lab',
-    icon: 'uil-paint-tool',
-    title: 'Inpainting detection',
-    outcome: 'WPI coursework: snippets of CNN / ensemble work on CIFAKE and DeepFake Art.',
-    modalTitle: 'Inpainting detection: WPI snippet',
-    thumb: publicUrl('assets/img/inpainting.png'),
-    summary: [
-      'A college project from my WPI data-science work, not a product. Snippets of transfer learning, augmentation, frozen CNN heads, and a Hyperopt-tuned ensemble on CIFAKE and the DeepFake Art inpainting split.',
-    ],
-    github: 'https://github.com/omfawehinmi/portfolio/tree/main/machine_learning/inpainting',
-  },
 ]
 
-export const projectGroups = ['Production', 'Private platform', 'Financial services', 'Lab']
+export const projectGroups = ['Production', 'Private platform', 'Financial services']
 
 export const highlights = [
   {
