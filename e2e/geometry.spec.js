@@ -52,7 +52,7 @@ async function collectClosedIssues(page) {
       if (group.length < 2) continue;
       // Architecture diagram tiles intentionally size SVG media to content
       // (top-aligned, variable height). Equal-row checks apply to raster
-      // More-card peers, not mixed diagram rows.
+      // peers, not mixed diagram rows.
       const allRaster = group.every((row) => {
         const tag = row.inner && row.inner.tagName && row.inner.tagName.toLowerCase();
         return tag === 'img' || tag === 'video';
@@ -96,7 +96,7 @@ async function collectClosedIssues(page) {
           detail: `media x ${mr.left.toFixed(1)}-${mr.right.toFixed(1)} vw ${vw}`,
         });
       }
-      // Centering applies to raster More-card media (.bx-media). Diagram
+      // Centering applies to raster card media (.bx-media). Diagram
       // figures (.bx-fig) top-align variable-height SVGs / MCP HTML on purpose.
       if (mr && ir && media.classList.contains('bx-media')) {
         const dx = Math.abs((mr.left + mr.width / 2) - (ir.left + ir.width / 2));

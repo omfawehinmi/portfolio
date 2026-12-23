@@ -1,6 +1,6 @@
-/* Approved portfolio redesign: bento project cards, More shipped work, and
-   diagram panels. Uses the site's existing tokens (Poppins, #29b5e8, #1689b5,
-   #0b1d36). Hover motion is skipped when the user prefers reduced motion. */
+/* Approved portfolio redesign: bento project cards and diagram panels.
+   Uses the site's existing tokens (Poppins, #29b5e8, #1689b5, #0b1d36).
+   Hover motion is skipped when the user prefers reduced motion. */
 
 .bx {
   display: flex;
@@ -347,24 +347,6 @@ p.bx-subhead {
   object-position: left top;
 }
 
-.bx-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
-}
-
-.bx-chips li {
-  font-size: 0.75rem;
-  font-weight: 500;
-  color: var(--title-color);
-  background: var(--first-color-lighter);
-  border-radius: 999px;
-  padding: 0.25rem 0.65rem;
-}
-
 .bx-stats {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -483,66 +465,9 @@ p.bx-subhead {
   gap: 1rem;
 }
 
-.bx-morehead {
-  font-size: 1.15rem;
-  color: var(--title-color);
-  margin-top: 0.75rem;
-}
-
-.bx-media {
-  border-radius: 0.8rem;
-  overflow: hidden;
-  background: var(--input-color);
-  flex: none;
-}
-
-.bx-media img,
-.bx-media__video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center top;
-  display: block;
-}
-
-/* Show the whole tool (e.g. PALMS) - no crop/cutoff. */
-.bx-media--fit {
-  background: #0b1d36;
-  display: grid;
-  place-items: center;
-}
-
-.bx-media--fit img,
-.bx-media--fit .bx-media__video {
-  object-fit: contain;
-  object-position: center;
-  max-height: 100%;
-}
-
-.bx-row .bx-media--fit {
-  width: 132px;
-  height: 88px;
-  flex: none;
-}
-
-.bx-feat .bx-media--fit,
-.bx-big.bx-media--fit {
-  aspect-ratio: 16 / 10;
-  max-height: min(50vh, 28rem);
-}
-
 .bx-fold-extra {
   margin-top: 0.75rem;
   min-width: 0;
-}
-
-.bx-card--palms {
-  overflow: hidden;
-}
-
-.bx-card--palms .bx-cardtext {
-  min-width: 0;
-  overflow: hidden;
 }
 
 .bx-svgprev {
@@ -562,11 +487,6 @@ p.bx-subhead {
   object-position: center;
 }
 
-.bx-feat .bx-media {
-  aspect-ratio: 16 / 9;
-  margin-bottom: 0.75rem;
-}
-
 .bx-feat .bx-open {
   position: absolute;
   right: 1.6rem;
@@ -579,22 +499,6 @@ p.bx-subhead {
   align-items: center;
   gap: 0.85rem;
   padding: 0.75rem;
-}
-
-.bx-row .bx-media {
-  width: 104px;
-  height: 70px;
-}
-
-.bx-row .bx-media img,
-.bx-row .bx-media__video {
-  object-fit: cover;
-  object-position: center;
-}
-
-.bx-row .bx-media--fit img,
-.bx-row .bx-media--fit .bx-media__video {
-  object-fit: contain;
 }
 
 .bx-row .bx-open {
@@ -616,8 +520,7 @@ p.bx-subhead {
 }
 
 .bx-row .project-tile__outcome.is-clamped,
-.bx-feat .project-tile__outcome.is-clamped,
-.bx-more-card .project-tile__outcome.is-clamped {
+.bx-feat .project-tile__outcome.is-clamped {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   overflow: hidden;
@@ -629,17 +532,6 @@ p.bx-subhead {
 
 .bx-panel-body p {
   margin-top: 0.75rem;
-}
-
-.bx-big {
-  margin-top: 1rem;
-}
-
-.bx-big img,
-.bx-big .bx-media__video {
-  object-fit: contain;
-  max-height: 50vh;
-  background: transparent;
 }
 
 .bx-fig-big .bx-svg,
@@ -833,38 +725,6 @@ p.bx-subhead {
     max-height: none;
   }
 
-  .bx-more {
-    grid-auto-rows: auto;
-    align-items: stretch;
-  }
-
-  /* Even media-top cards. */
-  .bx-more-card {
-    grid-column: span 4;
-    flex-direction: column;
-    height: 100%;
-  }
-
-  .bx-more-card .bx-media {
-    width: 100%;
-    aspect-ratio: 16 / 10;
-    margin: 0 0 0.75rem;
-    max-height: 11rem;
-    flex: 0 0 auto;
-  }
-
-  .bx-more-card .bx-cardtext {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .bx-more-card .bx-open {
-    position: absolute;
-    right: 1rem;
-    top: 1rem;
-    background: rgba(255, 255, 255, 0.92);
-  }
-
   .bx-feat {
     grid-column: span 4;
   }
@@ -874,19 +734,12 @@ p.bx-subhead {
   }
 
   .bx-row .project-tile__outcome:not(.is-clamped),
-  .bx-feat .project-tile__outcome:not(.is-clamped),
-  .bx-more-card .project-tile__outcome:not(.is-clamped) {
+  .bx-feat .project-tile__outcome:not(.is-clamped) {
     display: block;
     overflow: visible;
     height: auto;
     -webkit-line-clamp: unset;
   }
-}
-
-/* Mobile/tablet: keep cards consistent. */
-.bx-more-card .bx-media {
-  border-radius: 0.8rem;
-  overflow: hidden;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1374,27 +1227,6 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-tile.is-expanded .bx-panel-body {
   margin-top: 0.75rem;
-}
-
-.bx-more .bx-tile.is-expanded {
-  flex-direction: column;
-}
-
-.bx-more .bx-tile.is-expanded .bx-open {
-  position: absolute;
-  right: 1.25rem;
-  top: 1.25rem;
-}
-
-.bx-cardtext--open {
-  padding-right: 3.5rem;
-}
-
-.bx-cardtext--open .bx-media {
-  width: 100%;
-  max-height: none;
-  aspect-ratio: auto;
-  margin: 0.75rem 0;
 }
 
 /* Design choices: bottom-right lightbulb with a floating card above it. */
