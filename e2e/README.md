@@ -5,8 +5,8 @@ spec in this repo. The Playwright gate is opt-in.
 
 ## Serve the build
 
-The Vite base path is `/portfolio/`. Build first, then serve the app on
-port 3000. `serve@14.2.6 -s` lists the `/portfolio/` directory instead of
+The Vite base path is `/`. Build first, then serve the app on
+port 3000. `serve@14.2.6 -s` lists the `/` directory instead of
 returning `index.html`, so the helper uses `vite preview`, which honors
 the base path:
 
@@ -18,7 +18,7 @@ node serve-portfolio.js
 
 If `E2E_BASE_URL` is unset, `playwright.config.js` starts that server for
 you (it reuses an already-running server when one is present). The app is
-then at `http://127.0.0.1:3000/portfolio/`.
+then at `http://127.0.0.1:3000/`.
 
 ## Commands
 

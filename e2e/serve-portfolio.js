@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Serve the Vite production build at /portfolio/ on port 3000.
-// `serve@14.2.6 -s` lists the /portfolio/ directory instead of returning
+// Serve the Vite production build at / on port 3000.
+// `serve@14.2.6 -s` lists the / directory instead of returning
 // index.html, so this uses `vite preview`, which honors the Vite base path.
 const { spawn } = require('child_process');
 const fs = require('fs');

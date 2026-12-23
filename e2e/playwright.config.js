@@ -4,8 +4,8 @@
 // `npx playwright test` will not start failing on missing visual baselines.
 // The four Chromium viewport projects are chromium-375, chromium-768,
 // chromium-1280, and chromium-1440.
-// Serve the Vite production build on port 3000 at /portfolio/ via
-// serve-portfolio.js (vite preview). serve@14.2.6 -s lists /portfolio/
+// Serve the Vite production build on port 3000 at / via
+// serve-portfolio.js (vite preview). serve@14.2.6 -s lists /
 // as a directory instead of returning index.html.
 const { defineConfig, devices } = require('@playwright/test');
 
@@ -58,7 +58,7 @@ module.exports = defineConfig({
     ? undefined
     : {
         command: 'node serve-portfolio.js',
-        url: 'http://localhost:3000/portfolio/',
+        url: 'http://localhost:3000/',
         reuseExistingServer: !process.env.CI,
         timeout: 60000,
         cwd: __dirname,

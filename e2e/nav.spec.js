@@ -6,7 +6,7 @@ const { SECTION_IDS } = require('./routes');
 test.describe('Header navigation', () => {
   test('desktop section links', async ({ page }) => {
     test.skip(isMobileNav(), 'desktop nav links are in the row from 768px');
-    await openRoute(page, '/portfolio/');
+    await openRoute(page, '/');
     for (const id of SECTION_IDS) {
       const link = header(page).locator(`a[href="#${id}"]`).first();
       await expect(link).toBeVisible();
@@ -19,7 +19,7 @@ test.describe('Header navigation', () => {
 
   test('mobile toggle, Esc, close, and links', async ({ page }) => {
     test.skip(!isMobileNav(), 'mobile toggle is visible below 768px');
-    await openRoute(page, '/portfolio/');
+    await openRoute(page, '/');
 
     const openBtn = page.getByRole('button', { name: 'Toggle navigation menu' });
     await expect(openBtn).toBeVisible();
