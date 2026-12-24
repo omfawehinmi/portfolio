@@ -188,7 +188,7 @@ export default function ArchitectureDiagram({
   if (!markup) return null
   return (
     <div className="bx-svg-wrap">
-      <div className="bx-svg" ref={hostRef} dangerouslySetInnerHTML={{ __html: markup }} />
+      <div className="bx-svg" ref={hostRef} tabIndex={0} dangerouslySetInnerHTML={{ __html: markup }} />
       {pop ? (
         <div
           ref={popRef}

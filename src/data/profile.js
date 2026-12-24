@@ -6,9 +6,9 @@ export const profile = {
   eyebrow: 'Ontology · Knowledge graphs · GraphRAG',
   headline: 'I build governed ontology and AI that executives can actually use.',
   summary:
-    'Ontology, knowledge graphs and GraphRAG on Snowflake data infrastructure, from HRIS APIs to certified schemas, then Streamlit, Power BI, and in-account agents on top.',
+    'Ontology, knowledge graphs and GraphRAG on a holistic data infrastructure: OpenMetadata, Neo4j, a semantic layer, and the Snowflake pipelines underneath, from HRIS APIs to certified schemas, then Streamlit, Power BI, and in-account agents on top.',
   about:
-    'At NetApp I am integral to bringing SuccessFactors into Snowflake, and I lead the Cortex AI build-out on top of it, including agents, MCP servers, and the governed semantic layer they read. At Novanta I was the sole engineer on the Workday-to-Snowflake integration and put Cortex on that certified grain.',
+    'At NetApp I am integral to bringing SuccessFactors into Snowflake, and I lead the Cortex AI build-out on top of it, including agents, MCP servers, and the governed semantic layer they read. At Novanta I was the sole engineer on the Workday-to-Snowflake integration and put Cortex on that certified grain. The same stack now includes OpenMetadata, Neo4j, and GraphRAG over that ontology.',
   location: 'Boston, MA',
   phone: '(781) 947-5700',
   phoneHref: 'tel:+17819475700',

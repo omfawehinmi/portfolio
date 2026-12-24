@@ -242,17 +242,7 @@ function DesignChoices({ title, choices }) {
 function tileHandlers(expanded, id, onOpen) {
   if (expanded) return {}
   return {
-    role: 'button',
-    tabIndex: 0,
-    'aria-expanded': false,
     onClick: () => onOpen(id),
-    onKeyDown: (event) => {
-      if (event.target !== event.currentTarget) return
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        onOpen(id)
-      }
-    },
   }
 }
 
@@ -708,6 +698,9 @@ export default function Projects({ openId, onOpen }) {
             <div className="bx-layer-head">
               <span className="bx-layer-rule" aria-hidden="true" />
               <h3>Data Infrastructure</h3>
+              <p className="bx-layer-copy">
+                Workflows, pipelines, and the semantic layer that the ontology sits on. Snowflake holds the warehouse. Cortex Search and MCP stay in the stack.
+              </p>
             </div>
             <LeadTile tall={tall} />
             {restTiles.map((tile) => (

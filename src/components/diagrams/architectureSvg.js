@@ -133,7 +133,7 @@ const node=(shape,x,y,w,lines,o={})=>{const [px,py]=insetFor(shape);const rsv=sh
  L.forEach(l=>{g+=T(x+(w-rsv)/2,ty+l.lh/2,l.t,{sz:l.sz,w:l.w||500,c:l.c||(l.sub?C.sub:C.ink),it:l.it,mono:l.mono});ty+=l.lh});
  const nid=o.id||`${shape}-${Math.round(x)}-${Math.round(y)}`;
  const plat=platformBadge(x,y,w,h,o.platform);
- return {g:`<g class="nd" tabindex="0" role="button" data-node="${esc(nid)}" data-b="${x},${y},${w},${h},${px},${py}" data-shape="${shape}">${block(shape,x,y,w,h,o)}${g}${plat}</g>`,h,x,y,w}};
+ return {g:`<g class="nd" data-node="${esc(nid)}" data-b="${x},${y},${w},${h},${px},${py}" data-shape="${shape}">${block(shape,x,y,w,h,o)}${g}${plat}</g>`,h,x,y,w}};
 const n2=(t,s,sz=10,code,z)=>[{t,w:600,sz:fs(sz)}].concat(s?[{t:s,sz:fs(8.2),sub:1}]:[]).concat(code?[{t:code,sz:fs(8),mono:1,c:z?Z[z].k:C.accInk}]:[]);
 /** Circular actor/system disc with monoline glyph (Issuing-style). */
 const discNode=(cx,cy,r,label,glyph='●',o={})=>{
@@ -144,8 +144,8 @@ const discNode=(cx,cy,r,label,glyph='●',o={})=>{
   const labY=cy+rr+Math.round(11*DENSITY);
   const lbl=label?T(cx,labY,label,{sz:fs(8.4),w:500,c:C.ink}):'';
   const nid=o.id||`disc-${Math.round(cx)}-${Math.round(cy)}`;
-  return {g:`<g class="nd nd-disc" tabindex="0" role="button" data-node="${esc(nid)}" data-b="${x},${y},${w},${h+ (label?16:0)},0,0" data-shape="disc">${face}${icon}${lbl}</g>`,h:h+(label?16:0),x,y,w}};
-const badge=(cx,cy,n)=>{const r=(COMPACT?6.5:8)*Math.min(1,DENSITY+0.05);return `<g class="nd" tabindex="0" role="button" data-node="badge-${n}" data-b="${cx-r},${cy-r},${r*2},${r*2},0,0" data-shape="badge"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.ink}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,String(n),{sz:fs(8),w:600,c:'#fff'})+`</g>`};
+  return {g:`<g class="nd nd-disc" data-node="${esc(nid)}" data-b="${x},${y},${w},${h+ (label?16:0)},0,0" data-shape="disc">${face}${icon}${lbl}</g>`,h:h+(label?16:0),x,y,w}};
+const badge=(cx,cy,n)=>{const r=(COMPACT?6.5:8)*Math.min(1,DENSITY+0.05);return `<g class="nd" data-node="badge-${n}" data-b="${cx-r},${cy-r},${r*2},${r*2},0,0" data-shape="badge"><circle cx="${cx}" cy="${cy}" r="${r}" fill="${C.ink}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,String(n),{sz:fs(8),w:600,c:'#fff'})+`</g>`};
 const tag=(cx,cy,t,o={})=>{const tw=meas(t,fs(8),500,0,1)/0.9+14;const h=(COMPACT?14:16)*Math.min(1,DENSITY+0.05);return `<g class="nd nd-tag" data-b="${cx-tw/2},${cy-h/2},${tw},${h},4,0" data-shape="pill"><rect x="${cx-tw/2}" y="${cy-h/2}" width="${tw}" height="${h}" rx="${h/2}" fill="${C.node}" stroke="${C.line}" filter="url(#${ID}sh)"/>`+T(cx,cy+0.4,t,{sz:fs(8),w:500,mono:1,c:C.sub})+`</g>`};
 const svg=(W,H,title,body,cls='')=>`<svg class="bx-arch bx-arch--liam${cls&&!String(cls).includes('liam')?` ${cls}`:cls?` ${cls}`:''}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" text-rendering="geometricPrecision" role="img" aria-label="${esc(title)}" xmlns="http://www.w3.org/2000/svg">${defs()}<title>${esc(title)}</title>${panel(W,H)}${body}</svg>`;
 const ns=(n,L)=>L.find(x=>x.label===n);
@@ -256,7 +256,7 @@ export function dErd(D, inst=""){
   const ml=cat?[]:wrapW(e.meaning,w-28,9.4,400,1);
   const headH=20+nameLines.length*14+10,rowH=18,noteGap=12,noteLh=14,padX=14;
   const h=headH+(rows.length?rows.length*rowH+10:0)+(cat?0:noteGap+Math.max(1,ml.length)*noteLh+8);
-  let g=`<g class="nd" tabindex="0" role="button" data-node="${esc(e.name)}" data-b="${x},${y},${w},${h},10,6" data-shape="box">`;
+  let g=`<g class="nd" data-node="${esc(e.name)}" data-b="${x},${y},${w},${h},10,6" data-shape="box">`;
   g+=`<g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${cat?(Z.data.tint||C.tint):C.node}" stroke="${C.line}" stroke-width="1"/></g>`;
   g+=`<path d="M${x+10},${y+headH} H${x+w-10}" stroke="${C.line}"/>`;
   g+=T(x+padX,y+14,e.layer,{sz:8.6,w:500,ls:.4,c:cat?Z.data.k:C.sub,a:'start',mono:1});
@@ -278,7 +278,7 @@ export function dErd(D, inst=""){
  o+=T(16,ky+70,'Real object names, no row data',{sz:9.2,c:C.sub,a:'start'});
  const notePad=14,noteW=W-32;const nl=wrapW(D.erd.searchNote,noteW-2*notePad,9.6,400,1);
  const noteH=notePad*2+Math.max(1,nl.length)*14;const noteY=Math.max(y2+s1.h,ky+92)+20;
- o+=`<g class="nd" tabindex="0" role="button" data-node="search-note" data-b="16,${noteY},${noteW},${noteH},10,6" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="16" y="${noteY}" width="${noteW}" height="${noteH}" rx="8" fill="${C.node}" stroke="${C.line}" stroke-width="1.15" stroke-dasharray="4 3.5"/></g>`;
+ o+=`<g class="nd" data-node="search-note" data-b="16,${noteY},${noteW},${noteH},10,6" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="16" y="${noteY}" width="${noteW}" height="${noteH}" rx="8" fill="${C.node}" stroke="${C.line}" stroke-width="1.15" stroke-dasharray="4 3.5"/></g>`;
  nl.forEach((l,i)=>o+=T(16+notePad,noteY+notePad+8+i*14,l,{sz:9.6,it:1,c:C.sub,a:'start'}));
  o+='</g>';
  return svg(W,noteY+noteH+16,D.erd.title,a+o)};
@@ -373,13 +373,13 @@ export function dWorkflow(D, inst="", platformId){
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
     c.sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
     if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+14;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="14" rx="7" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.4,st.gate,{sz:gsz,w:600,c:GATE.c})}
-    return `<g class="nd" tabindex="0" role="button" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
+    return `<g class="nd" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
   // Shared trunk: small, top-right, out of the way of the platform flow.
   const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?6.8:7.6,ph=16,pg=narrow?10:14;
   const tws=tr.map(([t])=>meas(t,psz,600)/0.9+14);const tw=tws.reduce((s,w)=>s+w,0)+pg*(tr.length-1);
   let x=W-pad-tw;const ty0=6;
   if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
-  tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" tabindex="0" role="button" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?'#f4fbf7':'#fff'}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
+  tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?'#f4fbf7':'#fff'}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
     if(k<tr.length-1)a+=arrow(`M${x+w+2},${ty0+ph/2} H${x+w+pg-3}`,'c');x+=w+pg});
   let y=ty0+ph+14;
   if(narrow){o+=lab(pad,y,`${P.label} release path`);y+=12}else o+=lab(pad,ty0+ph/2,`${P.label} release path`);const C2=steps.map(lay);const rows=[];
@@ -424,7 +424,7 @@ export function dDatabaseLanes(D, dbId, inst=""){
     by[k].forEach((t)=>{
       const w=Math.ceil(meas(t.name,sz,500,0,1))+16;
       if(x>pad&&x+w>W-pad){x=pad;y+=chipH+gap}
-      o+=`<g class="nd" tabindex="0" role="button" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${chipH},8,0" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${chipH}" rx="5" fill="#fff" stroke="${LIAM.border}"/></g>`+T(x+8,y+chipH/2,t.name,{sz,w:500,mono:1,a:'start',c:LIAM.ink})+'</g>';
+      o+=`<g class="nd" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${chipH},8,0" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${chipH}" rx="5" fill="#fff" stroke="${LIAM.border}"/></g>`+T(x+8,y+chipH/2,t.name,{sz,w:500,mono:1,a:'start',c:LIAM.ink})+'</g>';
       x+=w+gap;
     });
     y+=chipH+22;
@@ -527,7 +527,7 @@ export function dDatabase(D, dbId, inst=""){
     const {x,y,w,h}=tableGeom(t);
     maxX=Math.max(maxX,x+w); maxY=Math.max(maxY,y+h);
     const hi=ti===0;
-    let g=`<g class="nd" tabindex="0" role="button" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${h},10,6" data-shape="box">`;
+    let g=`<g class="nd" data-node="${esc(t.name)}" data-schema="${esc(t.schema||'')}" data-b="${x},${y},${w},${h},10,6" data-shape="box">`;
     g+=`<g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${hi?LIAM.green:LIAM.border}" stroke-width="${hi?2:1}"/></g>`;
     g+=`<rect x="${x}" y="${y}" width="${w}" height="${headH}" rx="8" fill="${LIAM.header}"/>`;
     g+=`<rect x="${x}" y="${y+headH-8}" width="${w}" height="8" fill="${LIAM.header}"/>`;
@@ -595,7 +595,7 @@ export function dAirflow(D, inst=""){
     c.sl.forEach((l,k)=>{const last=k>=c.sl.length-c.nw;g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:last?LIAM.schema:LIAM.ink,mono:!last});ty+=ssz*lh});
     c.rows.forEach((row,ri)=>{let px=x+9;const py=ty+ri*17;row.forEach((t)=>{const P=PILL[t]||PILL.other,w=pillW(t);g+=`<rect x="${px}" y="${py+4}" width="${w}" height="13" rx="6.5" fill="${P.f}" stroke="${P.s}"/>`+T(px+w/2,py+10.9,t,{sz:psz,w:600,c:P.c});px+=w+4})});
     const h=c.h;
-    return `<g class="nd" tabindex="0" role="button" data-node="${esc(d.id)}" data-b="${x},${y},${cw},${h},9,7" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"/></g>${g}${platformBadge(x,y,cw,h,d.logo)}</g>`};
+    return `<g class="nd" data-node="${esc(d.id)}" data-b="${x},${y},${cw},${h},9,7" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"/></g>${g}${platformBadge(x,y,cw,h,d.logo)}</g>`};
   const C2=Object.fromEntries(A.dags.map((d)=>[d.id,lay(d)]));
   const ys=[6,6],seen=[0,0];const pos={};
   const guides=[];
@@ -603,7 +603,7 @@ export function dAirflow(D, inst=""){
     const sd=wide?(L.side||0):0,ox=sd*(half+sgap),lx=ox+6,lw=(wide?half:W)-12;let y=ys[sd];
     if(seen[sd]++)o+=`<line x1="${lx}" y1="${y-6}" x2="${lx+lw}" y2="${y-6}" stroke="${LIAM.border}" stroke-dasharray="3 3"/>`;
     const top=y+16;
-    const lab=`<g class="nd" tabindex="0" role="button" data-node="lane-${L.id}" data-b="${lx},${y},${lw},14,0,0" data-shape="box"><rect x="${lx}" y="${y}" width="${lw}" height="14" fill="transparent"/>`+
+    const lab=`<g class="nd" data-node="lane-${L.id}" data-b="${lx},${y},${lw},14,0,0" data-shape="box"><rect x="${lx}" y="${y}" width="${lw}" height="14" fill="transparent"/>`+
       (L.logo&&PLATFORM[L.logo]?`<image href="${PLATFORM[L.logo].src}" x="${lx+2}" y="${y+1}" width="10" height="10"/>`:'')+
       T(lx+(L.logo?15:2),y+6,L.t,{sz:8.2,w:600,a:'start',c:LIAM.ink,mono:1})+T(lx+lw-2,y+6,L.s,{sz:7.4,a:'end',c:LIAM.schema})+'</g>';
     o+=lab;
@@ -631,7 +631,7 @@ const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;const rsv
   sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
   pl.forEach((p)=>{const P=PILLS[p.k]||PILLS.ok;const px0=x+9+p.dx,py=ty+3+p.row*17;g+=`<rect x="${px0}" y="${py}" width="${p.pw}" height="14" rx="7" fill="${P.f}" stroke="${P.s}"/>`+T(px0+p.pw/2,py+7.4,p.t,{sz:7.4,w:600,c:P.c,mono:1})});
   const hero=!!c.hero;const dash=!!o.dash;
-  return {h,g:`<g class="nd" tabindex="0" role="button" data-node="${esc(c.t)}" data-b="${x},${y},${w},${h},9,6" data-shape="box"><g class="nd-face"${dash?'':` filter="url(#${ID}sh)"`}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"${dash?' stroke-dasharray="3.5 3.5"':''}/></g>${g}${platformBadge(x,y,w,h,c.logo)}</g>`}};
+  return {h,g:`<g class="nd" data-node="${esc(c.t)}" data-b="${x},${y},${w},${h},9,6" data-shape="box"><g class="nd-face"${dash?'':` filter="url(#${ID}sh)"`}><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.4:1}"${dash?' stroke-dasharray="3.5 3.5"':''}/></g>${g}${platformBadge(x,y,w,h,c.logo)}</g>`}};
 
 const SKIN='#f2dfcf',SKIN2='#c99a78',HAIR='#2b2f3a',INK=LIAM.ink;
 const bust=(shirt,skin=SKIN)=>`<path d="M4,32 C4,23 9,20.5 16,20.5 C23,20.5 28,23 28,32 Z" fill="${shirt}"/><rect x="13.6" y="16.5" width="4.8" height="5" fill="${skin}"/><circle cx="16" cy="11.5" r="6.4" fill="${skin}"/>`;
@@ -656,7 +656,7 @@ const pcard=(x,y,w,c,o={})=>{
   const h=Math.max(o.h||0,ty-y+2);
   const tok=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${d/2}" fill="#fff" stroke="${LIAM.border}" filter="url(#${ID}sh)"/><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}" fill="${LIAM.soft}"/><g clip-path="url(#${cid})">${figure(c.t,cx-(d-5)/2,cy-(d-5)/2+2,d-5)}</g>`;
   const bk=d/2*0.72,badge=c.logo&&PLATFORM[c.logo]?platformBadge(cx+bk-w+BADGE/2+4,cy+bk-BADGE/2+4,w,BADGE,c.logo):'';
-  return {h,g:`<g class="nd" tabindex="0" role="button" data-node="${esc(c.t)}" data-b="${cx-d/2-4},${y},${d+8},${h},9,6" data-shape="box">${tok}${g}${badge}</g>`}};
+  return {h,g:`<g class="nd" data-node="${esc(c.t)}" data-b="${cx-d/2-4},${y},${d+8},${h},9,6" data-shape="box">${tok}${g}${badge}</g>`}};
 
 export function dDbt(D, inst=""){
   begin(true,inst);setDensity(1);ID='db'+inst;const B=D.dbt;let o='',a='';

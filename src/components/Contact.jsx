@@ -24,7 +24,7 @@ export default function Contact() {
 
   return (
     <section className="contact section" id="contact">
-      <SectionHeader title="Contact" subtitle="Ontology, agents, or a messy warehouse. Start here." />
+      <SectionHeader title="Contact" subtitle="Ontology, knowledge graphs, or a messy warehouse. Start here." />
 
       <div className="contact__container container">
         {details.map((item) => (
