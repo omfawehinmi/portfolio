@@ -56,7 +56,7 @@ export default function DetailDrawer({ open, kind, node, edge, nodes, internal, 
             <h2 id="kg-drawer-title">{name}</h2>
             <p className="kg-muted">
               {kind === 'edge'
-                ? `${sourceLabel(edge?.source_database)}`
+                ? <span className="kg-source-caption">{sourceLabel(edge?.source_database)}</span>
                 : `${classLabel(node?.label)} · ${domainLabel(node?.source_database)}`}
             </p>
           </div>
@@ -69,7 +69,7 @@ export default function DetailDrawer({ open, kind, node, edge, nodes, internal, 
             <dl className="kg-dl">
               <div><dt>Type</dt><dd>{classLabel(node.label)}</dd></div>
               <div><dt>Domain</dt><dd>{domainLabel(node.source_database)}</dd></div>
-              <div><dt>Source</dt><dd>{sourceLabel(node.source_database)}</dd></div>
+              <div><dt>Source</dt><dd className="kg-source-caption">{sourceLabel(node.source_database)}</dd></div>
               {internal ? <div><dt>Visibility</dt><dd>{node.visibility_tier || 'Internal, this PC only'}</dd></div> : null}
             </dl>
           ) : null}
@@ -78,7 +78,7 @@ export default function DetailDrawer({ open, kind, node, edge, nodes, internal, 
               <div><dt>Relationship</dt><dd>{predicateLabel(edge.rel_type)}</dd></div>
               <div><dt>From</dt><dd>{byId.get(edge.start_node_id)?.display_name}</dd></div>
               <div><dt>To</dt><dd>{byId.get(edge.end_node_id)?.display_name}</dd></div>
-              <div><dt>Source</dt><dd>{sourceLabel(edge.source_database)}</dd></div>
+              <div><dt>Source</dt><dd className="kg-source-caption">{sourceLabel(edge.source_database)}</dd></div>
             </dl>
           ) : null}
         </div>

@@ -392,8 +392,11 @@ export default function KgExplorerApp() {
                 ? 'Base vs LoRA on Cypher generation'
                 : rail === 'settings'
                   ? 'Providers for the GraphRAG answer'
-                  : `${classLabel(selectedNode?.label)} · Domain ${domainLabel(selectedNode?.source_database)} · ${sourceLabel(selectedNode?.source_database)}`}
+                  : `${classLabel(selectedNode?.label)} · Domain ${domainLabel(selectedNode?.source_database)}`}
             </p>
+            {rail === 'eval' || rail === 'settings' || rail === 'graphrag' ? null : (
+              <p className="kg-source-caption">{sourceLabel(selectedNode?.source_database)}</p>
+            )}
           </div>
         </div>
         <p className="kg-notice">{demoMode ? SYNTHETIC_NOTICE : 'Internal mode. Live graph rows stay on this PC.'}</p>
@@ -482,7 +485,7 @@ export default function KgExplorerApp() {
                 <tbody>
                   <tr><th>Name</th><td>{selectedNode?.display_name}</td></tr>
                   <tr><th>Type</th><td>{classLabel(selectedNode?.label)}</td></tr>
-                  <tr><th>Source</th><td>{sourceLabel(selectedNode?.source_database)}</td></tr>
+                  <tr><th>Source</th><td className="kg-source-caption">{sourceLabel(selectedNode?.source_database)}</td></tr>
                   <tr><th>Identifier</th><td><code>{selectedNode?.node_id}</code></td></tr>
                   {mode === 'internal' && REAL ? (
                     <>
@@ -498,22 +501,40 @@ export default function KgExplorerApp() {
               <>
                 <div className="kg-toolbar">
                   <span>Hops from {classLabel(focusNode?.label)}</span>
-                  <div className="kg-seg" role="radiogroup" aria-label="Hops">
-                    {[1, 2, 3].map((value) => (
-                      <button
-                        key={value}
-                        type="button"
-                        role="radio"
-                        aria-checked={hops === value}
-                        className={hops === value ? 'is-active' : ''}
-                        onClick={() => {
-                          setHops(value)
-                          reloadFocus(focusId, value)
-                        }}
-                      >
-                        {value} hop{value === 1 ? '' : 's'}
-                      </button>
-                    ))}
+                  <div className="kg-hop" role="group" aria-label="Hop depth">
+                    <button
+                      type="button"
+                      className="kg-hop__btn"
+                      aria-label="Fewer hops"
+                      aria-disabled={hops <= 1}
+                      onClick={() => {
+                        if (hops <= 1) return
+                        const next = hops - 1
+                        setHops(next)
+                        reloadFocus(focusId, next)
+                      }}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
+                    <span className="kg-hop__value" aria-live="polite">{hops} {hops === 1 ? 'hop' : 'hops'}</span>
+                    <button
+                      type="button"
+                      className="kg-hop__btn"
+                      aria-label="More hops"
+                      aria-disabled={hops >= 3}
+                      onClick={() => {
+                        if (hops >= 3) return
+                        const next = hops + 1
+                        setHops(next)
+                        reloadFocus(focusId, next)
+                      }}
+                    >
+                      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+                        <path d="M8 3v10M3 8h10" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+                      </svg>
+                    </button>
                   </div>
                   <div className="kg-seg" role="group" aria-label="Graph or table">
                     <button type="button" className={graphView === 'graph' ? 'is-active' : ''} onClick={() => setGraphView('graph')}>Graph</button>
@@ -794,7 +815,7 @@ export default function KgExplorerApp() {
                     <div><dt>Glossary</dt><dd>{glossary.glossary || 'Business glossary'}</dd></div>
                     <div><dt>Domain</dt><dd>{domainLabel(selectedNode?.source_database)}</dd></div>
                     <div><dt>Ontology class</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
-                    <div><dt>Source</dt><dd>{sourceLabel(selectedNode?.source_database)}</dd></div>
+                    <div><dt>Source</dt><dd className="kg-source-caption">{sourceLabel(selectedNode?.source_database)}</dd></div>
                   </dl>
                   <h2>Domains</h2>
                   <ul>{domains.map((item) => <li key={item}>{item}</li>)}</ul>
@@ -805,7 +826,7 @@ export default function KgExplorerApp() {
                   <dl className="kg-dl">
                     <div><dt>Type</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
                     <div><dt>Domain</dt><dd>{domainLabel(selectedNode?.source_database)}</dd></div>
-                    <div><dt>Source</dt><dd>{sourceLabel(selectedNode?.source_database)}</dd></div>
+                    <div><dt>Source</dt><dd className="kg-source-caption">{sourceLabel(selectedNode?.source_database)}</dd></div>
                     <div><dt>Glossary term</dt><dd>{classLabel(selectedNode?.label)}</dd></div>
                     <div><dt>Relationships</dt><dd>{related.length}</dd></div>
                     {REAL && mode === 'internal' ? <div><dt>Visibility</dt><dd>Internal, this PC only</dd></div> : null}
