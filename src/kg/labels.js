@@ -83,5 +83,15 @@ export function stepLabel(value) {
   return STEP_LABELS[value] || humanizeToken(value)
 }
 
+export function displayGlossaryText(value) {
+  let text = String(value || '').replace(/Finance & Ledger/g, 'Ledger').replace(/CONTROL\.ONTOLOGY/g, 'Control ontology')
+  for (const [raw, label] of Object.entries(CLASS_LABELS)) text = text.replaceAll(raw, label)
+  for (const [raw, label] of Object.entries(SOURCE_LABELS)) text = text.replaceAll(raw, label)
+  return text
+    .replace(/\bINTERNAL\b/g, 'internal')
+    .replace(/\bFINANCIAL\b/g, 'financial')
+    .replace(/[A-Za-z][A-Za-z0-9_.]*_[A-Za-z0-9_.]*/g, (token) => humanizeToken(token.replaceAll('.', '_')))
+}
+
 export const PUBLIC_DOMAINS = ['Synthetic catalog']
 export const LIVE_DOMAINS = ['Ledger', 'Health', 'Workforce', 'Moonshots', 'Control', 'Audit']

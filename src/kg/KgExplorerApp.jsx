@@ -22,6 +22,7 @@ import {
   LIVE_DOMAINS,
   PUBLIC_DOMAINS,
   classLabel,
+  displayGlossaryText,
   domainLabel,
   predicateLabel,
   sourceLabel,
@@ -433,7 +434,7 @@ export default function KgExplorerApp() {
                     </p>
                   ) : null}
                   {glossaryState !== 'loading' && glossaryState !== 'error' ? (
-                    <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                    <p>{displayGlossaryText(glossary.definition) || 'No glossary term is linked to this entity.'}</p>
                   ) : null}
                 </article>
                 <article className="kg-card">
@@ -593,7 +594,7 @@ export default function KgExplorerApp() {
                   {glossaryState === 'loading' ? <div className="kg-skel" /> : null}
                   {glossaryState === 'error' ? <p>The glossary term could not be loaded.</p> : null}
                   {glossaryState !== 'loading' && glossaryState !== 'error' ? (
-                    <p>{glossary.definition || 'No glossary term is linked to this entity.'}</p>
+                    <p>{displayGlossaryText(glossary.definition) || 'No glossary term is linked to this entity.'}</p>
                   ) : null}
                 </article>
                 <article className="kg-card">
@@ -811,7 +812,7 @@ export default function KgExplorerApp() {
                   </dl>
                   <h2>Glossary</h2>
                   <p><strong>{classLabel(selectedNode?.label)}</strong></p>
-                  <p>{glossary.definition}</p>
+                  <p>{displayGlossaryText(glossary.definition)}</p>
                 </>
               )}
             </aside>
