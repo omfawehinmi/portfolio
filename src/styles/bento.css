@@ -657,7 +657,8 @@ p.bx-subhead {
   .bx-t-knowledge,
   .bx-t-graphrag,
   .bx-t-chatui,
-  .bx-t-orchestration {
+  .bx-t-orchestration,
+  .bx-t-webbuilds {
     grid-column: span 12;
   }
 
@@ -1813,6 +1814,20 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-chatui .bx-fig svg,
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
-.bx-t-orchestration .bx-fig svg {
+.bx-t-orchestration .bx-fig svg,
+.bx-t-webbuilds .bx-fig svg {
   max-height: none;
+}
+
+.bx-t-webbuilds .bx-stats {
+  margin-top: 0.5rem;
+}
+
+.bx-t-webbuilds .bx-stats li {
+  padding: 0.4rem 0.45rem;
+}
+
+.bx-t-webbuilds .bx-stats span {
+  white-space: nowrap;
+  font-size: 0.68rem;
 }

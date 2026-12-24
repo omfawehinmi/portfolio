@@ -30,6 +30,7 @@ const PROJECT_RAIL = [
   { id: 'security', label: 'Roles · WH · cost' },
   { id: 'infra', label: 'Security · access' },
   { id: 'grokbot', label: 'Grokbot · per MCP' },
+  { id: 'webbuilds', label: 'Web and application builds' },
 ]
 
 const KICKERS = {
@@ -48,6 +49,7 @@ const KICKERS = {
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
   orchestration: 'Skills · desk lookup · role limits',
+  webbuilds: 'Sites · edge · delivery',
 }
 
 const OPEN_ALIASES = {
@@ -67,6 +69,7 @@ const OPEN_ALIASES = {
   graphrag: 'graphrag',
   chatui: 'chatui',
   orchestration: 'orchestration',
+  webbuilds: 'webbuilds',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -404,6 +407,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
         value={query}
         onChange={setQuery}
       />
+      {tile.stats ? <StatStrip stats={tile.stats} /> : null}
       {expanded ? (
         <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} query={query} />
       ) : (
@@ -634,7 +638,8 @@ export default function Projects({ openId, onOpen }) {
   const chatTriggerRef = useRef(null)
   const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
   const orchestrationTile = COPY.tiles.find((tile) => tile.id === 'orchestration')
-  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id) && tile.id !== 'orchestration')
+  const webbuildsTile = COPY.tiles.find((tile) => tile.id === 'webbuilds')
+  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id) && tile.id !== 'orchestration' && tile.id !== 'webbuilds')
 
   const openChat = (trigger) => {
     chatTriggerRef.current = trigger
@@ -719,6 +724,15 @@ export default function Projects({ openId, onOpen }) {
             {restTiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}
+            {webbuildsTile ? (
+              <ArchitectureTile
+                tile={webbuildsTile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === webbuildsTile.id}
+                onOpenChat={openChat}
+              />
+            ) : null}
           </div>
         </div>
       </div>
