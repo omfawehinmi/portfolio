@@ -5,10 +5,17 @@ import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
+import KgExplorerModal from '../kg/KgExplorerModal.jsx'
+
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
-  { id: 'lead', label: 'Household Snowflake + MCP' },
+  { id: 'openmetadata', label: 'OpenMetadata · glossary' },
+  { id: 'knowledge', label: 'Knowledge Graph' },
+  { id: 'graphrag', label: 'GraphRAG' },
+  { id: 'chatui', label: 'Chat UI' },
+  { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
   { id: 'airflow', label: 'Airflow DAGs' },
@@ -32,6 +39,10 @@ const KICKERS = {
   security: 'Roles · warehouses · cost',
   infra: 'Network · identity · secrets',
   grokbot: 'Agents per MCP server',
+  openmetadata: 'Glossary · catalog · lineage',
+  knowledge: 'Ontology · Neo4j · GraphRAG',
+  graphrag: 'Questions · retrieval · trace',
+  chatui: 'Ask · trace · model switch',
 }
 
 const OPEN_ALIASES = {
@@ -46,6 +57,10 @@ const OPEN_ALIASES = {
   security: 'security',
   infra: 'infra',
   grokbot: 'grokbot',
+  openmetadata: 'openmetadata',
+  knowledge: 'knowledge',
+  graphrag: 'graphrag',
+  chatui: 'chatui',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -94,9 +109,10 @@ function useRailVisible() {
 
 const COLLAPSE_CHARS = 160
 
-function FoldBody({ project, className = '', lines = 3, expandedExtra = null }) {
+function FoldBody({ project, className = '', lines = 3, expandedExtra = null, more = '', moreId = '', action = null }) {
   const text = project?.outcome || ''
-  const canCollapse = text.length > COLLAPSE_CHARS || Boolean(expandedExtra)
+  const extra = expandedExtra || (more ? <p className="project-tile__outcome bx-body">{more}</p> : null)
+  const canCollapse = text.length > COLLAPSE_CHARS || Boolean(extra)
   const [open, setOpen] = useState(false)
 
   return (
@@ -109,22 +125,30 @@ function FoldBody({ project, className = '', lines = 3, expandedExtra = null }) 
       >
         {text}
       </p>
-      {canCollapse && open && expandedExtra ? (
-        <div className="bx-fold-extra">{expandedExtra}</div>
+      {canCollapse && open && extra ? (
+        <div className="bx-fold-extra" id={moreId || undefined}>{extra}</div>
+      ) : extra ? (
+        <div className="bx-fold-extra" id={moreId || undefined} hidden>{extra}</div>
       ) : null}
-      {canCollapse ? (
-        <button
-          type="button"
-          className="bx-moretoggle"
-          aria-expanded={open}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            setOpen((value) => !value)
-          }}
-        >
-          {open ? 'Show less' : 'Show more'}
-        </button>
+      {canCollapse || action ? (
+        <div className="bx-fold-actions">
+          {canCollapse ? (
+            <button
+              type="button"
+              className="bx-moretoggle"
+              aria-expanded={open}
+              aria-controls={moreId || undefined}
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                setOpen((value) => !value)
+              }}
+            >
+              {open ? 'Show less' : 'Show more'}
+            </button>
+          ) : null}
+          {action}
+        </div>
       ) : null}
     </div>
   )
@@ -294,7 +318,6 @@ function LeadTile({ tall }) {
     <article id="project-lead" className="bx-tile bx-lead bx-tile--hero" data-testid="project-tile">
       <div className="bx-leadtop">
         <div>
-          <p className="bx-kicker">Lead project</p>
           <h3 className="bx-h1">{L.title}</h3>
           {L.subhead ? <p className="bx-subhead">{L.subhead}</p> : null}
         </div>
@@ -345,17 +368,18 @@ function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false }) {
   )
 }
 
-function ArchitectureTile({ tile, onOpen, tall, expanded }) {
+function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
   const [ship, setShip] = useState(DIAG.workflow.platforms[0].id)
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
+  const isChat = tile.id === 'chatui'
   return (
     <article
       id={`project-${tile.id}`}
       className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
-      {...tileHandlers(expanded, tile.id, onOpen)}
+      {...(isChat ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
       <div className="bx-head">
         <div>
@@ -379,7 +403,30 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
               {tile.id === 'security' ? <RolesTable collapsed /> : null}
             </>
           ) : null}
-          <FoldBody project={{ outcome: tile.body }} lines={isHero ? 4 : 3} />
+          <FoldBody
+            project={{ outcome: tile.lead || tile.body }}
+            lines={isHero ? 4 : 3}
+            more={tile.lead ? tile.body : ''}
+            moreId={tile.lead ? `project-${tile.id}-more` : ''}
+            action={
+              isChat ? (
+                <button
+                  type="button"
+                  className="bx-moretoggle bx-chat-cta"
+                  data-testid="chat-ui-open"
+                  aria-haspopup="dialog"
+                  aria-controls="kg-explorer-modal"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    onOpenChat(event.currentTarget)
+                  }}
+                >
+                  Open the chat
+                </button>
+              ) : null
+            }
+          />
           {tile.id === 'domains' && tile.databases?.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
               {tile.databases.map((db) => (
@@ -564,6 +611,33 @@ export default function Projects({ openId, onOpen }) {
   const railIds = PROJECT_RAIL.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
   const expandedId = open.kind === 'tile' ? open.tile.id : null
+  const [chatOpen, setChatOpen] = useState(false)
+  const chatTriggerRef = useRef(null)
+  const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
+  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+
+  const openChat = (trigger) => {
+    chatTriggerRef.current = trigger
+    setChatOpen(true)
+    if (window.location.hash !== '#kg-explorer') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#kg-explorer`)
+    }
+  }
+  const closeChat = () => {
+    setChatOpen(false)
+    if (window.location.hash === '#kg-explorer') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    }
+  }
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#kg-explorer') setChatOpen(true)
+    }
+    syncHash()
+    window.addEventListener('hashchange', syncHash)
+    return () => window.removeEventListener('hashchange', syncHash)
+  }, [])
 
   useEffect(() => {
     if (!expandedId) return
@@ -594,13 +668,29 @@ export default function Projects({ openId, onOpen }) {
         <div className="container bx">
           <p className="bx-intro">{COPY.section.intro}</p>
           <div className="bx-grid">
+            <p className="bx-kicker bx-layer">Ontology layer</p>
+            {ontologyTiles.map((tile) => (
+              <ArchitectureTile
+                key={tile.id}
+                tile={tile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === tile.id}
+                onOpenChat={openChat}
+              />
+            ))}
+            <div className="bx-layer-head">
+              <span className="bx-layer-rule" aria-hidden="true" />
+              <h3>Data Infrastructure</h3>
+            </div>
             <LeadTile tall={tall} />
-            {COPY.tiles.map((tile) => (
+            {restTiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}
           </div>
         </div>
       </div>
+      <KgExplorerModal open={chatOpen} onClose={closeChat} returnFocusRef={chatTriggerRef} />
     </section>
   )
 }

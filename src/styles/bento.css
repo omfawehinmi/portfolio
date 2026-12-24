@@ -650,8 +650,12 @@ p.bx-subhead {
   .bx-t-pipes,
   .bx-t-grokbot,
   .bx-t-infra,
-  .bx-t-security {
-    grid-column: span 6;
+  .bx-t-security,
+  .bx-t-openmetadata,
+  .bx-t-knowledge,
+  .bx-t-graphrag,
+  .bx-t-chatui {
+    grid-column: span 12;
   }
 
   .bx-grid > .bx-t-security:not(.is-expanded) {
@@ -1693,4 +1697,62 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.62rem;
   color: #0f7a4c;
+}
+
+.bx-layer {
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+
+.bx-layer-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.1rem 0 0.15rem;
+}
+
+.bx-layer-rule {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: var(--text-color-light, #6a777c);
+}
+
+.bx-layer-head h3 {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.bx-fold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.bx-fold-actions .bx-moretoggle {
+  min-height: 44px;
+}
+
+.bx-chat-cta {
+  min-width: 95px;
+  min-height: 44px;
+  color: var(--link-color, #146f93);
+}
+
+.bx-chat-cta:hover,
+.bx-chat-cta:focus-visible {
+  color: var(--link-color-hover, #125f80);
+}
+
+.bx-t-graphrag .bx-fig svg,
+.bx-t-chatui .bx-fig svg,
+.bx-t-openmetadata .bx-fig svg,
+.bx-t-knowledge .bx-fig svg {
+  max-height: none;
 }

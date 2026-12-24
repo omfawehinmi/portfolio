@@ -18,6 +18,8 @@ import {
 import DetailDrawer from './DetailDrawer.jsx'
 import { cardFromPayload, formatMetric, metricLabel } from './evalCard.js'
 import ForceGraph, { lineageRows } from './ForceGraph.jsx'
+import KgChatView from './KgChatView.jsx'
+import { syntheticTraceResult } from './syntheticTrace.js'
 import {
   LIVE_DOMAINS,
   PUBLIC_DOMAINS,
@@ -97,11 +99,11 @@ function pts(base, lora) {
   return `${delta > 0 ? '+' : ''}${delta.toFixed(1)} pts`
 }
 
-export default function KgExplorerApp() {
+export default function KgExplorerApp({ embedded = false, chat = false, onClose = null } = {}) {
   const localHost = typeof window !== 'undefined' && ['127.0.0.1', 'localhost', 'kg-review.fawehinmi.io'].includes(window.location.hostname)
   const [apiLive, setApiLive] = useState(false)
   const [mode, setMode] = useState(REAL && localHost ? 'internal' : 'public')
-  const [rail, setRail] = useState('explore')
+  const [rail, setRail] = useState(chat ? 'graphrag' : 'explore')
   const [tab, setTab] = useState('Overview')
   const [menuOpen, setMenuOpen] = useState(false)
   const [q, setQ] = useState('')
@@ -121,10 +123,13 @@ export default function KgExplorerApp() {
   const [providers, setProviders] = useState(DEFAULT_PROVIDERS)
   const [provider, setProvider] = useState('qwen')
   const [question, setQuestion] = useState(
-    REAL
-      ? 'Which institutions hold ledger accounts, and which transactions posted to them?'
-      : 'Which shows does Northwind Studio host, and what topics are they tagged with?',
+    chat
+      ? ''
+      : REAL
+        ? 'Which institutions hold ledger accounts, and which transactions posted to them?'
+        : 'Which shows does Northwind Studio host, and what topics are they tagged with?',
   )
+  const [asked, setAsked] = useState('')
   const [trace, setTrace] = useState(null)
   const [traceState, setTraceState] = useState('idle')
   const [traceStep, setTraceStep] = useState(0)
@@ -279,12 +284,16 @@ export default function KgExplorerApp() {
   }
 
   async function runTrace(nextProvider = provider) {
+    const askedNow = question.trim()
+    if (!askedNow) return
+    setAsked(askedNow)
     if (nextProvider !== 'qwen' && !providers[nextProvider]?.available) {
       setTraceState('blocked')
-      setTraceError(`${providers[nextProvider]?.label || nextProvider} is not configured. The trace did not run, and nothing was sent to a cloud provider. Switch to Local Qwen to run it here.`)
+      setTraceError(`${providers[nextProvider]?.label || nextProvider} is not configured. The trace did not run, and nothing was sent to a cloud provider. Pick Local Qwen in the Model list to run it here.`)
       return
     }
-    if (!apiLive) {
+    const useSynthetic = Boolean(chat)
+    if (!chat && !apiLive) {
       setTraceError('The local API is offline. Start kg-api to run a trace.')
       setTraceState('error')
       return
@@ -298,15 +307,28 @@ export default function KgExplorerApp() {
     setElapsed(0)
     setRail('graphrag')
     try {
+      if (useSynthetic) {
+        await new Promise((resolve, reject) => {
+          const timer = window.setTimeout(resolve, 2400)
+          controller.signal.addEventListener('abort', () => {
+            window.clearTimeout(timer)
+            reject(Object.assign(new Error('Trace cancelled.'), { aborted: true }))
+          })
+        })
+        setTrace(syntheticTraceResult(askedNow))
+        setTraceState('done')
+        setTraceStep(4)
+        return
+      }
       const result = await runGraphRag(
-        { question, provider: nextProvider, mode: demoMode ? 'public' : 'internal', demo: demoMode, maxTokens: 1024 },
+        { question: askedNow, provider: nextProvider, mode: demoMode ? 'public' : 'internal', demo: demoMode, maxTokens: 1024 },
         controller.signal,
       )
       setTrace(result)
       setTraceState('done')
       setTraceStep(4)
     } catch (err) {
-      if (controller.signal.aborted) {
+      if (controller.signal.aborted || err.aborted) {
         setTraceState('cancelled')
         setTraceError('Trace cancelled.')
       } else if (err.status === 429) {
@@ -335,9 +357,13 @@ export default function KgExplorerApp() {
   const rows = lineageRows(graph.nodes, graph.edges, focusId)
 
   return (
-    <div className={`kg-shell${drawer ? ' is-drawer' : ''}`}>
+    <div className={`kg-shell${drawer ? ' is-drawer' : ''}${embedded ? ' kg-shell--embedded' : ''}`}>
       <aside className={`kg-rail${menuOpen ? ' is-open' : ''}`}>
-        <a className="kg-back" href="https://fawehinmi.io/">Back to portfolio</a>
+        {embedded ? (
+          <button type="button" className="kg-back" onClick={onClose}>Back to portfolio</button>
+        ) : (
+          <a className="kg-back" href="https://fawehinmi.io/">Back to portfolio</a>
+        )}
         <div className="kg-rail__brand">
           <strong>Knowledge Graph Explorer</strong>
           <span>Local, read only</span>
@@ -371,13 +397,47 @@ export default function KgExplorerApp() {
         </p>
       </aside>
 
+      {chat && rail === 'graphrag' ? (
+        <div className="kg-main kg-main--chat">
+          <header className="kg-topbar">
+            <button type="button" className="kg-menu" onClick={() => setMenuOpen((open) => !open)}>
+              Menu
+            </button>
+            <strong>Knowledge Graph Explorer</strong>
+            {embedded ? (
+              <button type="button" className="kg-text-btn" onClick={onClose}>Back to portfolio</button>
+            ) : (
+              <a href="https://fawehinmi.io/">Portfolio</a>
+            )}
+          </header>
+          <KgChatView
+            providers={providers}
+            provider={provider}
+            onProvider={setProvider}
+            question={question}
+            onQuestion={setQuestion}
+            asked={asked}
+            trace={trace}
+            traceState={traceState}
+            traceError={traceError}
+            elapsed={elapsed}
+            traceStep={traceStep}
+            onRun={runTrace}
+            onCancel={cancelTrace}
+          />
+        </div>
+      ) : (
       <div className="kg-main" inert={drawer ? '' : undefined}>
         <header className="kg-topbar">
           <button type="button" className="kg-menu" onClick={() => setMenuOpen((open) => !open)}>
             Menu
           </button>
           <strong>Knowledge Graph Explorer</strong>
-          <a href="https://fawehinmi.io/">Portfolio</a>
+          {embedded ? (
+            <button type="button" className="kg-text-btn" onClick={onClose}>Back to portfolio</button>
+          ) : (
+            <a href="https://fawehinmi.io/">Portfolio</a>
+          )}
         </header>
 
         <p className="kg-crumb">
@@ -842,9 +902,14 @@ export default function KgExplorerApp() {
 
         <footer className="kg-footer">
           <p>Layout inspiration: open-source metadata catalog patterns, Apache License 2.0.</p>
-          <p>Not affiliated with OpenMetadata or Collate. <a href="https://fawehinmi.io/">Back to portfolio</a></p>
+          <p>Not affiliated with OpenMetadata or Collate. {embedded ? (
+            <button type="button" className="kg-text-btn" onClick={onClose}>Back to portfolio</button>
+          ) : (
+            <a href="https://fawehinmi.io/">Back to portfolio</a>
+          )}</p>
         </footer>
       </div>
+      )}
 
       {examplesOpen ? (
         <div className="kg-drawer-root">

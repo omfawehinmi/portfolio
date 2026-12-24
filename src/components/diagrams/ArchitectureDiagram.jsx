@@ -16,6 +16,7 @@ import {
   dSec,
   dWorkflow,
 } from './architectureSvg.js'
+import { cardCSvg, cardDSvg, cardLayout } from './cardFigures.js'
 
 const builders = {
   lead: (tall, inst) => dLead(DIAG, tall, inst),
@@ -32,6 +33,12 @@ const builders = {
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
+  openmetadata: () =>
+    '<svg viewBox="0 0 480 180" role="img" aria-label="Business glossary across six domains"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Glossary</text><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Six domains</text><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">Read-only MCP</text><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">OpenMetadata 2.1</text></svg>',
+  knowledge: () =>
+    '<svg viewBox="0 0 480 180" role="img" aria-label="Ontology projected into a local property graph"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Ontology</text><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Neo4j graph</text><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">GraphRAG</text><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">Runs locally</text></svg>',
+  graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
+  chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
 }
 
 export default function ArchitectureDiagram({
@@ -61,8 +68,13 @@ export default function ArchitectureDiagram({
     } else {
       render()
     }
+    const onResize = () => {
+      if (kind === 'graphrag' || kind === 'chatui') render()
+    }
+    window.addEventListener('resize', onResize)
     return () => {
       cancelled = true
+      window.removeEventListener('resize', onResize)
     }
   }, [kind, tall, inst, dbId, variant])
 
