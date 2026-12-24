@@ -31,7 +31,8 @@ import {
   stepLabel,
 } from './labels.js'
 
-const REAL = import.meta.env.VITE_KG_REAL_PREVIEW === 'true'
+// Public PR stays on the synthetic explorer even if a local shell still has the real-preview flag.
+const REAL = false
 const DEFAULT_PROVIDERS = {
   grok: { id: 'grok', label: 'Grok (xAI API)', showcaseOnly: true, available: false },
   openai: { id: 'openai', label: 'OpenAI API', showcaseOnly: true, available: false },

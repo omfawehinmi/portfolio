@@ -8,6 +8,8 @@ import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 
+// Card E Transfer Learning stays reserved and is not rendered.
+// Card F Azure GraphRAG stays off this public branch until the Azure build works.
 const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
@@ -126,10 +128,8 @@ function FoldBody({ project, className = '', lines = 3, expandedExtra = null, mo
       >
         {text}
       </p>
-      {canCollapse && open && extra ? (
-        <div className="bx-fold-extra" id={moreId || undefined}>{extra}</div>
-      ) : extra ? (
-        <div className="bx-fold-extra" id={moreId || undefined} hidden>{extra}</div>
+      {moreId ? (
+        <div className="bx-fold-extra" id={moreId} hidden={!open || !extra}>{extra}</div>
       ) : null}
       {canCollapse || action ? (
         <div className="bx-fold-actions">
@@ -318,7 +318,7 @@ function LeadTile({ tall }) {
       <div className="bx-leadbody">
         <div className="bx-leadtext">
           <StatStrip stats={L.stats} />
-          <FoldBody project={{ outcome: L.intro }} lines={3} />
+          <FoldBody project={{ outcome: L.intro }} lines={3} moreId="project-lead-more" />
         </div>
         <figure className="bx-fig bx-leadfig">
           <ArchitectureDiagram kind="lead" tall={tall} inst="tile" query={query} />
@@ -415,7 +415,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             project={{ outcome: tile.lead || tile.body }}
             lines={isHero ? 4 : 3}
             more={tile.lead ? tile.body : ''}
-            moreId={tile.lead ? `project-${tile.id}-more` : ''}
+            moreId={`project-${tile.id}-more`}
             action={
               isChat ? (
                 <button

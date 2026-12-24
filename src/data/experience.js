@@ -84,6 +84,5 @@ export const education = [
     side: 'left',
     title: 'Certificates',
     subtitle: 'Data Analytics Certificate (x3) · Database Architectural Development',
-    bullets: ['Data Analytics Certificate (x3). Database Architectural Development.'],
   },
 ]

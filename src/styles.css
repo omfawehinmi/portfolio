@@ -285,6 +285,24 @@ img {
   color: var(--first-color);
 }
 
+.home__social-logo,
+.footer__social-logo,
+.contact__logo {
+  display: block;
+  width: 1em;
+  height: 1em;
+}
+
+.contact__social {
+  text-decoration: none;
+  color: inherit;
+}
+
+.footer__social-logo {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
 .home__social-icon:hover {
   color: var(--first-color-alt);
 }

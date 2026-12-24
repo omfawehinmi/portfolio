@@ -306,6 +306,7 @@ p.bx-subhead {
 .bx-moretoggle {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   margin-top: 0.45rem;
   padding: 0;
   border: 0;

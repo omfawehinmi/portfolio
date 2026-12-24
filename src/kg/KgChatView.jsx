@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { STARTER_QUESTIONS } from './syntheticTrace.js'
 
 const STEPS = ['retrieved_subgraph', 'generated_cypher', 'result_rows', 'llm_answer']
@@ -48,6 +49,12 @@ export default function KgChatView({
   const empty = !asked && traceState === 'idle' && !trace
   const modelLabel = providers[provider]?.label || 'Local Qwen'
   const answerMs = trace?.steps?.reduce((sum, step) => sum + (Number(step.ms) || 0), 0) || 0
+  const runningRef = useRef(null)
+
+  useEffect(() => {
+    if (traceState !== 'running') return
+    runningRef.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+  }, [traceState])
 
   return (
     <div className="kg-chat">
@@ -91,7 +98,7 @@ export default function KgChatView({
             {asked ? <div className="kg-chat__msg kg-chat__msg--user">{asked}</div> : null}
 
             {traceState === 'running' ? (
-              <div className="kg-chat__msg kg-chat__msg--bot" aria-live="polite">
+              <div className="kg-chat__msg kg-chat__msg--bot" aria-live="polite" ref={runningRef}>
                 <div className="kg-chat__prog">
                   <strong>Running trace</strong>
                   <span>Elapsed {clock(elapsed)} of about 1:20</span>
@@ -118,11 +125,6 @@ export default function KgChatView({
                     </li>
                   ))}
                 </ol>
-                <div className="kg-chat__running">
-                  <button type="button" className="kg-btn kg-btn-secondary" onClick={onCancel}>
-                    Cancel trace
-                  </button>
-                </div>
               </div>
             ) : null}
 
@@ -174,6 +176,14 @@ export default function KgChatView({
           </div>
         </div>
       </div>
+
+      {traceState === 'running' ? (
+        <div className="kg-chat__cancelbar">
+          <button type="button" className="kg-btn kg-btn-secondary" onClick={onCancel}>
+            Cancel trace
+          </button>
+        </div>
+      ) : null}
 
       <div className="kg-chat__composer">
         <form

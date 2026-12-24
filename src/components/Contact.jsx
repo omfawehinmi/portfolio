@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { profile } from '../data/profile.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
+import LinkedInLogo from './ui/LinkedInLogo.jsx'
+import XLogo from './ui/XLogo.jsx'
 
 export default function Contact() {
   const [copied, setCopied] = useState(false)
@@ -47,6 +49,20 @@ export default function Contact() {
             </div>
           </div>
         ))}
+        <a className="contact__information contact__social" href={profile.linkedin} target="_blank" rel="noreferrer">
+          <LinkedInLogo className="contact__icon contact__logo" />
+          <div>
+            <h3 className="contact__title">LinkedIn</h3>
+            <span className="contact__subtitle">michael-fawehinmi</span>
+          </div>
+        </a>
+        <a className="contact__information contact__social" href={profile.x} target="_blank" rel="noreferrer">
+          <XLogo className="contact__icon contact__logo" />
+          <div>
+            <h3 className="contact__title">X</h3>
+            <span className="contact__subtitle">slavetoculturex</span>
+          </div>
+        </a>
       </div>
     </section>
   )

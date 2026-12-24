@@ -34,9 +34,12 @@ export default function KgExplorerModal({ open, onClose, returnFocusRef }) {
 
   useEffect(() => {
     if (!open) return undefined
+    const html = document.documentElement
+    const previousHtmlOverflow = html.style.overflow
     const previousOverflow = document.body.style.overflow
     const previousPadding = document.body.style.paddingRight
     const gap = scrollbarWidth()
+    html.style.overflow = 'hidden'
     document.body.style.overflow = 'hidden'
     if (gap) document.body.style.paddingRight = `${gap}px`
     const root = document.getElementById('root')
@@ -69,6 +72,7 @@ export default function KgExplorerModal({ open, onClose, returnFocusRef }) {
 
     document.addEventListener('keydown', onKey, true)
     return () => {
+      html.style.overflow = previousHtmlOverflow
       document.body.style.overflow = previousOverflow
       document.body.style.paddingRight = previousPadding
       if (root) root.removeAttribute('inert')
