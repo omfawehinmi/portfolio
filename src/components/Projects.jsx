@@ -18,6 +18,7 @@ const PROJECT_RAIL = [
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'graphrag', label: 'GraphRAG' },
   { id: 'chatui', label: 'Chat UI' },
+  { id: 'orchestration', label: 'Agent orchestration' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -46,6 +47,7 @@ const KICKERS = {
   knowledge: 'Ontology · Neo4j · GraphRAG',
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
+  orchestration: 'Skills · desk lookup · role limits',
 }
 
 const OPEN_ALIASES = {
@@ -64,6 +66,7 @@ const OPEN_ALIASES = {
   knowledge: 'knowledge',
   graphrag: 'graphrag',
   chatui: 'chatui',
+  orchestration: 'orchestration',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -630,7 +633,8 @@ export default function Projects({ openId, onOpen }) {
   const [chatOpen, setChatOpen] = useState(false)
   const chatTriggerRef = useRef(null)
   const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
-  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const orchestrationTile = COPY.tiles.find((tile) => tile.id === 'orchestration')
+  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id) && tile.id !== 'orchestration')
 
   const openChat = (trigger) => {
     chatTriggerRef.current = trigger
@@ -695,6 +699,15 @@ export default function Projects({ openId, onOpen }) {
                 onOpenChat={openChat}
               />
             ))}
+            {orchestrationTile ? (
+              <ArchitectureTile
+                tile={orchestrationTile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === orchestrationTile.id}
+                onOpenChat={openChat}
+              />
+            ) : null}
             <div className="bx-layer-head">
               <span className="bx-layer-rule" aria-hidden="true" />
               <h3>Data Infrastructure</h3>

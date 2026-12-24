@@ -80,6 +80,16 @@ export const COPY = {
         'The Chat UI gives the GraphRAG workflow a place to be used. The card opens the Knowledge Graph Explorer as an on-page pop-up, with no links out from the portfolio. In the Ask the graph box I type a natural-language question and press Run trace. While the trace runs, the Explorer shows its progress through the four steps. When it finishes, four trace cards show the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name, each with its timing. The model switch lets me pick the model before a run. It runs locally today, with local Qwen answering, and picking Grok or OpenAI, which are not set up, stops with a message instead of quietly switching models. Because every query is read-only, using the Chat UI never changes the graph.',
     },
     {
+      id: 'orchestration',
+      n: '17',
+      title: 'Agent orchestration',
+      svg: 'orchestration',
+      lead:
+        'Open SKILL.md domain skills load on Cursor, Grok Bot, and other platforms. One desk label lookup in Snowflake returns the profile, rules, skills, roles, allowed and denied actions, and routines. Hard role limits stay in force. The repo stays the source, and Snowflake is kept in step.',
+      body:
+        'Each domain skill is an open SKILL.md file with the steps, allowed roles, and hard limits a runtime needs. Cursor, Grok Bot, and other platforms can load the same pack. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps a desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. The role to action map records what a role may do and what it must not, including ledger writes, email send, and privilege changes. Cursor Project orchestration assigns the work from that pack. The repository remains the source of truth.',
+    },
+    {
       id: 'workflow',
       n: '2',
       title: 'Ship path: one trunk, a release path per platform',

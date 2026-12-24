@@ -4,6 +4,7 @@ export const SEARCH_LABELS = {
   knowledge: 'Search graph nodes',
   graphrag: 'Search workflow nodes',
   chatui: 'Search chat preview',
+  orchestration: 'Search orchestration',
   workflow: 'Search ship path',
   pipes: 'Search feeds',
   airflow: 'Search DAGs',
