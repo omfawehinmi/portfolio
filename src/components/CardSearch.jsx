@@ -5,6 +5,7 @@ export const SEARCH_LABELS = {
   graphrag: 'Search workflow nodes',
   chatui: 'Search chat preview',
   orchestration: 'Search orchestration',
+  webbuilds: 'Search web builds',
   workflow: 'Search ship path',
   pipes: 'Search feeds',
   airflow: 'Search DAGs',

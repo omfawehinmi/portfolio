@@ -303,6 +303,21 @@ export const COPY = {
       body:
         'This shows who talks to the household data and through which door. Stephen (Household CFO) and the Grok finance desks use the read server, MCP_HOUSEHOLD_LEDGER_GROK, for spending, cash flow, balances and document search, and Stephen is the only one who answers money questions. Eta (Household COO) reads too, and she uses the write server, MCP_HOUSEHOLD_LEDGER, when she relays Michael’s go for a change. Cursor uses the write server for ledger and Monarch changes, pipeline runs and rebuilds. Cynthia (Moonshot advisory) uses MCP_MOONSHOTS for the YouTube catalog and transcript search. Behind the ledger servers, two Cortex agents answer from 15 semantic views and 6 Cortex Search services.',
     },
+    {
+      id: 'webbuilds',
+      n: '18',
+      title: 'Web and application builds',
+      svg: 'webbuilds',
+      stats: [
+        { n: '2', label: 'public sites' },
+        { n: '2', label: 'staging hosts' },
+        { n: '2', label: 'prod gates' },
+      ],
+      lead:
+        'Financial services firm and consultancy site. Delivery: checks, staging, manual gate. Caveats: staging WAF off.',
+      body:
+        'Two public sites: a financial services firm site and a data and AI consultancy site. Route 53 aliases point at CloudFront. Staging certificates are requested in ACM with DNS validation in the existing public zones. Staging distributions use managed caching, HTTPS redirect, and a viewer request function. The financial services staging distribution also sends a noindex header and maps missing client routes back to the app page. The consultancy staging distribution sends a noindex header policy and a dedicated not found page. The consultancy repo also holds a production security header policy that is attached outside Terraform. Release buckets have versioning, public access blocks, origin access control, and lifecycle rules that expire old versions after 30 days. The financial services release bucket also uses SSE-S3 encryption. The consultancy Terraform leaves bucket default encryption unmanaged, and the consultancy production site bucket still allows public reads until the origin migrate finishes. GitHub Actions assumes OIDC roles. Release pointers live in SSM Parameter Store. Contact API secrets are injected by App Runner. Financial services docs name Secrets Manager for those secrets, plus an SSM Turnstile secret. Consultancy production config names SSM, and Secrets Manager is only a local fallback. The contact APIs write form and subscriber records to DynamoDB and send mail through Amazon SES. The consultancy stack also keeps an account monthly budget. Terraform for that stack plans on the pull request and applies only after a manual infra approval. The financial services Terraform is applied by hand. Contact APIs are Flask apps. Deploy scripts push images to ECR, and App Runner serves the API. Those scripts sit outside the static site workflows. Caveats: a Fargate task definition remains in the consultancy repo, and no workflow deploys it. Staging Terraform leaves WAF off. Pull request checks stay on GitHub runners, with staging as the preview host. Production CloudFront stays outside these Terraform stacks. A legacy S3 sync path remains in both repos. App Runner is the documented API host, and an older financial services script still deploys the API to EC2. These stacks define a production App Runner path only. A financial services RDS update script remains, while the live contact API writes DynamoDB. A newsletter Lambda source file remains, with no deploy workflow. Consultancy careers routes remain in source and are not registered. No CloudWatch alarm resources are defined in these Terraform stacks. Cloudflare is the contact form bot check. The site edge is CloudFront. These two stacks are public sites and their contact APIs. No separate private customer web application is in either repo.',
+    },
   ],
 }
 
