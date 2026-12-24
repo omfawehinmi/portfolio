@@ -5,6 +5,10 @@ export function clampMaxTokens(requested, configuredCap) {
   return Math.min(Math.floor(value), cap)
 }
 
+export function estimateTokens(text) {
+  return Math.ceil(String(text || '').length / 4)
+}
+
 export function assertPromptSize(text, cap) {
   const limit = Number.isFinite(cap) && cap > 0 ? cap : 4000
   const size = String(text || '').length
@@ -14,6 +18,17 @@ export function assertPromptSize(text, cap) {
     throw err
   }
   return size
+}
+
+export function assertInputTokens(text, cap) {
+  const limit = Number.isFinite(cap) && cap > 0 ? cap : 3000
+  const tokens = estimateTokens(text)
+  if (tokens > limit) {
+    const err = new Error(`Prompt exceeds the ${limit} input token cap`)
+    err.status = 413
+    throw err
+  }
+  return tokens
 }
 
 export function createRateLimiter({ perIp, globalLimit, windowMs = 60_000 }) {
@@ -43,6 +58,31 @@ export function createRateLimiter({ perIp, globalLimit, windowMs = 60_000 }) {
       current.push(now)
       globalHits.push(now)
       ipHits.set(key, current)
+    },
+  }
+}
+
+export function createTokenLimiter({ tokensPerMinute, windowMs = 60_000 }) {
+  const cap = Number.isFinite(tokensPerMinute) && tokensPerMinute > 0 ? tokensPerMinute : 20000
+  let hits = []
+
+  function prune(now) {
+    hits = hits.filter((entry) => now - entry.at < windowMs)
+  }
+
+  return {
+    check(tokens) {
+      const now = Date.now()
+      prune(now)
+      const used = hits.reduce((sum, entry) => sum + entry.tokens, 0)
+      const need = Math.max(0, Number(tokens) || 0)
+      if (used + need > cap) {
+        const err = new Error('Per-minute token limit exceeded')
+        err.status = 429
+        throw err
+      }
+      hits.push({ at: now, tokens: need })
+      return { used: used + need, cap }
     },
   }
 }

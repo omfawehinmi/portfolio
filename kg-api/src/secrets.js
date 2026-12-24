@@ -119,6 +119,7 @@ function unconfigured(paramName) {
     parameterExists: false,
     parameterName: paramName,
     key: '',
+    endpoint: '',
     message: 'not configured',
   }
 }
@@ -137,16 +138,35 @@ async function resolveOne({ envKey, paramName, config, readValue, profileReady }
   }
 }
 
+async function resolveAzure({ config, readValue, profileReady }) {
+  let key = config.azureOpenaiApiKey || ''
+  let endpoint = config.azureOpenaiEndpoint || ''
+  if (!key && profileReady) key = await readValue(config.azureOpenaiKeyParameterName, config)
+  if (!endpoint && profileReady) endpoint = await readValue(config.azureOpenaiEndpointParameterName, config)
+  const available = Boolean(key && endpoint && config.azureOpenaiDeployment)
+  return {
+    available,
+    parameterExists: Boolean(key || endpoint),
+    parameterName: config.azureOpenaiKeyParameterName,
+    endpointParameterName: config.azureOpenaiEndpointParameterName,
+    key,
+    endpoint,
+    message: available ? 'Configured for local testing/showcase only.' : 'not configured',
+  }
+}
+
 export async function resolveProviderKeys(config, deps = {}) {
   const readValue = deps.readParameterValue || readParameterValue
   const profiles = deps.listAwsProfiles ? await deps.listAwsProfiles() : await listAwsProfiles()
   const profileReady =
     isAllowedKgProfile(config.awsProfile) && profiles.includes(config.awsProfile)
 
-  if (!profileReady && !config.xaiApiKey && !config.openaiApiKey) {
+  const envAzure = Boolean(config.azureOpenaiApiKey && config.azureOpenaiEndpoint)
+  if (!profileReady && !config.xaiApiKey && !config.openaiApiKey && !envAzure) {
     return {
       xai: unconfigured(config.xaiParameterName),
       openai: unconfigured(config.openaiParameterName),
+      azure: unconfigured(config.azureOpenaiKeyParameterName),
     }
   }
 
@@ -164,7 +184,8 @@ export async function resolveProviderKeys(config, deps = {}) {
     readValue,
     profileReady,
   })
-  return { xai, openai }
+  const azure = await resolveAzure({ config, readValue, profileReady })
+  return { xai, openai, azure }
 }
 
 export function publicProviderStatus(keys) {
@@ -186,6 +207,16 @@ export function publicProviderStatus(keys) {
       configured: Boolean(keys.openai?.available),
       message: keys.openai?.available ? keys.openai.message : 'not configured',
       parameterName: keys.openai?.parameterName || '/myorglab/llm/openai_api_key',
+    },
+    azure: {
+      id: 'azure',
+      label: 'Azure OpenAI',
+      showcaseOnly: true,
+      available: Boolean(keys.azure?.available),
+      configured: Boolean(keys.azure?.available),
+      message: keys.azure?.available ? keys.azure.message : 'not configured',
+      parameterName: keys.azure?.parameterName || '/myorglab/llm/azure_openai_api_key',
+      endpointParameterName: keys.azure?.endpointParameterName || '/myorglab/llm/azure_openai_endpoint',
     },
     qwen: {
       id: 'qwen',
