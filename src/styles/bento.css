@@ -1699,6 +1699,53 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   color: #0f7a4c;
 }
 
+.bx-card-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.7rem 0 0.15rem;
+}
+
+.bx-card-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.bx-card-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid #7f8c99;
+  border-radius: 8px;
+  background: var(--container-color);
+  color: var(--title-color);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.bx-card-search input:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.bx-card-search__empty {
+  margin: 0.5rem 0 0;
+  color: var(--text-color);
+  font-size: 0.88rem;
+}
+
+.bx-arch .nd.is-dimmed {
+  opacity: 0.22;
+}
+
+.bx-arch .nd.is-match .nd-face rect,
+.bx-arch .nd.is-match .nd-face circle {
+  stroke: #12b76a;
+}
+
 .bx-layer {
   grid-column: 1 / -1;
   margin: 0.25rem 0 0;

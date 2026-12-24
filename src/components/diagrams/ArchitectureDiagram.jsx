@@ -34,9 +34,9 @@ const builders = {
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
   openmetadata: () =>
-    '<svg viewBox="0 0 480 180" role="img" aria-label="Business glossary across six domains"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Glossary</text><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Six domains</text><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">Read-only MCP</text><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">OpenMetadata 2.1</text></svg>',
+    '<svg class="bx-arch" viewBox="0 0 480 180" role="img" aria-label="Business glossary across six domains"><g class="nd"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Glossary</text></g><g class="nd"><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Six domains</text></g><g class="nd"><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">Read-only MCP</text></g><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">OpenMetadata 2.1</text></svg>',
   knowledge: () =>
-    '<svg viewBox="0 0 480 180" role="img" aria-label="Ontology projected into a local property graph"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Ontology</text><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Neo4j graph</text><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">GraphRAG</text><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">Runs locally</text></svg>',
+    '<svg class="bx-arch" viewBox="0 0 480 180" role="img" aria-label="Ontology projected into a local property graph"><g class="nd"><rect x="16" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="86" y="56" text-anchor="middle" font-size="13">Ontology</text></g><g class="nd"><rect x="170" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="240" y="56" text-anchor="middle" font-size="13">Neo4j graph</text></g><g class="nd"><rect x="324" y="24" width="140" height="56" rx="8" fill="#fff" stroke="#e2e5eb"/><text x="394" y="56" text-anchor="middle" font-size="13">GraphRAG</text></g><text x="240" y="130" text-anchor="middle" font-size="12" fill="#6b7280">Runs locally</text></svg>',
   graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
   chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
 }
@@ -47,6 +47,7 @@ export default function ArchitectureDiagram({
   inst = 't',
   dbId = null,
   variant = null,
+  query = '',
 }) {
   const [markup, setMarkup] = useState('')
   const [pop, setPop] = useState(null)
@@ -165,6 +166,24 @@ export default function ArchitectureDiagram({
       document.removeEventListener('keydown', onEsc)
     }
   }, [markup, kind])
+
+  useLayoutEffect(() => {
+    const host = hostRef.current
+    if (!host || !markup) return undefined
+    const svg = host.querySelector('svg.bx-arch')
+    if (!svg) return undefined
+    const needle = String(query || '').trim().toLowerCase()
+    svg.querySelectorAll('.nd').forEach((node) => {
+      const text = Array.from(node.querySelectorAll('text'))
+        .map((el) => el.textContent)
+        .join(' ')
+        .toLowerCase()
+      const hit = !needle || text.includes(needle)
+      node.classList.toggle('is-dimmed', Boolean(needle) && !hit)
+      node.classList.toggle('is-match', Boolean(needle) && hit)
+    })
+    return undefined
+  }, [markup, query])
 
   if (!markup) return null
   return (

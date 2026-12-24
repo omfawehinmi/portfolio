@@ -6,6 +6,7 @@ import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
+import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 
 const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui']
 
@@ -314,6 +315,7 @@ function ProjectsJumpRail({ items, activeId }) {
 
 function LeadTile({ tall }) {
   const L = COPY.lead
+  const [query, setQuery] = useState('')
   return (
     <article id="project-lead" className="bx-tile bx-lead bx-tile--hero" data-testid="project-tile">
       <div className="bx-leadtop">
@@ -322,23 +324,25 @@ function LeadTile({ tall }) {
           {L.subhead ? <p className="bx-subhead">{L.subhead}</p> : null}
         </div>
       </div>
+      <CardSearch id="search-lead" label={SEARCH_LABELS.lead} value={query} onChange={setQuery} />
       <div className="bx-leadbody">
         <div className="bx-leadtext">
           <StatStrip stats={L.stats} />
           <FoldBody project={{ outcome: L.intro }} lines={3} />
         </div>
         <figure className="bx-fig bx-leadfig">
-          <ArchitectureDiagram kind="lead" tall={tall} inst="tile" />
+          <ArchitectureDiagram kind="lead" tall={tall} inst="tile" query={query} />
         </figure>
       </div>
     </article>
   )
 }
 
-function ShipPathChips({ value, onChange }) {
+function ShipPathChips({ value, onChange, query = '' }) {
+  const platforms = DIAG.workflow.platforms.filter((p) => matchesQuery(`${p.label} ${p.path} ${p.summary}`, query))
   return (
     <div className="bx-shipchips" role="tablist" aria-label="Release path by platform">
-      {DIAG.workflow.platforms.map((p) => (
+      {platforms.map((p) => (
         <button
           key={p.id}
           type="button"
@@ -358,12 +362,16 @@ function ShipPathChips({ value, onChange }) {
   )
 }
 
-function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false }) {
+function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query = '' }) {
   const variant = tile.id === 'workflow' ? ship : tile.id === 'domains' ? dbId : null
   return (
     <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--lanes' : ''}`}>
-      {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} /> : null}
-      {tile.id === 'mcp' ? <McpMatrix /> : <ArchitectureDiagram kind={tile.id} tall={tall} inst={inst} variant={variant} />}
+      {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} query={query} /> : null}
+      {tile.id === 'mcp' ? (
+        <McpMatrix query={query} />
+      ) : (
+        <ArchitectureDiagram kind={tile.id} tall={tall} inst={inst} variant={variant} query={query} />
+      )}
     </figure>
   )
 }
@@ -371,9 +379,13 @@ function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false }) {
 function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
   const [ship, setShip] = useState(DIAG.workflow.platforms[0].id)
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
+  const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
   const isChat = tile.id === 'chatui'
+  const databases = (tile.databases || []).filter((db) =>
+    matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => item.name).join(' ')}`, query),
+  )
   return (
     <article
       id={`project-${tile.id}`}
@@ -393,14 +405,20 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
           onToggle={() => onOpen(expanded ? null : tile.id)}
         />
       </div>
+      <CardSearch
+        id={`search-${tile.id}`}
+        label={SEARCH_LABELS[tile.id] || 'Search this card'}
+        value={query}
+        onChange={setQuery}
+      />
       {expanded ? (
-        <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} />
+        <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} query={query} />
       ) : (
         <>
           {diagramFirst ? (
             <>
-              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} />
-              {tile.id === 'security' ? <RolesTable collapsed /> : null}
+              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+              {tile.id === 'security' ? <RolesTable collapsed query={query} /> : null}
             </>
           ) : null}
           <FoldBody
@@ -427,9 +445,9 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
               ) : null
             }
           />
-          {tile.id === 'domains' && tile.databases?.length ? (
+          {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
-              {tile.databases.map((db) => (
+              {databases.map((db) => (
                 <button
                   key={db.id}
                   type="button"
@@ -448,7 +466,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             </div>
           ) : null}
           {diagramFirst ? null : (
-            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} />
+            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
         </>
       )}
@@ -471,11 +489,16 @@ function StatStrip({ stats }) {
   )
 }
 
-function RolesTable({ collapsed = false, previewGroups = 1 }) {
+function RolesTable({ collapsed = false, previewGroups = 1, query = '' }) {
   const [open, setOpen] = useState(false)
   const groups = DIAG.security.roles
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(([role, use, wh]) => matchesQuery(`${group.group} ${role} ${use} ${wh}`, query)),
+    }))
+    .filter((group) => group.items.length)
   const total = groups.reduce((sum, g) => sum + g.items.length, 0)
-  const visible = collapsed && !open ? groups.slice(0, previewGroups) : groups
+  const visible = collapsed && !open && !query ? groups.slice(0, previewGroups) : groups
   return (
     <div className="bx-roles">
       <p className="bx-roles__label">All {total} Snowflake roles</p>
@@ -524,11 +547,12 @@ function RolesTable({ collapsed = false, previewGroups = 1 }) {
   )
 }
 
-function RowTable({ rows, collapsed = false, previewCount = 2 }) {
+function RowTable({ rows, collapsed = false, previewCount = 2, query = '' }) {
   const [open, setOpen] = useState(false)
-  if (!rows?.length) return null
-  const canCollapse = collapsed && rows.length > previewCount
-  const visible = canCollapse && !open ? rows.slice(0, previewCount) : rows
+  const filtered = (rows || []).filter((row) => matchesQuery(`${row.name} ${row.role} ${row.schedule || ''} ${row.status || ''}`, query))
+  if (!filtered.length) return query ? <p className="bx-card-search__empty">No matching entries.</p> : null
+  const canCollapse = collapsed && !query && filtered.length > previewCount
+  const visible = canCollapse && !open ? filtered.slice(0, previewCount) : filtered
   return (
     <div className="bx-rows">
       {visible.map((row) => (
@@ -557,8 +581,10 @@ function RowTable({ rows, collapsed = false, previewCount = 2 }) {
   )
 }
 
-function DomainsPanel({ tile, tall, dbId, setDbId }) {
-  const databases = tile.databases || []
+function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
+  const databases = (tile.databases || []).filter((db) =>
+    matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => `${item.name} ${item.note}`).join(' ')}`, query),
+  )
   const active = databases.find((db) => db.id === dbId) || databases[0]
   return (
     <div className="bx-panel-body bx-panel-body--erd">
@@ -578,28 +604,28 @@ function DomainsPanel({ tile, tall, dbId, setDbId }) {
         ))}
       </div>
       <figure className="bx-fig bx-fig-big bx-fig--erd">
-        <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} />
+        <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} query={query} />
       </figure>
     </div>
   )
 }
 
-function TilePanel({ tile, tall, ship, onShip, dbId, onDb }) {
-  if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} />
+function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
+  if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} query={query} />
   if (tile.id === 'workflow')
     return (
       <div className="bx-panel-body">
         <p>{tile.body}</p>
-        <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big />
-        <RowTable rows={tile.rows} />
+        <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big query={query} />
+        <RowTable rows={tile.rows} query={query} />
       </div>
     )
   return (
     <div className="bx-panel-body">
-      <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big />
-      {tile.id === 'security' ? <RolesTable /> : null}
+      <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big query={query} />
+      {tile.id === 'security' ? <RolesTable query={query} /> : null}
       <p>{tile.body}</p>
-      <RowTable rows={tile.rows} />
+      <RowTable rows={tile.rows} query={query} />
     </div>
   )
 }
