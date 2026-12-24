@@ -13,8 +13,10 @@ All responses are JSON. Errors use:
 ## Auth and keys
 
 - AWS profile: `kg-explorer` only
-- SSM reads: `GetParameter` with decryption, exact names `/myorglab/llm/xai_api_key` and `/myorglab/llm/openai_api_key`
+- SSM reads: `GetParameter` with decryption, exact names `/myorglab/llm/xai_api_key`, `/myorglab/llm/openai_api_key`, `/myorglab/llm/azure_openai_api_key`, and `/myorglab/llm/azure_openai_endpoint`
+- Azure OpenAI also needs `AZURE_OPENAI_DEPLOYMENT` and `AZURE_OPENAI_MODEL` (Option A default `gpt-4.1-mini`)
 - `ParameterNotFound` and `AccessDenied` map to provider message `not configured`
+- Azure OpenAI never falls back to Grok, OpenAI, or Qwen
 - Results cached about 5 minutes
 - Values never appear in responses or logs
 
@@ -23,8 +25,11 @@ All responses are JSON. Errors use:
 | Cap | Default |
 |---|---|
 | Output tokens | 1024 |
+| Input tokens | 3000 |
+| Tokens / minute | 20000 |
 | Prompt characters | 4000 |
-| Request timeout | 90000 ms |
+| Request timeout | 90000 ms on the PC, 25000 ms in the Azure container |
+| APIM Consumption request cap | 30000 ms |
 | Per-IP requests / minute | 30 |
 | Global requests / minute | 120 |
 
@@ -86,7 +91,7 @@ All responses are JSON. Errors use:
 
 Query: `q`, `label`, `predicate`, `sourceDb`, `mode` (`public` or `internal`), `demo` (`1` or `0`).
 
-Internal mode is accepted only from loopback. Public mode returns synthetic demo rows while no live node is export-eligible.
+On the PC explorer, internal mode is accepted only from loopback. Public mode returns synthetic demo rows while no live node is export-eligible. The Azure showcase path is separate: it uses real household and platform rows, drops HOUSEHOLD_HEALTH, and requires Entra.
 
 ```json
 {
@@ -187,4 +192,12 @@ Runtime reports load from `KG_EVAL_DIR` or `KG_EVAL_MANIFEST` only in internal m
 }
 ```
 
-Selecting `grok` or `openai` while that provider is `not configured` returns 503 with `failClosed: true`.
+Selecting `grok`, `openai`, or `azure` while that provider is `not configured` returns 503 with `failClosed: true`.
+
+If a GraphRAG call may exceed the APIM Consumption 30 s cap, use `POST /graphrag/jobs` or `POST /graphrag/stream`.
+
+## Graph backend
+
+PC default: local Neo4j. Azure container default: `pc-kg-api`, which reads real household and platform rows through the on-demand Access path. HOUSEHOLD_HEALTH stays synthetic and is dropped from the Azure showcase path. The Azure path returns `{ "error": "graph backend offline", "failClosed": true }` when that path is down. It does not fall back to the synthetic fixture graph. Entra JWT is required on the Azure container.
+
+See `docs/courtland-kg-api-azure-interface.md`.

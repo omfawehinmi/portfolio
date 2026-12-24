@@ -1,8 +1,9 @@
-import { assertPromptSize } from './caps.js'
+import { assertPromptSize, assertInputTokens } from './caps.js'
 import { searchSynthetic, expandSynthetic } from './syntheticGraph.js'
-import { searchGraph, expandGraph } from './graphQueries.js'
 import { completeChat, selectProvider } from './providers.js'
 import { filterGraph } from './exportFilter.js'
+import { expandBackendGraph, graphOfflineError, searchBackendGraph } from './graphBackend.js'
+import { runSearch } from './aiSearch.js'
 
 function now() {
   return Date.now()
@@ -17,28 +18,50 @@ export function templatedCypher(question) {
   }
 }
 
-export async function runGraphRagTrace({
+async function retrieveSubgraph({
   question,
-  provider,
   mode,
   driver,
   allowlist,
   synthetic,
-  keys,
-  status,
   config,
-  maxTokens,
   useSynthetic,
 }) {
-  assertPromptSize(question, config.promptCharCap)
-  const selected = selectProvider(provider, status)
-  const steps = []
-  const t0 = now()
+  if (config.graphBackend === 'pc-kg-api') {
+    let found = await searchBackendGraph({
+      config,
+      driver,
+      synthetic,
+      allowlist,
+      query: { q: question, mode, demo: useSynthetic },
+    })
+    if (!found.nodes?.length) {
+      const terms = question.split(/\W+/).filter((word) => word.length > 3)
+      for (const term of terms) {
+        found = await searchBackendGraph({
+          config,
+          driver,
+          synthetic,
+          allowlist,
+          query: { q: term, mode, demo: useSynthetic },
+        })
+        if (found.nodes?.length) break
+      }
+    }
+    if (found.nodes?.[0]) {
+      return expandBackendGraph({
+        config,
+        driver,
+        synthetic,
+        allowlist,
+        query: { nodeId: found.nodes[0].node_id, hops: 1, mode, demo: useSynthetic },
+      })
+    }
+    return found
+  }
 
-  const retrieveStart = now()
-  let subgraph
-  if (useSynthetic || !driver) {
-    subgraph = searchSynthetic(synthetic, { q: question, mode })
+  if (useSynthetic || !driver || config.graphBackend === 'synthetic') {
+    let subgraph = searchSynthetic(synthetic, { q: question, mode })
     if (!subgraph.nodes.length) {
       const terms = question.split(/\W+/).filter((word) => word.length > 3)
       for (const term of terms) {
@@ -61,36 +84,96 @@ export async function runGraphRagTrace({
         synthetic: true,
       }
     }
-  } else {
-    let found = await searchGraph(driver, allowlist, {
-      q: question,
-      mode,
-      limit: 12,
-    })
-    if (!found.nodes.length) {
-      const terms = question.split(/\W+/).filter((word) => word.length > 3)
-      for (const term of terms) {
-        found = await searchGraph(driver, allowlist, { q: term, mode, limit: 12 })
-        if (found.nodes.length) break
-      }
+    return subgraph
+  }
+
+  if (config.graphBackend === 'local-neo4j' && !driver) {
+    throw graphOfflineError('local Neo4j is offline')
+  }
+
+  let found = await searchBackendGraph({
+    config: { ...config, graphBackend: 'local-neo4j' },
+    driver,
+    synthetic,
+    allowlist,
+    query: { q: question, mode, limit: 12 },
+  })
+  if (!found.nodes.length) {
+    const terms = question.split(/\W+/).filter((word) => word.length > 3)
+    for (const term of terms) {
+      found = await searchBackendGraph({
+        config: { ...config, graphBackend: 'local-neo4j' },
+        driver,
+        synthetic,
+        allowlist,
+        query: { q: term, mode, limit: 12 },
+      })
+      if (found.nodes.length) break
     }
-    if (found.nodes[0]) {
-      subgraph = await expandGraph(driver, allowlist, {
+  }
+  if (found.nodes[0]) {
+    return expandBackendGraph({
+      config: { ...config, graphBackend: 'local-neo4j' },
+      driver,
+      synthetic,
+      allowlist,
+      query: {
         nodeId: found.nodes[0].node_id,
         hops: 1,
         mode,
         limit: 40,
-      })
-    } else {
-      subgraph = found
-    }
+      },
+    })
   }
+  return found
+}
+
+export async function runGraphRagTrace({
+  question,
+  provider,
+  mode,
+  driver,
+  allowlist,
+  synthetic,
+  keys,
+  status,
+  config,
+  maxTokens,
+  useSynthetic,
+}) {
+  assertPromptSize(question, config.promptCharCap)
+  assertInputTokens(question, config.maxInputTokens)
+  const selected = selectProvider(provider, status)
+  const steps = []
+  const t0 = now()
+
+  const retrieveStart = now()
+  let subgraph = await retrieveSubgraph({
+    question,
+    mode,
+    driver,
+    allowlist,
+    synthetic,
+    config,
+    useSynthetic,
+  })
   subgraph = filterGraph(subgraph, mode)
   steps.push({
     step: 'retrieved_subgraph',
     ms: now() - retrieveStart,
     nodes: subgraph.nodes,
     edges: subgraph.edges,
+  })
+
+  const searchStart = now()
+  const search = await runSearch({ config, graph: subgraph, q: question, mode })
+  steps.push({
+    step: 'search_hits',
+    ms: now() - searchStart,
+    backend: search.backend,
+    hits: search.hits,
+    bytes: search.bytes || null,
+    withinFreeTier: search.withinFreeTier ?? null,
   })
 
   const cypherStart = now()
@@ -125,6 +208,7 @@ export async function runGraphRagTrace({
     subgraph.synthetic ? 'These rows are synthetic example data.' : 'These rows come from the local graph.',
   ].join('\n')
   assertPromptSize(prompt, config.promptCharCap)
+  const inputTokens = assertInputTokens(prompt, config.maxInputTokens)
   let answer
   try {
     answer = await completeChat({
@@ -135,6 +219,7 @@ export async function runGraphRagTrace({
       maxTokens,
     })
   } catch (err) {
+    if (err.failClosed) throw err
     answer = {
       provider: selected,
       text: '',
@@ -148,14 +233,21 @@ export async function runGraphRagTrace({
     answer: answer.text || '',
     error: answer.error || null,
     model: answer.model || null,
+    deployment: answer.deployment || null,
     maxTokens: answer.maxTokens || config.maxOutputTokens,
+    inputTokens,
   })
 
+  const total = now() - t0
   return {
     question,
     provider: selected,
     mode,
-    total_ms: now() - t0,
+    graphBackend: config.graphBackend,
+    total_ms: total,
+    withinApimTimeout: total < (config.apimTimeoutMs || 30000),
+    asyncFallback: '/graphrag/jobs',
+    streamFallback: '/graphrag/stream',
     steps,
   }
 }

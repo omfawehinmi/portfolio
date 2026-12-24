@@ -1,10 +1,11 @@
 import http from 'node:http'
+import { randomUUID } from 'node:crypto'
 import { loadAllowlist, assertFilterValue } from './allowlist.js'
 import { loadConfig } from './config.js'
-import { createRateLimiter, clampMaxTokens, withTimeout } from './caps.js'
+import { createRateLimiter, createTokenLimiter, clampMaxTokens, withTimeout, estimateTokens } from './caps.js'
 import { filterGraph } from './exportFilter.js'
-import { loadSyntheticGraph, searchSynthetic, expandSynthetic } from './syntheticGraph.js'
-import { createNeo4jClient, searchGraph, expandGraph } from './graphQueries.js'
+import { loadSyntheticGraph } from './syntheticGraph.js'
+import { createNeo4jClient } from './graphQueries.js'
 import { defaultProviderId, publicProviderStatus, resolveProviderKeys } from './secrets.js'
 import { selectProvider } from './providers.js'
 import { compareRuns, loadEvalCatalog, sanitizeReportForClient } from './evalReports.js'
@@ -12,11 +13,20 @@ import { runGraphRagTrace } from './graphrag.js'
 import { assertReadOnlyCypher, assertAllowlisted } from './cypherGuard.js'
 import { loadLiveGlossaryTerm } from './openmetadata.js'
 import { adaptEvalReport } from './evalCard.js'
+import {
+  expandBackendGraph,
+  graphOfflineError,
+  probeGraphBackend,
+  searchBackendGraph,
+} from './graphBackend.js'
+import { assertIndexFitsFreeTier, buildLocalIndex, runSearch } from './aiSearch.js'
+import { assertRequestJwt } from './entraJwt.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
 const config = loadConfig()
-if (config.host !== '127.0.0.1' && config.host !== 'localhost') {
+const bindHost = config.runtime === 'container' ? '0.0.0.0' : '127.0.0.1'
+if (config.runtime !== 'container' && config.host !== '127.0.0.1' && config.host !== 'localhost') {
   throw new Error('kg-api binds to 127.0.0.1 only')
 }
 
@@ -26,12 +36,16 @@ const limiter = createRateLimiter({
   perIp: config.rateLimitPerIp,
   globalLimit: config.rateLimitGlobal,
 })
+const tokenLimiter = createTokenLimiter({ tokensPerMinute: config.tokensPerMinute })
+const jobs = new Map()
 
 let driver = null
-try {
-  driver = createNeo4jClient(config)
-} catch {
-  driver = null
+if (config.graphBackend === 'local-neo4j' && config.runtime !== 'container') {
+  try {
+    driver = createNeo4jClient(config)
+  } catch {
+    driver = null
+  }
 }
 
 function corsOrigin(req) {
@@ -48,7 +62,7 @@ function send(req, res, status, body) {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control': 'no-store',
     'Access-Control-Allow-Origin': corsOrigin(req),
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
     'Access-Control-Allow-Methods': 'GET,POST,OPTIONS',
   })
   res.end(json)
@@ -97,19 +111,53 @@ function isLoopback(req) {
 }
 
 function requestMode(req, url, body) {
+  // Azure showcase is Entra-only and returns real household/platform graph rows.
+  // HOUSEHOLD_HEALTH stays synthetic and is stripped on this path.
+  if (config.runtime === 'container') {
+    return 'internal'
+  }
   const requested = body?.mode || url.searchParams.get('mode') || 'public'
-  if (requested === 'internal' && isLoopback(req) && config.mode === 'internal') return 'internal'
+  if (requested === 'internal' && isLoopback(req) && config.mode === 'internal') {
+    return 'internal'
+  }
   return 'public'
 }
 
-async function neo4jReady() {
-  if (!driver) return false
-  try {
-    await withTimeout(driver.verifyConnectivity(), 2000, 'neo4j')
-    return true
-  } catch {
-    return false
+async function graphStatus() {
+  return probeGraphBackend({ config, driver, synthetic })
+}
+
+async function requireGraphOnline() {
+  const status = await graphStatus()
+  if (!status.online && config.graphBackend !== 'synthetic') {
+    throw graphOfflineError(`${config.graphBackend} is offline`)
   }
+  return status
+}
+
+async function executeGraphRag(req, url, body) {
+  const mode = requestMode(req, url, body)
+  const keys = await resolveProviderKeys(config)
+  const status = publicProviderStatus(keys)
+  const provider = body.provider || defaultProviderId(status)
+  selectProvider(provider, status)
+  tokenLimiter.check(estimateTokens(body.question || '') + clampMaxTokens(body.maxTokens, config.maxOutputTokens))
+  await requireGraphOnline()
+  const live = (await graphStatus()).neo4j
+  const demo = body.demo === true || mode !== 'internal' || config.graphBackend === 'synthetic' || !live
+  return runGraphRagTrace({
+    question: String(body.question || ''),
+    provider,
+    mode,
+    driver,
+    allowlist,
+    synthetic,
+    keys,
+    status,
+    config,
+    maxTokens: clampMaxTokens(body.maxTokens, config.maxOutputTokens),
+    useSynthetic: demo,
+  })
 }
 
 const server = http.createServer(async (req, res) => {
@@ -120,14 +168,21 @@ const server = http.createServer(async (req, res) => {
     }
     limiter.check(clientIp(req))
     const url = new URL(req.url, 'http://127.0.0.1')
-    const live = await neo4jReady()
+    if (url.pathname !== '/health') {
+      await assertRequestJwt(req, config)
+    }
+    const liveStatus = await graphStatus()
+    const live = liveStatus.neo4j
 
     if (req.method === 'GET' && url.pathname === '/health') {
       send(req, res, 200, {
         ok: true,
-        bind: '127.0.0.1',
+        bind: bindHost,
         neo4j: live,
         mode: config.mode,
+        runtime: config.runtime,
+        graphBackend: config.graphBackend,
+        graphOnline: liveStatus.online,
       })
       return
     }
@@ -142,9 +197,9 @@ const server = http.createServer(async (req, res) => {
         OntologyNode: 'Base label for catalog entities in the local graph.',
       }
       if (mode === 'internal') {
-        const live = await loadLiveGlossaryTerm(label)
-        if (live.ok && live.definition) {
-          send(req, res, 200, live)
+        const liveTerm = await loadLiveGlossaryTerm(label)
+        if (liveTerm.ok && liveTerm.definition) {
+          send(req, res, 200, liveTerm)
           return
         }
       }
@@ -171,7 +226,56 @@ const server = http.createServer(async (req, res) => {
       return
     }
 
+    if (req.method === 'GET' && url.pathname === '/search') {
+      await requireGraphOnline()
+      const mode = requestMode(req, url, {})
+      const q = url.searchParams.get('q') || ''
+      const graph =
+        config.graphBackend === 'synthetic'
+          ? synthetic
+          : await searchBackendGraph({
+              config,
+              driver,
+              synthetic,
+              allowlist,
+              query: { q, mode, demo: false, limit: 40 },
+            })
+      const result = await runSearch({
+        config,
+        graph,
+        q,
+        mode,
+      })
+      send(req, res, 200, result)
+      return
+    }
+
+    if (req.method === 'GET' && url.pathname === '/search/index') {
+      await requireGraphOnline()
+      const mode = requestMode(req, url, {})
+      const graph =
+        config.graphBackend === 'synthetic'
+          ? synthetic
+          : await searchBackendGraph({
+              config,
+              driver,
+              synthetic,
+              allowlist,
+              query: { q: '', mode, demo: false, limit: 40 },
+            })
+      const index = assertIndexFitsFreeTier(buildLocalIndex(graph, mode), config.searchIndexMaxBytes)
+      send(req, res, 200, {
+        bytes: index.bytes,
+        maxBytes: index.maxBytes,
+        withinFreeTier: index.withinFreeTier,
+        documents: index.documents.length,
+        sku: 'Azure AI Search Free',
+      })
+      return
+    }
+
     if (req.method === 'GET' && url.pathname === '/graph/search') {
+      await requireGraphOnline()
       const mode = requestMode(req, url, {})
       const q = url.searchParams.get('q') || ''
       const label = assertFilterValue(url.searchParams.get('label') || '', allowlist.labels, 'Label')
@@ -185,10 +289,26 @@ const server = http.createServer(async (req, res) => {
         allowlist.source_databases,
         'Source database',
       )
-      const demo = url.searchParams.get('demo') === '1' || mode !== 'internal' || !live
-      const graph = demo
-        ? searchSynthetic(synthetic, { q, label, predicate, sourceDb, mode })
-        : await searchGraph(driver, allowlist, { q, label, predicate, sourceDb, mode, limit: 40 })
+      const demo =
+        url.searchParams.get('demo') === '1' ||
+        mode !== 'internal' ||
+        config.graphBackend === 'synthetic' ||
+        !live
+      const graph = demo && config.graphBackend !== 'pc-kg-api'
+        ? await searchBackendGraph({
+            config: { ...config, graphBackend: 'synthetic' },
+            driver,
+            synthetic,
+            allowlist,
+            query: { q, label, predicate, sourceDb, mode, demo: true },
+          })
+        : await searchBackendGraph({
+            config,
+            driver,
+            synthetic,
+            allowlist,
+            query: { q, label, predicate, sourceDb, mode, demo, limit: 40 },
+          })
       send(req, res, 200, {
         ...filterGraph(graph, mode),
         demo,
@@ -200,6 +320,7 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/graph/expand') {
+      await requireGraphOnline()
       const mode = requestMode(req, url, {})
       const nodeId = url.searchParams.get('nodeId') || ''
       const hops = Number(url.searchParams.get('hops') || 1)
@@ -208,10 +329,26 @@ const server = http.createServer(async (req, res) => {
         allowlist.predicates,
         'Predicate',
       )
-      const demo = url.searchParams.get('demo') === '1' || mode !== 'internal' || !live
-      const graph = demo
-        ? expandSynthetic(synthetic, { nodeId, hops, predicate, mode })
-        : await expandGraph(driver, allowlist, { nodeId, hops, predicate, mode, limit: 80 })
+      const demo =
+        url.searchParams.get('demo') === '1' ||
+        mode !== 'internal' ||
+        config.graphBackend === 'synthetic' ||
+        !live
+      const graph = demo && config.graphBackend !== 'pc-kg-api'
+        ? await expandBackendGraph({
+            config: { ...config, graphBackend: 'synthetic' },
+            driver,
+            synthetic,
+            allowlist,
+            query: { nodeId, hops, predicate, mode, demo: true },
+          })
+        : await expandBackendGraph({
+            config,
+            driver,
+            synthetic,
+            allowlist,
+            query: { nodeId, hops, predicate, mode, demo, limit: 80 },
+          })
       send(req, res, 200, { ...filterGraph(graph, mode), demo })
       return
     }
@@ -272,25 +409,60 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'POST' && url.pathname === '/graphrag') {
       const body = await readBody(req, config.promptCharCap + 500)
-      const mode = requestMode(req, url, body)
-      const keys = await resolveProviderKeys(config)
-      const status = publicProviderStatus(keys)
-      selectProvider(body.provider || defaultProviderId(status), status)
-      const demo = body.demo === true || mode !== 'internal' || !live
-      const trace = await runGraphRagTrace({
-        question: String(body.question || ''),
-        provider: body.provider || 'qwen',
-        mode,
-        driver,
-        allowlist,
-        synthetic,
-        keys,
-        status,
-        config,
-        maxTokens: clampMaxTokens(body.maxTokens, config.maxOutputTokens),
-        useSynthetic: demo,
-      })
+      const trace = await withTimeout(executeGraphRag(req, url, body), config.requestTimeoutMs, 'graphrag')
       send(req, res, 200, trace)
+      return
+    }
+
+    if (req.method === 'POST' && url.pathname === '/graphrag/jobs') {
+      const body = await readBody(req, config.promptCharCap + 500)
+      const id = randomUUID()
+      jobs.set(id, { id, status: 'running', createdAt: Date.now() })
+      executeGraphRag(req, url, body)
+        .then((trace) => {
+          jobs.set(id, { id, status: 'done', trace, createdAt: Date.now() })
+        })
+        .catch((err) => {
+          jobs.set(id, {
+            id,
+            status: 'error',
+            error: err.message,
+            failClosed: Boolean(err.failClosed),
+            createdAt: Date.now(),
+          })
+        })
+      send(req, res, 202, { id, status: 'running', poll: `/graphrag/jobs/${id}` })
+      return
+    }
+
+    if (req.method === 'GET' && url.pathname.startsWith('/graphrag/jobs/')) {
+      const id = url.pathname.slice('/graphrag/jobs/'.length)
+      const job = jobs.get(id)
+      if (!job) {
+        send(req, res, 404, { error: 'Not found' })
+        return
+      }
+      send(req, res, job.status === 'error' ? 503 : 200, job)
+      return
+    }
+
+    if (req.method === 'POST' && url.pathname === '/graphrag/stream') {
+      const body = await readBody(req, config.promptCharCap + 500)
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-store',
+        Connection: 'keep-alive',
+      })
+      res.write(`event: start\ndata: ${JSON.stringify({ ok: true })}\n\n`)
+      try {
+        const trace = await executeGraphRag(req, url, body)
+        res.write(`event: trace\ndata: ${JSON.stringify(trace)}\n\n`)
+      } catch (err) {
+        res.write(
+          `event: error\ndata: ${JSON.stringify({ error: err.message, failClosed: Boolean(err.failClosed) })}\n\n`,
+        )
+      }
+      res.end()
       return
     }
 
@@ -303,6 +475,6 @@ const server = http.createServer(async (req, res) => {
   }
 })
 
-server.listen(config.port, '127.0.0.1', () => {
-  process.stdout.write(`kg-api listening on 127.0.0.1:${config.port}\n`)
+server.listen(config.port, bindHost, () => {
+  process.stdout.write(`kg-api listening on ${bindHost}:${config.port}\n`)
 })

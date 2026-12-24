@@ -9,7 +9,7 @@
     "preview": "vite preview",
     "lint": "node scripts/lint.mjs",
     "test": "node --test scripts/modern-web-guidance-test.mjs",
-    "test:kg": "node --test kg-api/test/cypher-guard.test.js kg-api/test/export-filter.test.js kg-api/test/caps.test.js kg-api/test/providers.test.js kg-api/test/eval-reports.test.js kg-api/test/openmetadata.test.js kg-api/test/eval-card.test.js",
+    "test:kg": "node --test kg-api/test/cypher-guard.test.js kg-api/test/export-filter.test.js kg-api/test/caps.test.js kg-api/test/providers.test.js kg-api/test/eval-reports.test.js kg-api/test/openmetadata.test.js kg-api/test/eval-card.test.js kg-api/test/azure-showcase.test.js",
     "test:sync": "node --test scripts/sync-architecture.test.mjs",
     "sync:architecture": "node scripts/sync-architecture.mjs"
   },
