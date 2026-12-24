@@ -2,6 +2,8 @@
 
 Held tunnel PR stays behind `kg_api_azure_enabled=false`. This note does not create a tunnel, Access app, DNS record, or service token.
 
+Michael decided on 24 Dec 2026 at 12:50 AM ET that this path serves real household and platform data. HOUSEHOLD_HEALTH is the only synthetic dataset exception, and it is unrelated to Azure GraphRAG showcase data.
+
 ## Origin
 
 - Bind: `127.0.0.1`
@@ -9,6 +11,16 @@ Held tunnel PR stays behind `kg_api_azure_enabled=false`. This note does not cre
 - Origin: `http://127.0.0.1:8787`
 - Health: `GET /health`
 - `/healthz` is not a kg-api path
+- Do not point the tunnel at `0.0.0.0:8787`. Another Node process also listens there
+
+## Data and guards
+
+- Real household and platform graph rows from the PC kg-api
+- Read-only. Cypher validate does not run writes
+- No secrets in the tunnel config, git, or logs
+- Entra on the Azure caller. Cloudflare Access service token on this origin
+- Nothing public. No unauthenticated route
+- HOUSEHOLD_HEALTH stays synthetic and is excluded from this showcase path
 
 ## Access allow list
 

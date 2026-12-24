@@ -91,7 +91,7 @@ All responses are JSON. Errors use:
 
 Query: `q`, `label`, `predicate`, `sourceDb`, `mode` (`public` or `internal`), `demo` (`1` or `0`).
 
-Internal mode is accepted only from loopback. Public mode returns synthetic demo rows while no live node is export-eligible.
+On the PC explorer, internal mode is accepted only from loopback. Public mode returns synthetic demo rows while no live node is export-eligible. The Azure showcase path is separate: it uses real household and platform rows, drops HOUSEHOLD_HEALTH, and requires Entra.
 
 ```json
 {
@@ -198,6 +198,6 @@ If a GraphRAG call may exceed the APIM Consumption 30 s cap, use `POST /graphrag
 
 ## Graph backend
 
-PC default: local Neo4j. Azure container default: synthetic fixture graph. `pc-kg-api` calls the PC through the on-demand Access path and returns `{ "error": "graph backend offline", "failClosed": true }` when that path is down.
+PC default: local Neo4j. Azure container default: `pc-kg-api`, which reads real household and platform rows through the on-demand Access path. HOUSEHOLD_HEALTH stays synthetic and is dropped from the Azure showcase path. The Azure path returns `{ "error": "graph backend offline", "failClosed": true }` when that path is down. It does not fall back to the synthetic fixture graph. Entra JWT is required on the Azure container.
 
 See `docs/courtland-kg-api-azure-interface.md`.

@@ -4,6 +4,28 @@ import { withTimeout } from './caps.js'
 
 export const GRAPH_BACKENDS = ['synthetic', 'local-neo4j', 'pc-kg-api']
 
+const HEALTH_LABELS = new Set([
+  'HealthPatient',
+  'HealthEncounter',
+  'HealthCondition',
+  'HealthObservation',
+  'HealthCoverage',
+])
+
+export function withoutHouseholdHealth(graph) {
+  const nodes = (graph?.nodes || []).filter(
+    (node) => node.source_database !== 'HOUSEHOLD_HEALTH' && !HEALTH_LABELS.has(node.label),
+  )
+  const ids = new Set(nodes.map((node) => node.node_id))
+  const edges = (graph?.edges || []).filter(
+    (edge) =>
+      ids.has(edge.start_node_id) &&
+      ids.has(edge.end_node_id) &&
+      edge.source_database !== 'HOUSEHOLD_HEALTH',
+  )
+  return { ...graph, nodes, edges }
+}
+
 export function graphOfflineError(detail) {
   const err = new Error('graph backend offline')
   err.status = 503
@@ -90,9 +112,9 @@ export async function searchBackendGraph({
     if (query.label) params.set('label', query.label)
     if (query.predicate) params.set('predicate', query.predicate)
     if (query.sourceDb) params.set('sourceDb', query.sourceDb)
-    params.set('mode', query.mode || 'public')
+    params.set('mode', query.mode || 'internal')
     if (query.demo) params.set('demo', '1')
-    return pcFetch(config, `graph/search?${params}`)
+    return withoutHouseholdHealth(await pcFetch(config, `graph/search?${params}`))
   }
   if (!driver) throw graphOfflineError('local Neo4j is offline')
   return searchGraph(driver, allowlist, query)
@@ -114,9 +136,9 @@ export async function expandBackendGraph({
     params.set('nodeId', query.nodeId || '')
     params.set('hops', String(query.hops || 1))
     if (query.predicate) params.set('predicate', query.predicate)
-    params.set('mode', query.mode || 'public')
+    params.set('mode', query.mode || 'internal')
     if (query.demo) params.set('demo', '1')
-    return pcFetch(config, `graph/expand?${params}`)
+    return withoutHouseholdHealth(await pcFetch(config, `graph/expand?${params}`))
   }
   if (!driver) throw graphOfflineError('local Neo4j is offline')
   return expandGraph(driver, allowlist, query)

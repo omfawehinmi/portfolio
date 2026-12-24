@@ -166,7 +166,7 @@ export async function runGraphRagTrace({
   })
 
   const searchStart = now()
-  const search = await runSearch({ config, graph: synthetic, q: question, mode })
+  const search = await runSearch({ config, graph: subgraph, q: question, mode })
   steps.push({
     step: 'search_hits',
     ms: now() - searchStart,

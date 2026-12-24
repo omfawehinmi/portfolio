@@ -111,8 +111,13 @@ function isLoopback(req) {
 }
 
 function requestMode(req, url, body) {
+  // Azure showcase is Entra-only and returns real household/platform graph rows.
+  // HOUSEHOLD_HEALTH stays synthetic and is stripped on this path.
+  if (config.runtime === 'container') {
+    return 'internal'
+  }
   const requested = body?.mode || url.searchParams.get('mode') || 'public'
-  if (requested === 'internal' && isLoopback(req) && config.mode === 'internal' && config.runtime !== 'container') {
+  if (requested === 'internal' && isLoopback(req) && config.mode === 'internal') {
     return 'internal'
   }
   return 'public'
@@ -222,11 +227,23 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/search') {
+      await requireGraphOnline()
       const mode = requestMode(req, url, {})
+      const q = url.searchParams.get('q') || ''
+      const graph =
+        config.graphBackend === 'synthetic'
+          ? synthetic
+          : await searchBackendGraph({
+              config,
+              driver,
+              synthetic,
+              allowlist,
+              query: { q, mode, demo: false, limit: 40 },
+            })
       const result = await runSearch({
         config,
-        graph: synthetic,
-        q: url.searchParams.get('q') || '',
+        graph,
+        q,
         mode,
       })
       send(req, res, 200, result)
@@ -234,7 +251,19 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (req.method === 'GET' && url.pathname === '/search/index') {
-      const index = assertIndexFitsFreeTier(buildLocalIndex(synthetic, 'public'), config.searchIndexMaxBytes)
+      await requireGraphOnline()
+      const mode = requestMode(req, url, {})
+      const graph =
+        config.graphBackend === 'synthetic'
+          ? synthetic
+          : await searchBackendGraph({
+              config,
+              driver,
+              synthetic,
+              allowlist,
+              query: { q: '', mode, demo: false, limit: 40 },
+            })
+      const index = assertIndexFitsFreeTier(buildLocalIndex(graph, mode), config.searchIndexMaxBytes)
       send(req, res, 200, {
         bytes: index.bytes,
         maxBytes: index.maxBytes,
