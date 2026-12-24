@@ -123,6 +123,8 @@
 @media (max-width: 640px) {
   .kg-entity h1 { font-size: 21px; }
   .kg-main { padding: 12px; }
+  .kg-tabs { gap: 0; }
+  .kg-tabs button { padding: 0 4px; font-size: 12px; }
   .kg-topbar { margin: -12px -12px 12px; width: calc(100% + 24px); }
   .kg-dl div { grid-template-columns: 1fr; }
   .kg-table { display: block; overflow-x: auto; }

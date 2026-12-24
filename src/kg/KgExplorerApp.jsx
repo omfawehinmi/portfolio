@@ -587,7 +587,7 @@ export default function KgExplorerApp() {
             {(rail === 'glossary' || tab === 'Glossary') && rail !== 'eval' && rail !== 'settings' && rail !== 'graphrag' && rail !== 'lineage' ? (
               <>
                 <p className="kg-muted">{glossary.glossary || 'Business glossary'} · Domain {domainLabel(selectedNode?.source_database)}</p>
-                <h2>{glossary.term || classLabel(selectedNode?.label)}</h2>
+                <h2>{classLabel(selectedNode?.label)}</h2>
                 <article className="kg-card">
                   <h3>Description</h3>
                   {glossaryState === 'loading' ? <div className="kg-skel" /> : null}
