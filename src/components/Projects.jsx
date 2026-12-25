@@ -5,10 +5,20 @@ import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
+import KgExplorerModal from '../kg/KgExplorerModal.jsx'
+import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
+
+// Card E Transfer Learning stays reserved and is not rendered.
+// Card F Azure GraphRAG stays off this public branch until the Azure build works.
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
-  { id: 'lead', label: 'Household Snowflake + MCP' },
+  { id: 'openmetadata', label: 'OpenMetadata · glossary' },
+  { id: 'knowledge', label: 'Knowledge Graph' },
+  { id: 'graphrag', label: 'GraphRAG' },
+  { id: 'chatui', label: 'Chat UI' },
+  { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
   { id: 'airflow', label: 'Airflow DAGs' },
@@ -32,6 +42,10 @@ const KICKERS = {
   security: 'Roles · warehouses · cost',
   infra: 'Network · identity · secrets',
   grokbot: 'Agents per MCP server',
+  openmetadata: 'Glossary · catalog · lineage',
+  knowledge: 'Ontology · Neo4j · GraphRAG',
+  graphrag: 'Questions · retrieval · trace',
+  chatui: 'Ask · trace · model switch',
 }
 
 const OPEN_ALIASES = {
@@ -46,6 +60,10 @@ const OPEN_ALIASES = {
   security: 'security',
   infra: 'infra',
   grokbot: 'grokbot',
+  openmetadata: 'openmetadata',
+  knowledge: 'knowledge',
+  graphrag: 'graphrag',
+  chatui: 'chatui',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -94,9 +112,10 @@ function useRailVisible() {
 
 const COLLAPSE_CHARS = 160
 
-function FoldBody({ project, className = '', lines = 3, expandedExtra = null }) {
+function FoldBody({ project, className = '', lines = 3, expandedExtra = null, more = '', moreId = '', action = null }) {
   const text = project?.outcome || ''
-  const canCollapse = text.length > COLLAPSE_CHARS || Boolean(expandedExtra)
+  const extra = expandedExtra || (more ? <p className="project-tile__outcome bx-body">{more}</p> : null)
+  const canCollapse = text.length > COLLAPSE_CHARS || Boolean(extra)
   const [open, setOpen] = useState(false)
 
   return (
@@ -109,22 +128,28 @@ function FoldBody({ project, className = '', lines = 3, expandedExtra = null }) 
       >
         {text}
       </p>
-      {canCollapse && open && expandedExtra ? (
-        <div className="bx-fold-extra">{expandedExtra}</div>
+      {moreId ? (
+        <div className="bx-fold-extra" id={moreId} hidden={!open || !extra}>{extra}</div>
       ) : null}
-      {canCollapse ? (
-        <button
-          type="button"
-          className="bx-moretoggle"
-          aria-expanded={open}
-          onClick={(event) => {
-            event.preventDefault()
-            event.stopPropagation()
-            setOpen((value) => !value)
-          }}
-        >
-          {open ? 'Show less' : 'Show more'}
-        </button>
+      {canCollapse || action ? (
+        <div className="bx-fold-actions">
+          {canCollapse ? (
+            <button
+              type="button"
+              className="bx-moretoggle"
+              aria-expanded={open}
+              aria-controls={moreId || undefined}
+              onClick={(event) => {
+                event.preventDefault()
+                event.stopPropagation()
+                setOpen((value) => !value)
+              }}
+            >
+              {open ? 'Show less' : 'Show more'}
+            </button>
+          ) : null}
+          {action}
+        </div>
       ) : null}
     </div>
   )
@@ -217,17 +242,7 @@ function DesignChoices({ title, choices }) {
 function tileHandlers(expanded, id, onOpen) {
   if (expanded) return {}
   return {
-    role: 'button',
-    tabIndex: 0,
-    'aria-expanded': false,
     onClick: () => onOpen(id),
-    onKeyDown: (event) => {
-      if (event.target !== event.currentTarget) return
-      if (event.key === 'Enter' || event.key === ' ') {
-        event.preventDefault()
-        onOpen(id)
-      }
-    },
   }
 }
 
@@ -290,32 +305,34 @@ function ProjectsJumpRail({ items, activeId }) {
 
 function LeadTile({ tall }) {
   const L = COPY.lead
+  const [query, setQuery] = useState('')
   return (
     <article id="project-lead" className="bx-tile bx-lead bx-tile--hero" data-testid="project-tile">
       <div className="bx-leadtop">
         <div>
-          <p className="bx-kicker">Lead project</p>
           <h3 className="bx-h1">{L.title}</h3>
           {L.subhead ? <p className="bx-subhead">{L.subhead}</p> : null}
         </div>
       </div>
+      <CardSearch id="search-lead" label={SEARCH_LABELS.lead} value={query} onChange={setQuery} />
       <div className="bx-leadbody">
         <div className="bx-leadtext">
           <StatStrip stats={L.stats} />
-          <FoldBody project={{ outcome: L.intro }} lines={3} />
+          <FoldBody project={{ outcome: L.intro }} lines={3} moreId="project-lead-more" />
         </div>
         <figure className="bx-fig bx-leadfig">
-          <ArchitectureDiagram kind="lead" tall={tall} inst="tile" />
+          <ArchitectureDiagram kind="lead" tall={tall} inst="tile" query={query} />
         </figure>
       </div>
     </article>
   )
 }
 
-function ShipPathChips({ value, onChange }) {
+function ShipPathChips({ value, onChange, query = '' }) {
+  const platforms = DIAG.workflow.platforms.filter((p) => matchesQuery(`${p.label} ${p.path} ${p.summary}`, query))
   return (
     <div className="bx-shipchips" role="tablist" aria-label="Release path by platform">
-      {DIAG.workflow.platforms.map((p) => (
+      {platforms.map((p) => (
         <button
           key={p.id}
           type="button"
@@ -335,27 +352,36 @@ function ShipPathChips({ value, onChange }) {
   )
 }
 
-function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false }) {
+function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query = '' }) {
   const variant = tile.id === 'workflow' ? ship : tile.id === 'domains' ? dbId : null
   return (
     <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--lanes' : ''}`}>
-      {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} /> : null}
-      {tile.id === 'mcp' ? <McpMatrix /> : <ArchitectureDiagram kind={tile.id} tall={tall} inst={inst} variant={variant} />}
+      {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} query={query} /> : null}
+      {tile.id === 'mcp' ? (
+        <McpMatrix query={query} />
+      ) : (
+        <ArchitectureDiagram kind={tile.id} tall={tall} inst={inst} variant={variant} query={query} />
+      )}
     </figure>
   )
 }
 
-function ArchitectureTile({ tile, onOpen, tall, expanded }) {
+function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
   const [ship, setShip] = useState(DIAG.workflow.platforms[0].id)
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
+  const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
+  const isChat = tile.id === 'chatui'
+  const databases = (tile.databases || []).filter((db) =>
+    matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => item.name).join(' ')}`, query),
+  )
   return (
     <article
       id={`project-${tile.id}`}
       className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
-      {...tileHandlers(expanded, tile.id, onOpen)}
+      {...(isChat ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
       <div className="bx-head">
         <div>
@@ -369,20 +395,49 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           onToggle={() => onOpen(expanded ? null : tile.id)}
         />
       </div>
+      <CardSearch
+        id={`search-${tile.id}`}
+        label={SEARCH_LABELS[tile.id] || 'Search this card'}
+        value={query}
+        onChange={setQuery}
+      />
       {expanded ? (
-        <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} />
+        <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} query={query} />
       ) : (
         <>
           {diagramFirst ? (
             <>
-              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} />
-              {tile.id === 'security' ? <RolesTable collapsed /> : null}
+              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+              {tile.id === 'security' ? <RolesTable collapsed query={query} /> : null}
             </>
           ) : null}
-          <FoldBody project={{ outcome: tile.body }} lines={isHero ? 4 : 3} />
-          {tile.id === 'domains' && tile.databases?.length ? (
+          <FoldBody
+            project={{ outcome: tile.lead || tile.body }}
+            lines={isHero ? 4 : 3}
+            more={tile.lead ? tile.body : ''}
+            moreId={`project-${tile.id}-more`}
+            action={
+              isChat ? (
+                <button
+                  type="button"
+                  className="bx-moretoggle bx-chat-cta"
+                  data-testid="chat-ui-open"
+                  aria-haspopup="dialog"
+                  aria-controls="kg-explorer-modal"
+                  onClick={(event) => {
+                    event.preventDefault()
+                    event.stopPropagation()
+                    onOpenChat(event.currentTarget)
+                  }}
+                >
+                  Open the chat
+                </button>
+              ) : null
+            }
+          />
+          {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
-              {tile.databases.map((db) => (
+              {databases.map((db) => (
                 <button
                   key={db.id}
                   type="button"
@@ -401,7 +456,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
             </div>
           ) : null}
           {diagramFirst ? null : (
-            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} />
+            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
         </>
       )}
@@ -424,11 +479,16 @@ function StatStrip({ stats }) {
   )
 }
 
-function RolesTable({ collapsed = false, previewGroups = 1 }) {
+function RolesTable({ collapsed = false, previewGroups = 1, query = '' }) {
   const [open, setOpen] = useState(false)
   const groups = DIAG.security.roles
+    .map((group) => ({
+      ...group,
+      items: group.items.filter(([role, use, wh]) => matchesQuery(`${group.group} ${role} ${use} ${wh}`, query)),
+    }))
+    .filter((group) => group.items.length)
   const total = groups.reduce((sum, g) => sum + g.items.length, 0)
-  const visible = collapsed && !open ? groups.slice(0, previewGroups) : groups
+  const visible = collapsed && !open && !query ? groups.slice(0, previewGroups) : groups
   return (
     <div className="bx-roles">
       <p className="bx-roles__label">All {total} Snowflake roles</p>
@@ -477,11 +537,12 @@ function RolesTable({ collapsed = false, previewGroups = 1 }) {
   )
 }
 
-function RowTable({ rows, collapsed = false, previewCount = 2 }) {
+function RowTable({ rows, collapsed = false, previewCount = 2, query = '' }) {
   const [open, setOpen] = useState(false)
-  if (!rows?.length) return null
-  const canCollapse = collapsed && rows.length > previewCount
-  const visible = canCollapse && !open ? rows.slice(0, previewCount) : rows
+  const filtered = (rows || []).filter((row) => matchesQuery(`${row.name} ${row.role} ${row.schedule || ''} ${row.status || ''}`, query))
+  if (!filtered.length) return query ? <p className="bx-card-search__empty">No matching entries.</p> : null
+  const canCollapse = collapsed && !query && filtered.length > previewCount
+  const visible = canCollapse && !open ? filtered.slice(0, previewCount) : filtered
   return (
     <div className="bx-rows">
       {visible.map((row) => (
@@ -510,8 +571,10 @@ function RowTable({ rows, collapsed = false, previewCount = 2 }) {
   )
 }
 
-function DomainsPanel({ tile, tall, dbId, setDbId }) {
-  const databases = tile.databases || []
+function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
+  const databases = (tile.databases || []).filter((db) =>
+    matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => `${item.name} ${item.note}`).join(' ')}`, query),
+  )
   const active = databases.find((db) => db.id === dbId) || databases[0]
   return (
     <div className="bx-panel-body bx-panel-body--erd">
@@ -531,28 +594,28 @@ function DomainsPanel({ tile, tall, dbId, setDbId }) {
         ))}
       </div>
       <figure className="bx-fig bx-fig-big bx-fig--erd">
-        <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} />
+        <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} query={query} />
       </figure>
     </div>
   )
 }
 
-function TilePanel({ tile, tall, ship, onShip, dbId, onDb }) {
-  if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} />
+function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
+  if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} query={query} />
   if (tile.id === 'workflow')
     return (
       <div className="bx-panel-body">
         <p>{tile.body}</p>
-        <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big />
-        <RowTable rows={tile.rows} />
+        <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big query={query} />
+        <RowTable rows={tile.rows} query={query} />
       </div>
     )
   return (
     <div className="bx-panel-body">
-      <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big />
-      {tile.id === 'security' ? <RolesTable /> : null}
+      <TileFigure tile={tile} tall={tall} inst="open" ship={ship} onShip={onShip} big query={query} />
+      {tile.id === 'security' ? <RolesTable query={query} /> : null}
       <p>{tile.body}</p>
-      <RowTable rows={tile.rows} />
+      <RowTable rows={tile.rows} query={query} />
     </div>
   )
 }
@@ -564,6 +627,33 @@ export default function Projects({ openId, onOpen }) {
   const railIds = PROJECT_RAIL.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
   const expandedId = open.kind === 'tile' ? open.tile.id : null
+  const [chatOpen, setChatOpen] = useState(false)
+  const chatTriggerRef = useRef(null)
+  const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
+  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+
+  const openChat = (trigger) => {
+    chatTriggerRef.current = trigger
+    setChatOpen(true)
+    if (window.location.hash !== '#kg-explorer') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#kg-explorer`)
+    }
+  }
+  const closeChat = () => {
+    setChatOpen(false)
+    if (window.location.hash === '#kg-explorer') {
+      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
+    }
+  }
+
+  useEffect(() => {
+    const syncHash = () => {
+      if (window.location.hash === '#kg-explorer') setChatOpen(true)
+    }
+    syncHash()
+    window.addEventListener('hashchange', syncHash)
+    return () => window.removeEventListener('hashchange', syncHash)
+  }, [])
 
   useEffect(() => {
     if (!expandedId) return
@@ -594,13 +684,32 @@ export default function Projects({ openId, onOpen }) {
         <div className="container bx">
           <p className="bx-intro">{COPY.section.intro}</p>
           <div className="bx-grid">
+            <p className="bx-kicker bx-layer">Ontology layer</p>
+            {ontologyTiles.map((tile) => (
+              <ArchitectureTile
+                key={tile.id}
+                tile={tile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === tile.id}
+                onOpenChat={openChat}
+              />
+            ))}
+            <div className="bx-layer-head">
+              <span className="bx-layer-rule" aria-hidden="true" />
+              <h3>Data Infrastructure</h3>
+              <p className="bx-layer-copy">
+                Workflows, pipelines, and the semantic layer that the ontology sits on. Snowflake holds the warehouse. Cortex Search and MCP stay in the stack.
+              </p>
+            </div>
             <LeadTile tall={tall} />
-            {COPY.tiles.map((tile) => (
+            {restTiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}
           </div>
         </div>
       </div>
+      <KgExplorerModal open={chatOpen} onClose={closeChat} returnFocusRef={chatTriggerRef} />
     </section>
   )
 }

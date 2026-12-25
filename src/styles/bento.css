@@ -76,13 +76,13 @@
     min-height: 1.6rem;
     padding: 0.2rem 0.2rem 0.2rem 0;
     margin-left: -1px;
-    color: var(--text-color);
+    color: var(--title-color);
     text-decoration: none;
     font-size: 0.7rem;
     font-weight: 500;
     letter-spacing: 0.01em;
     line-height: 1.15;
-    opacity: 0.72;
+    opacity: 1;
     transition: opacity 0.15s, color 0.15s;
   }
 
@@ -106,7 +106,7 @@
 
   .bx-rail__link.is-active {
     opacity: 1;
-    color: var(--first-color-alt, var(--first-color));
+    color: var(--link-color, #146f93);
     font-weight: 600;
   }
 
@@ -214,7 +214,7 @@ body:has(dialog.project-dialog[open]) .bx-rail {
   display: grid;
   place-items: center;
   background: var(--first-color-lighter);
-  color: #1689b5;
+  color: #0b1d36;
   font-size: 1.25rem;
   transition: background 0.2s, color 0.2s;
   border: 0;
@@ -306,11 +306,12 @@ p.bx-subhead {
 .bx-moretoggle {
   display: inline-flex;
   align-items: center;
+  min-height: 44px;
   margin-top: 0.45rem;
   padding: 0;
   border: 0;
   background: none;
-  color: var(--first-color-alt, #1689b5);
+  color: var(--link-color, #146f93);
   font: inherit;
   font-size: 0.82rem;
   font-weight: 600;
@@ -321,8 +322,9 @@ p.bx-subhead {
 
 .bx-moretoggle:hover,
 .bx-moretoggle:focus-visible {
-  color: var(--first-color);
-  outline: none;
+  color: var(--link-color-hover, #125f80);
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
 }
 
 .bx-tile--hero {
@@ -650,8 +652,12 @@ p.bx-subhead {
   .bx-t-pipes,
   .bx-t-grokbot,
   .bx-t-infra,
-  .bx-t-security {
-    grid-column: span 6;
+  .bx-t-security,
+  .bx-t-openmetadata,
+  .bx-t-knowledge,
+  .bx-t-graphrag,
+  .bx-t-chatui {
+    grid-column: span 12;
   }
 
   .bx-grid > .bx-t-security:not(.is-expanded) {
@@ -1250,7 +1256,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-weight: 600;
   white-space: nowrap;
   background: var(--first-color-lighter);
-  color: #1689b5;
+  color: #0b1d36;
   cursor: pointer;
   transition: background 0.2s, color 0.2s;
 }
@@ -1381,8 +1387,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-shipchip.is-active {
-  background: #12b76a;
-  border-color: #12b76a;
+  background: #0f7a4c;
+  border-color: #0f7a4c;
   color: #fff;
 }
 
@@ -1551,7 +1557,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-weight: 500;
   letter-spacing: 0;
   text-transform: none;
-  color: #98a2b3;
+  color: #5f6b76;
 }
 
 .bx-mcpm-table td {
@@ -1693,4 +1699,118 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   font-size: 0.62rem;
   color: #0f7a4c;
+}
+
+.bx-card-search {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin: 0.7rem 0 0.15rem;
+}
+
+.bx-card-search__label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.bx-card-search input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0 0.8rem;
+  border: 1px solid #7f8c99;
+  border-radius: 8px;
+  background: var(--container-color);
+  color: var(--title-color);
+  font: inherit;
+  font-size: 0.88rem;
+}
+
+.bx-card-search input:focus-visible {
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.bx-card-search__empty {
+  margin: 0.5rem 0 0;
+  color: var(--text-color);
+  font-size: 0.88rem;
+}
+
+.bx-arch .nd.is-dimmed {
+  opacity: 0.22;
+}
+
+.bx-arch .nd.is-match .nd-face rect,
+.bx-arch .nd.is-match .nd-face circle {
+  stroke: #12b76a;
+}
+
+.bx-layer {
+  grid-column: 1 / -1;
+  margin: 0.25rem 0 0;
+  text-align: center;
+}
+
+.bx-layer-head {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  margin: 1.1rem 0 0.15rem;
+}
+
+.bx-layer-rule {
+  display: block;
+  width: 1px;
+  height: 28px;
+  background: var(--text-color-light, #6a777c);
+}
+
+.bx-layer-head h3 {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+.bx-layer-copy {
+  margin: 0;
+  max-width: 42rem;
+  text-align: center;
+  color: var(--text-color);
+  font-size: 0.92rem;
+  line-height: 1.5;
+}
+
+.bx-fold-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 24px;
+}
+
+.bx-fold-actions .bx-moretoggle {
+  min-height: 44px;
+}
+
+.bx-chat-cta {
+  min-width: 95px;
+  min-height: 44px;
+  color: var(--link-color, #146f93);
+}
+
+.bx-chat-cta:hover,
+.bx-chat-cta:focus-visible {
+  color: var(--link-color-hover, #125f80);
+}
+
+.bx-t-graphrag .bx-fig svg,
+.bx-t-chatui .bx-fig svg,
+.bx-t-openmetadata .bx-fig svg,
+.bx-t-knowledge .bx-fig svg {
+  max-height: none;
 }

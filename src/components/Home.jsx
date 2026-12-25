@@ -1,6 +1,8 @@
 import { profile } from '../data/profile.js'
 import { publicUrl } from '../utils.js'
 import Icon from './ui/Icon.jsx'
+import LinkedInLogo from './ui/LinkedInLogo.jsx'
+import XLogo from './ui/XLogo.jsx'
 
 export default function Home() {
   return (
@@ -9,10 +11,10 @@ export default function Home() {
         <div className="home__content grid">
           <div className="home__social">
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="home__social-icon" aria-label="LinkedIn">
-              <Icon name="uil-linkedin-alt" />
+              <LinkedInLogo className="home__social-logo" />
             </a>
-            <a href={profile.github} target="_blank" rel="noreferrer" className="home__social-icon" aria-label="GitHub">
-              <Icon name="uil-github-alt" />
+            <a href={profile.x} target="_blank" rel="noreferrer" className="home__social-icon" aria-label="X">
+              <XLogo className="home__social-logo" />
             </a>
           </div>
 

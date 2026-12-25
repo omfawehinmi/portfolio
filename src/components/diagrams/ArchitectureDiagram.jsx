@@ -16,6 +16,8 @@ import {
   dSec,
   dWorkflow,
 } from './architectureSvg.js'
+import { cardCSvg, cardDSvg, cardLayout } from './cardFigures.js'
+import { cardASvg, cardBSvg } from './ontologyCards.js'
 
 const builders = {
   lead: (tall, inst) => dLead(DIAG, tall, inst),
@@ -32,6 +34,10 @@ const builders = {
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
+  openmetadata: (_tall, inst) => cardASvg(inst, cardLayout()),
+  knowledge: (_tall, inst) => cardBSvg(inst, cardLayout()),
+  graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
+  chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
 }
 
 export default function ArchitectureDiagram({
@@ -40,6 +46,7 @@ export default function ArchitectureDiagram({
   inst = 't',
   dbId = null,
   variant = null,
+  query = '',
 }) {
   const [markup, setMarkup] = useState('')
   const [pop, setPop] = useState(null)
@@ -61,8 +68,13 @@ export default function ArchitectureDiagram({
     } else {
       render()
     }
+    const onResize = () => {
+      if (kind === 'graphrag' || kind === 'chatui' || kind === 'openmetadata' || kind === 'knowledge') render()
+    }
+    window.addEventListener('resize', onResize)
     return () => {
       cancelled = true
+      window.removeEventListener('resize', onResize)
     }
   }, [kind, tall, inst, dbId, variant])
 
@@ -154,10 +166,28 @@ export default function ArchitectureDiagram({
     }
   }, [markup, kind])
 
+  useLayoutEffect(() => {
+    const host = hostRef.current
+    if (!host || !markup) return undefined
+    const svg = host.querySelector('svg.bx-arch')
+    if (!svg) return undefined
+    const needle = String(query || '').trim().toLowerCase()
+    svg.querySelectorAll('.nd').forEach((node) => {
+      const text = Array.from(node.querySelectorAll('text'))
+        .map((el) => el.textContent)
+        .join(' ')
+        .toLowerCase()
+      const hit = !needle || text.includes(needle)
+      node.classList.toggle('is-dimmed', Boolean(needle) && !hit)
+      node.classList.toggle('is-match', Boolean(needle) && hit)
+    })
+    return undefined
+  }, [markup, query])
+
   if (!markup) return null
   return (
     <div className="bx-svg-wrap">
-      <div className="bx-svg" ref={hostRef} dangerouslySetInnerHTML={{ __html: markup }} />
+      <div className="bx-svg" ref={hostRef} tabIndex={0} dangerouslySetInnerHTML={{ __html: markup }} />
       {pop ? (
         <div
           ref={popRef}

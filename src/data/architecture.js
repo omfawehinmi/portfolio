@@ -7,16 +7,19 @@
 
 export const COPY = {
   section: {
-    kicker: 'Snowflake, agents, and MCP as personal infrastructure',
+    kicker: 'Ontology on top, data infrastructure underneath',
     title: 'Built for life, not just the office',
     intro:
-      'The lead project is the household data platform I run on Snowflake. It has six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Assistant tools can only reach approved data, and every change takes a careful path from pull request to production. The tiles below show how changes ship, how data feeds land, how models and schedules run, how access and cost are controlled, and how agents connect.',
+      'The ontology layer comes first: a business glossary in OpenMetadata, a Neo4j knowledge graph, GraphRAG over that graph, and a chat UI to ask it questions. Underneath sits the data infrastructure: workflows and pipelines that land source feeds, model them, and publish a semantic layer the ontology can trust. Snowflake still holds the household warehouse, with six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Cortex Search still serves approved retrieval, and MCP still gates agent access. The tiles below show how those pipelines ship, how feeds land, how models and schedules run, how access and cost are controlled, and how agents connect through that ontology.',
   },
   lead: {
-    title: 'Household Snowflake Data Architecture and MCP',
+    title: 'Household Data Infrastructure, Semantic Layer, and MCP',
     oneLine:
-      '6 prod databases · 3 MCP servers · 22 Airflow DAG files · Monarch, Gmail, Drive, YouTube, Epic MyChart · Grokbot, Cursor and OpenAI chat history in AGENTIC_WORKFORCE · 15 semantic views · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
+      'OpenMetadata glossary · Neo4j graph · 15 semantic views · 6 prod Snowflake databases · 3 MCP servers · 22 Airflow DAG files · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
     tags: [
+      'OpenMetadata',
+      'Neo4j',
+      'Semantic layer',
       'Snowflake',
       'HOUSEHOLD_LEDGER',
       'AGENTIC_WORKFORCE',
@@ -37,9 +40,45 @@ export const COPY = {
       { n: '6', label: 'Cortex Search services' },
     ],
     intro:
-      'This is the household data platform I build and run on Snowflake. It has six production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. AUDIT holds add-only pipeline, security, CI/CD and app logs. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail and Google Drive feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
+      'This is the household data infrastructure I build and run: source feeds, Airflow workflows, dbt pipelines, a semantic layer, and the Snowflake warehouse those pipelines land in. OpenMetadata holds the glossary, Neo4j holds the knowledge graph, and GraphRAG reads that graph. Snowflake still has six production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. AUDIT holds add-only pipeline, security, CI/CD and app logs. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail and Google Drive feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
   },
   tiles: [
+    {
+      id: 'openmetadata',
+      n: '11',
+      title: 'OpenMetadata & Business Glossary',
+      svg: 'openmetadata',
+      body:
+        'OpenMetadata 2.1 is the governed metadata layer AI agents can trust. The example ontology classes and predicates form a business glossary across the synthetic catalog, and agents read it through governed read-only MCP access that can look up terms and definitions but never write changes. OpenMetadata 2.1 holds the governed metadata foundation. One business glossary holds terms for every class and relationship in the example ontology. Classes such as Example Studio, Example Show and Example Topic name the kinds of things in the data, and predicates such as hosts and tagged name how they relate. The glossary is organized across the synthetic catalog. Domains group related terms by business area, so the vocabulary is organized the way the catalog is. Agents reach the glossary through governed read-only MCP access. They can look up terms and definitions, and writes are denied, so an agent can read the metadata but never change it. With one governed glossary, a term has one definition that people and agents can look up, instead of separate meanings spread across queries and reports.',
+    },
+    {
+      id: 'knowledge',
+      n: '12',
+      title: 'Knowledge Graph',
+      svg: 'knowledge',
+      body:
+        'The example ontology tables are projected into a Neo4j property graph that runs locally and maps business terms and how they relate. Agents traverse those relationships across several hops to answer multi-hop questions, grounding GraphRAG retrieval in governed business meaning instead of loose text matches. The example ontology tables hold classes of business terms, such as Example Studio, Example Show and Example Topic, and predicates, such as hosts and tagged, that record how those terms relate. Those tables are synced into a Neo4j property graph that runs locally, where each term becomes a node and each predicate becomes an edge between nodes. Because the relationships are stored as edges, a question can move from one term to the next across several hops instead of stopping at a single table join. Multi-hop traversals return the connected terms along those paths, which helps answer questions that depend on how terms relate rather than on one record alone. The graph is built for this kind of connected question, and it is also meant to ground GraphRAG retrieval in governed business meaning instead of loose text matches.',
+    },
+    {
+      id: 'graphrag',
+      n: '13',
+      title: 'GraphRAG',
+      svg: 'graphrag',
+      lead:
+        'GraphRAG answers natural-language questions over my local Neo4j graph. A question goes in, templated Cypher retrieves a one hop subgraph, and the model answers only from those rows, with a four step retrieval trace. The model switch is built to choose between local Qwen, Grok and OpenAI, and local Qwen runs the answers today.',
+      body:
+        'A natural-language question goes into GraphRAG, which runs locally against my Neo4j graph. Templated Cypher finds the terms the question names, and retrieval expands them by one hop to gather a subgraph of nodes and edges. The result rows from that subgraph are passed to the model, which answers only from those rows, so the answer stays tied to what the graph holds. The retrieval trace records four timed steps: the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name. The model switch is built to choose between local Qwen, Grok and OpenAI, and local Qwen runs the answers today. Choosing a provider that is not set up stops with an error instead of quietly switching to another model. Every query is read-only: a write guard rejects changes to the graph, and only approved labels are queried.',
+    },
+    {
+      id: 'chatui',
+      n: '14',
+      title: 'Chat UI',
+      svg: 'chatui',
+      lead:
+        'The Chat UI is the Knowledge Graph Explorer, opened as an on-page pop-up. I type a question into the Ask the graph box, press Run trace, and read four trace cards from the retrieved subgraph to the model answer. I pick the model in the switch. It runs locally today, with local Qwen answering.',
+      body:
+        'The Chat UI gives the GraphRAG workflow a place to be used. The card opens the Knowledge Graph Explorer as an on-page pop-up, with no links out from the portfolio. In the Ask the graph box I type a natural-language question and press Run trace. While the trace runs, the Explorer shows its progress through the four steps. When it finishes, four trace cards show the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name, each with its timing. The model switch lets me pick the model before a run. It runs locally today, with local Qwen answering, and picking Grok or OpenAI, which are not set up, stops with a message instead of quietly switching models. Because every query is read-only, using the Chat UI never changes the graph.',
+    },
     {
       id: 'workflow',
       n: '2',
@@ -55,7 +94,7 @@ export const COPY = {
         { t: 'One morning load window', d: 'INGEST_WH wakes once at 07:15 ET for every feed and suspends when the window ends, instead of waking for each feed.' },
       ],
       n: '3',
-      title: 'Source feeds into Snowflake',
+      title: 'Source feeds into the data platform',
       svg: 'pipes',
       body:
         'Each feed lands in its own product database, not a shared dump. Morning ingest runs once at 07:15 ET on INGEST_WH. Monarch and email load every day. YouTube loads on Mondays and then starts the sync for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. Epic MyChart loads on Mondays in the same window. Monarch comes in through EAI_MONARCH. Every bank account is set to send a Gmail alert for each transaction; those emails come in through EAI_GMAIL, get classified, and are matched to transactions by reconcile_pending. drive_poll picks up new Google Drive documents at the same minute without waking a warehouse, then doc_extract reads the text with pypdf and local Tesseract instead of Cortex OCR. Chat history from Grokbot, Cursor and OpenAI lands in AGENTIC_WORKFORCE through a daily capture and a nightly chat backup. Epic MyChart SMART on FHIR R4 records land in HOUSEHOLD_HEALTH, whose database, schemas, roles and grants are managed in Terraform. Every feed follows the same shape: extract and land, transform with dbt, then test. There is no S3 or Snowpipe path; that design was dropped.',
@@ -75,15 +114,15 @@ export const COPY = {
     {
       id: 'dbt',
       n: '5',
-      title: 'dbt: layers and what starts them',
+      title: 'dbt: layers, semantic views, and what starts them',
       svg: 'dbt',
       body:
-        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds 59 models across staging, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
+        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds 59 models across staging, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS as the semantic layer that analysts, MCP tools, and the ontology read. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
     },
     {
       id: 'terraform',
       n: '6',
-      title: 'Terraform: Snowflake infrastructure and recovery',
+      title: 'Terraform: platform infrastructure and recovery',
       svg: 'terraform',
       body:
         'Terraform in infra/terraform/snowflake owns the shape of the Snowflake account: databases, schemas, roles and grants, warehouses, resource monitors and policies. That includes HOUSEHOLD_HEALTH in household_health.tf: the database, its schemas, roles and grants, and the RAW and CTRL tables that the Monday Epic MyChart load writes to. Procedures and tasks stay with the loaders that run them. Dev and prod share one state, so a single plan shows both. Every pull request runs static checks and a read-only plan, and a guard fails the job if the plan would delete or replace anything. Merging lands code only; a manual run on main re-plans, re-runs the guard and applies after my explicit go. A nightly plan opens an issue when the account drifts from the code. Recovery has three layers: the state lives in an S3 backend with versioning and a lock table, Snowflake Time Travel and UNDROP bring back dropped or changed objects, and every apply re-plans first, so a bad change is reverted by applying the previous code.',

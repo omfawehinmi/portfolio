@@ -1,0 +1,14 @@
+{
+  "baseline_run_id": "slice-1c-v1",
+  "directory": "synthetic://eval",
+  "runs": [
+    {
+      "run_id": "slice-1c-v1",
+      "run_date": "2026-12-23",
+      "model_label": "Qwen2.5 7B Instruct, base vs LoRA",
+      "slice": "1C",
+      "path": "eval-report.example.json",
+      "pinned_baseline": true
+    }
+  ]
+}

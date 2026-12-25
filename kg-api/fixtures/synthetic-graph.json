@@ -1,0 +1,102 @@
+{
+  "synthetic": true,
+  "notice": "Synthetic example graph for the public and static explorer. These names are invented.",
+  "nodes": [
+    {
+      "node_id": "syn-studio-1",
+      "label": "ExampleStudio",
+      "display_name": "Northwind Studio",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "PUBLIC_CANDIDATE",
+      "public_export_eligible": true,
+      "sensitivity_class": "PUBLIC_META"
+    },
+    {
+      "node_id": "syn-show-1",
+      "label": "ExampleShow",
+      "display_name": "Harbor Notes",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "PUBLIC_CANDIDATE",
+      "public_export_eligible": true,
+      "sensitivity_class": "PUBLIC_META"
+    },
+    {
+      "node_id": "syn-show-2",
+      "label": "ExampleShow",
+      "display_name": "Cedar Briefing",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "PUBLIC_CANDIDATE",
+      "public_export_eligible": true,
+      "sensitivity_class": "PUBLIC_META"
+    },
+    {
+      "node_id": "syn-topic-1",
+      "label": "ExampleTopic",
+      "display_name": "Local Graphs",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "PUBLIC_CANDIDATE",
+      "public_export_eligible": true,
+      "sensitivity_class": "PUBLIC_META"
+    },
+    {
+      "node_id": "syn-topic-2",
+      "label": "ExampleTopic",
+      "display_name": "Eval Cards",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "PUBLIC_CANDIDATE",
+      "public_export_eligible": true,
+      "sensitivity_class": "PUBLIC_META"
+    },
+    {
+      "node_id": "syn-internal-1",
+      "label": "ExampleShow",
+      "display_name": "Internal Draft Reel",
+      "source_database": "SYNTHETIC_DEMO",
+      "visibility_tier": "INTERNAL",
+      "public_export_eligible": false,
+      "sensitivity_class": "OPERATIONAL"
+    }
+  ],
+  "edges": [
+    {
+      "edge_id": "syn-e1",
+      "rel_type": "example_hosts",
+      "start_node_id": "syn-studio-1",
+      "end_node_id": "syn-show-1",
+      "source_database": "SYNTHETIC_DEMO",
+      "public_export_eligible": true
+    },
+    {
+      "edge_id": "syn-e2",
+      "rel_type": "example_hosts",
+      "start_node_id": "syn-studio-1",
+      "end_node_id": "syn-show-2",
+      "source_database": "SYNTHETIC_DEMO",
+      "public_export_eligible": true
+    },
+    {
+      "edge_id": "syn-e3",
+      "rel_type": "example_tagged",
+      "start_node_id": "syn-show-1",
+      "end_node_id": "syn-topic-1",
+      "source_database": "SYNTHETIC_DEMO",
+      "public_export_eligible": true
+    },
+    {
+      "edge_id": "syn-e4",
+      "rel_type": "example_tagged",
+      "start_node_id": "syn-show-2",
+      "end_node_id": "syn-topic-2",
+      "source_database": "SYNTHETIC_DEMO",
+      "public_export_eligible": true
+    },
+    {
+      "edge_id": "syn-e5",
+      "rel_type": "example_hosts",
+      "start_node_id": "syn-studio-1",
+      "end_node_id": "syn-internal-1",
+      "source_database": "SYNTHETIC_DEMO",
+      "public_export_eligible": false
+    }
+  ]
+}

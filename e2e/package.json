@@ -7,6 +7,7 @@
     "test:e2e": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-375 --project=chromium-768 --project=chromium-1280 --project=chromium-1440 nav.spec.js clickthrough.spec.js geometry.spec.js",
     "test:e2e:visual": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-375 --project=chromium-768 --project=chromium-1280 --project=chromium-1440 visual.spec.js",
     "test:e2e:a11y": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-375 --project=chromium-768 --project=chromium-1280 --project=chromium-1440 a11y.spec.js",
+    "test:e2e:kg": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-1440 --project=chromium-768 kg-explorer.spec.js",
     "test:e2e:geometry": "PLAYWRIGHT_GATE=1 playwright test --project=chromium-375 --project=chromium-768 --project=chromium-1280 --project=chromium-1440 geometry.spec.js"
   },
   "devDependencies": {

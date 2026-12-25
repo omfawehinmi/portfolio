@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://fawehinmi.io/schemas/eval-card.schema.json",
+  "title": "Versioned ontology eval card",
+  "oneOf": [
+    { "$ref": "#/$defs/slice1cV1" },
+    { "$ref": "#/$defs/multiTaskCard" }
+  ],
+  "$defs": {
+    "slice1cV1": {
+      "type": "object",
+      "required": ["slice", "handoff", "base_model", "metrics"],
+      "properties": {
+        "schema_version": { "const": "slice-1c-v1" },
+        "run_id": { "type": "string" },
+        "gold_set_version": { "type": "string" },
+        "slice": { "type": "string" },
+        "handoff": { "type": "string" },
+        "base_model": { "type": "string" },
+        "metrics": {
+          "type": "object",
+          "required": ["base", "lora"],
+          "properties": {
+            "base": { "$ref": "eval-report.schema.json#/$defs/metricBlock" },
+            "lora": { "$ref": "eval-report.schema.json#/$defs/metricBlock" }
+          }
+        }
+      }
+    },
+    "multiTaskCard": {
+      "type": "object",
+      "required": ["schema_version", "run_id", "gold_set_version", "tasks", "models", "scores", "examples"],
+      "properties": {
+        "schema_version": { "const": "1d-eval-card-v2" },
+        "run_id": { "type": "string" },
+        "run_date": { "type": "string" },
+        "gold_set_version": { "type": "string", "minLength": 1 },
+        "slice": { "type": "string" },
+        "tasks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "metrics"],
+            "properties": {
+              "id": { "enum": ["triple_extraction", "nl_to_cypher"] },
+              "label": { "type": "string" },
+              "metrics": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "precision",
+                    "recall",
+                    "f1",
+                    "ontology_validity",
+                    "execution_accuracy",
+                    "syntax_valid",
+                    "latency_ms",
+                    "tokens_per_sec",
+                    "allowlist_ok",
+                    "exact_match"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "models": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": ["id", "label"],
+            "properties": {
+              "id": { "enum": ["base_qwen", "base_kimi", "lora_qwen", "lora_kimi"] },
+              "label": { "type": "string" },
+              "optional": { "type": "boolean" }
+            }
+          }
+        },
+        "scores": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": { "type": ["number", "null"] }
+            }
+          }
+        },
+        "examples": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "required": ["kind", "task", "model", "prompt", "expected", "actual"],
+            "properties": {
+              "kind": { "enum": ["win", "failure"] },
+              "task": { "enum": ["triple_extraction", "nl_to_cypher"] },
+              "model": { "enum": ["base_qwen", "base_kimi", "lora_qwen", "lora_kimi"] },
+              "prompt": { "type": "string" },
+              "expected": { "type": "string" },
+              "actual": { "type": "string" }
+            }
+          }
+        }
+      }
+    }
+  }
+}
