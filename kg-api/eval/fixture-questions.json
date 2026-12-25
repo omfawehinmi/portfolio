@@ -1,0 +1,19 @@
+{
+  "note": "Synthetic eval scaffold. No household values.",
+  "questions": [
+    {
+      "id": "q1",
+      "question": "Which example studio hosts Northwind?",
+      "expected_node_ids": ["studio-1", "show-1"],
+      "vector_hits": [{ "node_id": "studio-1" }, { "node_id": "show-1" }, { "node_id": "topic-1" }],
+      "fulltext_hits": [{ "node_id": "show-1" }, { "node_id": "studio-1" }]
+    },
+    {
+      "id": "q2",
+      "question": "Which topic tags the example show?",
+      "expected_node_ids": ["topic-1"],
+      "vector_hits": [{ "node_id": "topic-1" }, { "node_id": "show-1" }],
+      "fulltext_hits": [{ "node_id": "topic-1" }]
+    }
+  ]
+}

@@ -34,6 +34,7 @@ jobs:
           npm ci --prefix kg-api
           npm run lint
           npm run test:kg
+          npm run eval:graphrag
           npm run build
       - name: Install Playwright
         working-directory: e2e

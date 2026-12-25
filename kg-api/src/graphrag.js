@@ -4,6 +4,9 @@ import { completeChat, selectProvider } from './providers.js'
 import { filterGraph } from './exportFilter.js'
 import { expandBackendGraph, graphOfflineError, searchBackendGraph } from './graphBackend.js'
 import { runSearch } from './aiSearch.js'
+import { hybridRetrieve } from './hybridRetrieve.js'
+import { fetchCortexPassages } from './cortexPassages.js'
+import { withoutSensitiveShowcase } from './showcaseAllowlist.js'
 
 function now() {
   return Date.now()
@@ -87,12 +90,28 @@ async function retrieveSubgraph({
     return subgraph
   }
 
-  if (config.graphBackend === 'local-neo4j' && !driver) {
-    throw graphOfflineError('local Neo4j is offline')
+  if ((config.graphBackend === 'local-neo4j' || config.graphBackend === 'azure-neo4j') && !driver) {
+    throw graphOfflineError('Neo4j is offline')
+  }
+
+  if (config.graphBackend === 'azure-neo4j') {
+    const retrieved = await hybridRetrieve({
+      driver,
+      allowlist,
+      config,
+      question,
+      hops: config.retrieveHops || 1,
+      mode,
+    })
+    return withoutSensitiveShowcase({
+      nodes: retrieved.nodes,
+      edges: retrieved.edges,
+      retrieval: retrieved,
+    })
   }
 
   let found = await searchBackendGraph({
-    config: { ...config, graphBackend: 'local-neo4j' },
+    config: { ...config, graphBackend: config.graphBackend === 'azure-neo4j' ? 'azure-neo4j' : 'local-neo4j' },
     driver,
     synthetic,
     allowlist,
@@ -157,21 +176,38 @@ export async function runGraphRagTrace({
     config,
     useSynthetic,
   })
-  subgraph = filterGraph(subgraph, mode)
+  subgraph = withoutSensitiveShowcase(filterGraph(subgraph, mode))
   steps.push({
     step: 'retrieved_subgraph',
     ms: now() - retrieveStart,
     nodes: subgraph.nodes,
     edges: subgraph.edges,
+    hops: subgraph.retrieval?.hops || 1,
+    vectorHits: subgraph.retrieval?.vectorHits ?? null,
+    fulltextHits: subgraph.retrieval?.fulltextHits ?? null,
   })
 
   const searchStart = now()
-  const search = await runSearch({ config, graph: subgraph, q: question, mode })
+  const search = subgraph.retrieval
+    ? {
+        backend: 'neo4j-hybrid-rrf',
+        hits: (subgraph.retrieval.ranked || subgraph.retrieval.fused || []).map((hit) => ({
+          node_id: hit.node_id,
+          score: hit.rerank_score || hit.rrf_score || hit.score || null,
+        })),
+      }
+    : await runSearch({ config, graph: subgraph, q: question, mode })
+  const cortex = await fetchCortexPassages({
+    config,
+    question,
+    nodeIds: subgraph.nodes.map((node) => node.node_id),
+  })
   steps.push({
     step: 'search_hits',
     ms: now() - searchStart,
     backend: search.backend,
     hits: search.hits,
+    cortexHits: cortex.hits,
     bytes: search.bytes || null,
     withinFreeTier: search.withinFreeTier ?? null,
   })

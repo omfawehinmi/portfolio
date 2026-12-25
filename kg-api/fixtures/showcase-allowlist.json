@@ -1,0 +1,43 @@
+{
+  "note": "Azure GraphRAG showcase allowlist. Non-sensitive content only. No masking pipeline.",
+  "allowed_ingest_folders": ["business_docs"],
+  "excluded_ingest_folders": [
+    "bank_statements",
+    "tax_returns",
+    "taxes_tolls",
+    "installment_loan_details",
+    "insurance_policies",
+    "mortgage_home_docs",
+    "identification_docs",
+    "immigration_docs",
+    "health_docs",
+    "consumer_credit_pdfs"
+  ],
+  "allowed_source_databases": [
+    "AGENTIC_WORKFORCE",
+    "MOONSHOTS",
+    "AUDIT",
+    "CONTROL",
+    "SYNTHETIC_DEMO"
+  ],
+  "excluded_source_databases": ["HOUSEHOLD_HEALTH", "HOUSEHOLD_LEDGER"],
+  "excluded_labels": [
+    "HealthPatient",
+    "HealthEncounter",
+    "HealthCondition",
+    "HealthObservation",
+    "HealthCoverage",
+    "LedgerInstitution",
+    "LedgerAccount",
+    "LedgerTransaction",
+    "LedgerCategory",
+    "LedgerMerchant",
+    "LedgerHolding",
+    "LedgerLoan",
+    "LedgerEntity",
+    "LedgerDocument",
+    "LedgerObligation",
+    "LedgerEmail",
+    "RecurringStream"
+  ]
+}
