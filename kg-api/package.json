@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "start": "node src/server.js",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "eval": "node eval/run_eval.js"
   },
   "dependencies": {
     "neo4j-driver": "^5.28.1"

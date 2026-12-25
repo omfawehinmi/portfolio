@@ -2,7 +2,7 @@ import { searchSynthetic, expandSynthetic } from './syntheticGraph.js'
 import { searchGraph, expandGraph } from './graphQueries.js'
 import { withTimeout } from './caps.js'
 
-export const GRAPH_BACKENDS = ['synthetic', 'local-neo4j', 'pc-kg-api']
+export const GRAPH_BACKENDS = ['synthetic', 'local-neo4j', 'azure-neo4j', 'pc-kg-api']
 
 const HEALTH_LABELS = new Set([
   'HealthPatient',
@@ -75,7 +75,7 @@ export async function probeGraphBackend({ config, driver, synthetic }) {
   if (backend === 'synthetic') {
     return { backend, online: Boolean(synthetic), neo4j: false }
   }
-  if (backend === 'local-neo4j') {
+  if (backend === 'local-neo4j' || backend === 'azure-neo4j') {
     if (!driver) return { backend, online: false, neo4j: false }
     try {
       await withTimeout(driver.verifyConnectivity(), 2000, 'neo4j')
@@ -116,7 +116,7 @@ export async function searchBackendGraph({
     if (query.demo) params.set('demo', '1')
     return withoutHouseholdHealth(await pcFetch(config, `graph/search?${params}`))
   }
-  if (!driver) throw graphOfflineError('local Neo4j is offline')
+  if (!driver) throw graphOfflineError('Neo4j is offline')
   return searchGraph(driver, allowlist, query)
 }
 
@@ -140,6 +140,6 @@ export async function expandBackendGraph({
     if (query.demo) params.set('demo', '1')
     return withoutHouseholdHealth(await pcFetch(config, `graph/expand?${params}`))
   }
-  if (!driver) throw graphOfflineError('local Neo4j is offline')
+  if (!driver) throw graphOfflineError('Neo4j is offline')
   return expandGraph(driver, allowlist, query)
 }
