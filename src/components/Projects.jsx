@@ -7,9 +7,10 @@ import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
+import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
-// Card F is the tile and copy only. The architecture figure stays empty until Michael confirms it.
+// Card F is the sibling tile with the two-lane reference architecture figure.
 const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui', 'graphragazure']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
@@ -18,6 +19,7 @@ const PROJECT_RAIL = [
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'graphrag', label: 'GraphRAG' },
   { id: 'chatui', label: 'Chat UI' },
+  { id: 'graphragazure', label: 'GraphRAG on Azure' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -113,7 +115,7 @@ function useRailVisible() {
 
 const COLLAPSE_CHARS = 160
 
-function FoldBody({ project, className = '', lines = 3, expandedExtra = null, more = '', moreId = '', action = null }) {
+function FoldBody({ project, className = '', lines = 3, expandedExtra = null, more = '', moreId = '', action = null, onOpenChange = null }) {
   const text = project?.outcome || ''
   const extra = expandedExtra || (more ? <p className="project-tile__outcome bx-body">{more}</p> : null)
   const canCollapse = text.length > COLLAPSE_CHARS || Boolean(extra)
@@ -143,7 +145,11 @@ function FoldBody({ project, className = '', lines = 3, expandedExtra = null, mo
               onClick={(event) => {
                 event.preventDefault()
                 event.stopPropagation()
-                setOpen((value) => !value)
+                setOpen((value) => {
+                  const next = !value
+                  onOpenChange?.(next)
+                  return next
+                })
               }}
             >
               {open ? 'Show less' : 'Show more'}
@@ -375,6 +381,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
   const isChat = tile.id === 'chatui'
   const isAzureCard = tile.id === 'graphragazure'
+  const [cardFOpen, setCardFOpen] = useState(false)
   const databases = (tile.databases || []).filter((db) =>
     matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => item.name).join(' ')}`, query),
   )
@@ -422,6 +429,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             lines={isHero ? 4 : 3}
             more={tile.lead ? tile.body : ''}
             moreId={`project-${tile.id}-more`}
+            onOpenChange={isAzureCard ? setCardFOpen : null}
             action={
               isChat ? (
                 <button
@@ -462,8 +470,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             </div>
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
-            // Card F diagram slot. Empty until Michael confirms the architecture. No placeholder figure.
-            <figure className="bx-fig bx-fig--pending" data-diagram-slot="card-f" hidden />
+            <GraphRagAzureDiagram large={cardFOpen} />
           ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}

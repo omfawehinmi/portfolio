@@ -275,7 +275,7 @@
   width: 100%;
   padding: 0 12px;
 }
-@media (max-width: 390px) {
+@media (max-width: 413px) {
   .kg-modal-body .kg-topbar {
     display: grid;
     grid-template-columns: 44px minmax(0, 1fr);

@@ -1812,16 +1812,11 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-graphrag .bx-fig svg,
 .bx-t-chatui .bx-fig svg,
 .bx-t-openmetadata .bx-fig svg,
-.bx-t-knowledge .bx-fig svg {
+.bx-t-knowledge .bx-fig svg,
+.bx-t-graphragazure .bx-fig svg {
   max-height: none;
 }
 
-.bx-t-graphragazure .bx-kicker,
-.bx-t-graphragazure .bx-h2,
-.bx-t-graphragazure .project-tile__outcome,
-.bx-t-graphragazure .bx-moretoggle {
-  font-size: max(0.72rem, 10.3px);
-}
 .bx-t-graphragazure .bx-h2 {
   font-size: max(1.15rem, 10.3px);
 }
@@ -1831,8 +1826,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-graphragazure .bx-moretoggle {
   font-size: max(0.82rem, 10.3px);
 }
-.bx-t-graphragazure .bx-fig--pending {
-  display: none;
+.bx-t-graphragazure .bx-fig figcaption {
+  font-size: max(0.8rem, 10.3px);
 }
 .bx-t-graphragazure {
   cursor: default;
