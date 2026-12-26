@@ -275,6 +275,36 @@
   width: 100%;
   padding: 0 12px;
 }
+@media (max-width: 390px) {
+  .kg-modal-body .kg-topbar {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr);
+    grid-template-areas:
+      "menu title"
+      "menu back";
+    column-gap: 8px;
+    row-gap: 2px;
+    align-items: center;
+    justify-content: stretch;
+    min-height: 56px;
+    height: auto;
+    padding: 8px 12px 8px 12px;
+  }
+  .kg-modal-body .kg-topbar .kg-menu {
+    grid-area: menu;
+    align-self: start;
+  }
+  .kg-modal-body .kg-topbar strong {
+    grid-area: title;
+    min-width: 0;
+  }
+  .kg-modal-body .kg-topbar .kg-text-btn,
+  .kg-modal-body .kg-topbar a {
+    grid-area: back;
+    white-space: nowrap;
+    justify-self: start;
+  }
+}
 @media (max-width: 480px) {
   .kg-chat__msg--user, .kg-chat__msg--bot { max-width: 100%; }
   .kg-chat__composer form { flex-wrap: wrap; }
