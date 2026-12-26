@@ -1,0 +1,12 @@
+---
+description: Use the portfolio DESIGN.md tokens before any UI edit
+alwaysApply: true
+---
+
+# Design
+
+Read `DESIGN.md` at the repo root before changing layout, color, type, or components.
+
+Use the existing tokens in `src/styles.css`: Poppins, `--hue-color: 250`, `--first-color`, `--title-color`, `--text-color`, `--body-color`, and `--container-color`.
+
+Keep new screens on the same light theme. Put machine identifiers in `<code>`. Do not invent a second palette.

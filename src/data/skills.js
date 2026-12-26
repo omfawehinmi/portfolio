@@ -61,7 +61,7 @@ export const skillGroups = [
   },
   {
     icon: 'uil-users-alt',
-    title: 'HRIS systems',
+    title: 'HRS (Human Resource Systems)',
     subtitle: 'Source systems I have wired myself',
     items: [
       'Workday',
@@ -71,12 +71,34 @@ export const skillGroups = [
       'Eightfold',
       'Visier',
       'One Model',
+      'Oracle HR',
+      'Microsoft Dynamics',
     ],
   },
   {
+    icon: 'uil-briefcase-alt',
+    title: 'CRMs',
+    subtitle: 'Customer systems and the APIs that feed the warehouse',
+    items: ['CRM APIs', 'Client portal'],
+  },
+  {
     icon: 'uil-brackets-curly',
-    title: 'Languages & ML',
+    title: 'Languages',
     subtitle: 'Used to ship, not just explore',
-    items: ['Python', 'SQL', 'R', 'JavaScript / React', 'DAX', 'TensorFlow', 'scikit-learn', 'GLM / SARIMAX'],
+    items: ['Python', 'SQL', 'R', 'JavaScript / React', 'DAX', 'C#', 'Flask'],
+  },
+  {
+    icon: 'uil-chart-line',
+    title: 'ML',
+    subtitle: 'Models that shipped, not just explored',
+    items: [
+      'TensorFlow',
+      'scikit-learn',
+      'PyTorch',
+      'GLM / SARIMAX',
+      'Statsmodels',
+      'CNN transfer learning',
+      'Model drift monitoring',
+    ],
   },
 ]

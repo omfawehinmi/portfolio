@@ -1,0 +1,388 @@
+{
+  "base": "http://127.0.0.1:5183",
+  "card": ".bx-t-orchestration",
+  "viewports": {
+    "390": {
+      "issues": [],
+      "metrics": {
+        "width": 382,
+        "height": 501.28125,
+        "words": 47,
+        "deadSpace": 0.1968388595846181,
+        "fonts": {
+          "title": "Poppins, sans-serif",
+          "body": "Poppins, sans-serif"
+        },
+        "colors": {
+          "title": "rgb(11, 29, 54)",
+          "body": "rgb(106, 119, 124)",
+          "cardBg": "rgb(255, 255, 255)"
+        },
+        "title": "Agent orchestration",
+        "body": "Open SKILL.md domain skills load on Cursor, Grok Bot, and other platforms. One desk label lookup in Snowflake returns the profile, rules, skills, roles, allowed and denied actions, and routines. Hard role limits stay in force. The repo stays the source, and Snowflake is kept in step.",
+        "tiles": [
+          {
+            "id": "project-openmetadata",
+            "h": 701.53125,
+            "w": 382,
+            "top": -3404.296875
+          },
+          {
+            "id": "project-knowledge",
+            "h": 937.25,
+            "w": 382,
+            "top": -2686.765625
+          },
+          {
+            "id": "project-graphrag",
+            "h": 1060.890625,
+            "w": 382,
+            "top": -1733.515625
+          },
+          {
+            "id": "project-chatui",
+            "h": 900.15625,
+            "w": 382,
+            "top": -656.625
+          },
+          {
+            "id": "project-orchestration",
+            "h": 501.28125,
+            "w": 382,
+            "top": 259.53125
+          },
+          {
+            "id": "project-lead",
+            "h": 942.8125,
+            "w": 382,
+            "top": 970.625
+          },
+          {
+            "id": "project-workflow",
+            "h": 809.09375,
+            "w": 382,
+            "top": 1929.4375
+          },
+          {
+            "id": "project-pipes",
+            "h": 609.78125,
+            "w": 382,
+            "top": 2754.53125
+          },
+          {
+            "id": "project-airflow",
+            "h": 1546.953125,
+            "w": 382,
+            "top": 3380.3125
+          },
+          {
+            "id": "project-dbt",
+            "h": 739.609375,
+            "w": 382,
+            "top": 4943.265625
+          },
+          {
+            "id": "project-terraform",
+            "h": 673.296875,
+            "w": 382,
+            "top": 5698.875
+          },
+          {
+            "id": "project-domains",
+            "h": 798.046875,
+            "w": 382,
+            "top": 6388.171875
+          },
+          {
+            "id": "project-mcp",
+            "h": 1766.328125,
+            "w": 382,
+            "top": 7202.21875
+          },
+          {
+            "id": "project-security",
+            "h": 1832.859375,
+            "w": 382,
+            "top": 8984.546875
+          },
+          {
+            "id": "project-infra",
+            "h": 1021.9375,
+            "w": 382,
+            "top": 10833.40625
+          },
+          {
+            "id": "project-grokbot",
+            "h": 776.9375,
+            "w": 382,
+            "top": 11871.34375
+          }
+        ],
+        "siblings": []
+      },
+      "contrast": {
+        "title": 16.89129724669878,
+        "body": 4.62289116455531
+      },
+      "shots": {
+        "card": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\card-390.png",
+        "page": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\home-390.png"
+      }
+    },
+    "768": {
+      "issues": [],
+      "metrics": {
+        "width": 672,
+        "height": 438.859375,
+        "words": 47,
+        "deadSpace": 0.16704124684017518,
+        "fonts": {
+          "title": "Poppins, sans-serif",
+          "body": "Poppins, sans-serif"
+        },
+        "colors": {
+          "title": "rgb(11, 29, 54)",
+          "body": "rgb(106, 119, 124)",
+          "cardBg": "rgb(255, 255, 255)"
+        },
+        "title": "Agent orchestration",
+        "body": "Open SKILL.md domain skills load on Cursor, Grok Bot, and other platforms. One desk label lookup in Snowflake returns the profile, rules, skills, roles, allowed and denied actions, and routines. Hard role limits stay in force. The repo stays the source, and Snowflake is kept in step.",
+        "tiles": [
+          {
+            "id": "project-openmetadata",
+            "h": 744.3125,
+            "w": 672,
+            "top": -3399.234375
+          },
+          {
+            "id": "project-knowledge",
+            "h": 1049.609375,
+            "w": 672,
+            "top": -2638.921875
+          },
+          {
+            "id": "project-graphrag",
+            "h": 1061.734375,
+            "w": 672,
+            "top": -1573.3125
+          },
+          {
+            "id": "project-chatui",
+            "h": 860.609375,
+            "w": 672,
+            "top": -495.578125
+          },
+          {
+            "id": "project-orchestration",
+            "h": 438.859375,
+            "w": 672,
+            "top": 381.03125
+          },
+          {
+            "id": "project-lead",
+            "h": 717.390625,
+            "w": 672,
+            "top": 985.546875
+          },
+          {
+            "id": "project-workflow",
+            "h": 665.4375,
+            "w": 672,
+            "top": 1718.9375
+          },
+          {
+            "id": "project-pipes",
+            "h": 791.765625,
+            "w": 672,
+            "top": 2400.375
+          },
+          {
+            "id": "project-airflow",
+            "h": 671.625,
+            "w": 672,
+            "top": 3208.140625
+          },
+          {
+            "id": "project-dbt",
+            "h": 415.25,
+            "w": 672,
+            "top": 3895.765625
+          },
+          {
+            "id": "project-terraform",
+            "h": 351.25,
+            "w": 672,
+            "top": 4327.015625
+          },
+          {
+            "id": "project-domains",
+            "h": 742.078125,
+            "w": 672,
+            "top": 4694.265625
+          },
+          {
+            "id": "project-mcp",
+            "h": 1347.796875,
+            "w": 672,
+            "top": 5452.34375
+          },
+          {
+            "id": "project-security",
+            "h": 1700.578125,
+            "w": 672,
+            "top": 6816.140625
+          },
+          {
+            "id": "project-infra",
+            "h": 859,
+            "w": 672,
+            "top": 8532.71875
+          },
+          {
+            "id": "project-grokbot",
+            "h": 750.3125,
+            "w": 672,
+            "top": 9407.71875
+          }
+        ],
+        "siblings": []
+      },
+      "contrast": {
+        "title": 16.89129724669878,
+        "body": 4.62289116455531
+      },
+      "shots": {
+        "card": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\card-768.png",
+        "page": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\home-768.png"
+      }
+    },
+    "1440": {
+      "issues": [],
+      "metrics": {
+        "width": 1124,
+        "height": 487.234375,
+        "words": 47,
+        "deadSpace": 0.18057459677534404,
+        "fonts": {
+          "title": "Poppins, sans-serif",
+          "body": "Poppins, sans-serif"
+        },
+        "colors": {
+          "title": "rgb(11, 29, 54)",
+          "body": "rgb(106, 119, 124)",
+          "cardBg": "rgb(255, 255, 255)"
+        },
+        "title": "Agent orchestration",
+        "body": "Open SKILL.md domain skills load on Cursor, Grok Bot, and other platforms. One desk label lookup in Snowflake returns the profile, rules, skills, roles, allowed and denied actions, and routines. Hard role limits stay in force. The repo stays the source, and Snowflake is kept in step.",
+        "tiles": [
+          {
+            "id": "project-openmetadata",
+            "h": 498.53125,
+            "w": 1124,
+            "top": -2062.078125
+          },
+          {
+            "id": "project-knowledge",
+            "h": 520.984375,
+            "w": 1124,
+            "top": -1547.546875
+          },
+          {
+            "id": "project-graphrag",
+            "h": 520.984375,
+            "w": 1124,
+            "top": -1010.5625
+          },
+          {
+            "id": "project-chatui",
+            "h": 751.671875,
+            "w": 1124,
+            "top": -473.578125
+          },
+          {
+            "id": "project-orchestration",
+            "h": 487.234375,
+            "w": 1124,
+            "top": 294.09375
+          },
+          {
+            "id": "project-lead",
+            "h": 836.640625,
+            "w": 1124,
+            "top": 946.984375
+          },
+          {
+            "id": "project-workflow",
+            "h": 901.078125,
+            "w": 1124,
+            "top": 1799.625
+          },
+          {
+            "id": "project-pipes",
+            "h": 605.25,
+            "w": 1124,
+            "top": 2716.703125
+          },
+          {
+            "id": "project-airflow",
+            "h": 906.34375,
+            "w": 1124,
+            "top": 3337.953125
+          },
+          {
+            "id": "project-dbt",
+            "h": 499.046875,
+            "w": 1124,
+            "top": 4260.296875
+          },
+          {
+            "id": "project-terraform",
+            "h": 389.125,
+            "w": 1124,
+            "top": 4775.34375
+          },
+          {
+            "id": "project-domains",
+            "h": 748.484375,
+            "w": 1124,
+            "top": 5180.46875
+          },
+          {
+            "id": "project-mcp",
+            "h": 1124.828125,
+            "w": 1124,
+            "top": 5944.953125
+          },
+          {
+            "id": "project-security",
+            "h": 2525.875,
+            "w": 1124,
+            "top": 7085.78125
+          },
+          {
+            "id": "project-infra",
+            "h": 1261.15625,
+            "w": 1124,
+            "top": 9627.65625
+          },
+          {
+            "id": "project-grokbot",
+            "h": 1056.234375,
+            "w": 1124,
+            "top": 10904.8125
+          }
+        ],
+        "siblings": []
+      },
+      "contrast": {
+        "title": 16.89129724669878,
+        "body": 4.62289116455531
+      },
+      "shots": {
+        "card": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\card-1440.png",
+        "page": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\home-1440.png"
+      }
+    }
+  },
+  "pass": true
+}

@@ -1,0 +1,29 @@
+{
+  "model": "gemma4:12b",
+  "verdict": "PASS",
+  "results": [
+    {
+      "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\card-1440.png",
+      "verdict": "PASS",
+      "reasons": [
+        "white rounded card present",
+        "font appears to be Poppins",
+        "dark title 'Agent orchestration' used",
+        "muted body text present",
+        "single kicker present at the top",
+        "no badge pills found",
+        "no real data screenshot present",
+        "no text or element overflow",
+        "readable contrast maintained",
+        "balanced spacing throughout the layout"
+      ],
+      "raw": "```json\n{\n  \"verdict\": \"PASS\",\n  \"reasons\": [\n    \"white rounded card present\",\n    \"font appears to be Poppins\",\n    \"dark title 'Agent orchestration' used\",\n    \"muted body text present\",\n    \"single kicker present at the top\",\n    \"no badge pills found\",\n    \"no real data screenshot present\",\n    \"no text or element overflow\",\n    \"readable contrast maintained\",\n    \"balanced spacing throughout the layout\"\n  ]\n}\n```"
+    },
+    {
+      "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-orch-35dd\\qa-artifacts\\orch-public\\card-390.png",
+      "verdict": "PASS",
+      "reasons": [],
+      "raw": "```json\n{\"verdict\":\"PASS\",\"reasons\":[]}\n```"
+    }
+  ]
+}
