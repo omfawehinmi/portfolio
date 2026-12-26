@@ -1,0 +1,338 @@
+{
+  "bases": {
+    "public": {
+      "375": {
+        "issues": [],
+        "metrics": {
+          "width": 367,
+          "height": 510.625,
+          "leadWords": 15,
+          "deadSpace": 0.04112607099143207,
+          "svgHeight": 151.65625,
+          "svgWidth": 325,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-graphrag",
+            "project-chatui",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\public-375.png"
+      },
+      "390": {
+        "issues": [],
+        "metrics": {
+          "width": 382,
+          "height": 517.625,
+          "leadWords": 15,
+          "deadSpace": 0.04056991064960155,
+          "svgHeight": 158.65625,
+          "svgWidth": 340,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-graphrag",
+            "project-chatui",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\public-390.png"
+      },
+      "768": {
+        "issues": [],
+        "metrics": {
+          "width": 672,
+          "height": 483.015625,
+          "leadWords": 15,
+          "deadSpace": 0.043476854397826156,
+          "svgHeight": 147.59375,
+          "svgWidth": 630,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-graphrag",
+            "project-chatui",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\public-768.png"
+      },
+      "1280": {
+        "issues": [],
+        "metrics": {
+          "width": 1116,
+          "height": 516.53125,
+          "leadWords": 15,
+          "deadSpace": 0.04065581704882328,
+          "svgHeight": 204.65625,
+          "svgWidth": 1074,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-graphrag",
+            "project-chatui",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\public-1280.png"
+      },
+      "1440": {
+        "issues": [],
+        "metrics": {
+          "width": 1124,
+          "height": 518.0625,
+          "leadWords": 15,
+          "deadSpace": 0.040535649656170826,
+          "svgHeight": 206.1875,
+          "svgWidth": 1082,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-graphrag",
+            "project-chatui",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\public-1440.png"
+      }
+    },
+    "preview-5180": {
+      "375": {
+        "issues": [],
+        "metrics": {
+          "width": 367,
+          "height": 510.625,
+          "leadWords": 15,
+          "deadSpace": 0.04112607099143207,
+          "svgHeight": 151.65625,
+          "svgWidth": 325,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-azuregraph",
+            "project-transfer",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\preview-5180-375.png"
+      },
+      "390": {
+        "issues": [],
+        "metrics": {
+          "width": 382,
+          "height": 517.625,
+          "leadWords": 15,
+          "deadSpace": 0.04056991064960155,
+          "svgHeight": 158.65625,
+          "svgWidth": 340,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-azuregraph",
+            "project-transfer",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\preview-5180-390.png"
+      },
+      "768": {
+        "issues": [],
+        "metrics": {
+          "width": 672,
+          "height": 483.015625,
+          "leadWords": 15,
+          "deadSpace": 0.043476854397826156,
+          "svgHeight": 147.59375,
+          "svgWidth": 630,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-azuregraph",
+            "project-transfer",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\preview-5180-768.png"
+      },
+      "1280": {
+        "issues": [],
+        "metrics": {
+          "width": 1116,
+          "height": 516.53125,
+          "leadWords": 15,
+          "deadSpace": 0.04065581704882328,
+          "svgHeight": 204.65625,
+          "svgWidth": 1074,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-azuregraph",
+            "project-transfer",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\preview-5180-1280.png"
+      },
+      "1440": {
+        "issues": [],
+        "metrics": {
+          "width": 1124,
+          "height": 518.0625,
+          "leadWords": 15,
+          "deadSpace": 0.040535649656170826,
+          "svgHeight": 206.1875,
+          "svgWidth": 1082,
+          "titleContrast": 16.89129724669878,
+          "bodyContrast": 4.62289116455531,
+          "tiles": [
+            "project-openmetadata",
+            "project-knowledge",
+            "project-azuregraph",
+            "project-transfer",
+            "project-orchestration",
+            "project-lead",
+            "project-workflow",
+            "project-pipes",
+            "project-airflow",
+            "project-dbt",
+            "project-terraform",
+            "project-domains",
+            "project-mcp",
+            "project-security",
+            "project-infra",
+            "project-grokbot",
+            "project-webbuilds"
+          ]
+        },
+        "shot": "C:\\Users\\mfawe\\cursor-worker\\portfolio-webbuilds-9d69\\qa-artifacts\\webbuilds\\preview-5180-1440.png"
+      }
+    }
+  }
+}
