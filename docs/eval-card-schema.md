@@ -64,3 +64,7 @@ Set `KG_EVAL_MANIFEST` to a JSON file:
 4. Reload the explorer. The eval panel compares the pinned baseline with the selected or latest run.
 
 Do not copy runtime reports into this public repository.
+
+## Slice 1C.1 E7 dashboard
+
+The Eval rail also reads `kg-api/fixtures/eval-dashboard.example.json`. That fixture is a synthetic layout for the leaderboard, trend, diff, drill-down, relation confusion, and robustness panels. Live cards stay on the PC. Public export stays pending Michael's review.

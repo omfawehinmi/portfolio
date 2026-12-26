@@ -1,0 +1,97 @@
+{
+  "schema_version": "1c1-eval-dashboard-v1",
+  "mode": "synthetic-example",
+  "gold_set_version": "synthetic-gold-v0",
+  "review_status": "pending-michael",
+  "leaderboard": [
+    {
+      "run_id": "synthetic-zero-shot",
+      "method": "Zero shot",
+      "task": "nl_to_cypher",
+      "metric": "execution_accuracy",
+      "value": 0.12,
+      "ci_low": 0.08,
+      "ci_high": 0.16
+    },
+    {
+      "run_id": "synthetic-schema-few-shot",
+      "method": "Schema plus few shot",
+      "task": "nl_to_cypher",
+      "metric": "execution_accuracy",
+      "value": 0.41,
+      "ci_low": 0.35,
+      "ci_high": 0.47
+    },
+    {
+      "run_id": "synthetic-dynamic-few-shot",
+      "method": "Dynamic few shot",
+      "task": "nl_to_cypher",
+      "metric": "execution_accuracy",
+      "value": 0.74,
+      "ci_low": 0.68,
+      "ci_high": 0.80
+    },
+    {
+      "run_id": "synthetic-lora-r16",
+      "method": "LoRA rank 16",
+      "task": "nl_to_cypher",
+      "metric": "execution_accuracy",
+      "value": 0.33,
+      "ci_low": 0.27,
+      "ci_high": 0.39
+    }
+  ],
+  "trends": [
+    { "run_id": "synthetic-zero-shot", "order": 1, "execution_accuracy": 0.12, "triple_f1": 0.22 },
+    { "run_id": "synthetic-schema-few-shot", "order": 2, "execution_accuracy": 0.41, "triple_f1": 0.81 },
+    { "run_id": "synthetic-dynamic-few-shot", "order": 3, "execution_accuracy": 0.74, "triple_f1": 0.93 },
+    { "run_id": "synthetic-lora-r16", "order": 4, "execution_accuracy": 0.33, "triple_f1": 0.70 }
+  ],
+  "diff": {
+    "parent_run_id": "synthetic-dynamic-few-shot",
+    "child_run_id": "synthetic-lora-r16",
+    "fields": [
+      { "field": "method", "parent": "Dynamic few shot", "child": "LoRA rank 16" },
+      { "field": "seed", "parent": "13", "child": "13" }
+    ],
+    "metric_deltas": [
+      { "metric": "execution_accuracy", "delta": -0.41 },
+      { "metric": "triple_f1", "delta": -0.23 }
+    ],
+    "flipped": [
+      {
+        "kind": "pass_to_fail",
+        "prompt": "Which shows does Northwind Studio host?",
+        "parent": "Rows for the hosted example shows",
+        "child": "No matching rows"
+      }
+    ]
+  },
+  "examples": [
+    {
+      "kind": "win",
+      "prompt": "Which shows does Northwind Studio host?",
+      "gold": "Rows for Harbor Notes and Cedar Briefing",
+      "base": "No matching rows",
+      "contender": "Rows for Harbor Notes and Cedar Briefing"
+    },
+    {
+      "kind": "failure",
+      "prompt": "How many example accounts does Northwind Studio hold?",
+      "gold": "2",
+      "base": "0",
+      "contender": "1"
+    }
+  ],
+  "relation_confusion": [
+    { "gold": "hosts", "predicted": "hosts", "count": 18 },
+    { "gold": "hosts", "predicted": "tagged_with", "count": 2 },
+    { "gold": "tagged_with", "predicted": "tagged_with", "count": 15 },
+    { "gold": "tagged_with", "predicted": "hosts", "count": 3 }
+  ],
+  "robustness": [
+    { "slice": "clean", "execution_accuracy": 0.74 },
+    { "slice": "paraphrase", "execution_accuracy": 0.69 },
+    { "slice": "typo", "execution_accuracy": 0.66 }
+  ]
+}

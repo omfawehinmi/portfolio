@@ -17,6 +17,8 @@ import {
 } from './syntheticDemo.js'
 import DetailDrawer from './DetailDrawer.jsx'
 import { cardFromPayload, formatMetric, metricLabel } from './evalCard.js'
+import { formatDelta, formatRate } from './evalDashboard.js'
+import evalDashboardExample from '../../kg-api/fixtures/eval-dashboard.example.json'
 import ForceGraph, { lineageRows } from './ForceGraph.jsx'
 import KgChatView from './KgChatView.jsx'
 import { syntheticTraceResult } from './syntheticTrace.js'
@@ -355,6 +357,7 @@ export default function KgExplorerApp({ embedded = false, chat = false, onClose 
   const baselineCard = cardFromPayload(evalCard, 'baseline')
   const latestCard = cardFromPayload(evalCard, 'latest')
   const exampleCard = multi ? latestCard : baselineCard
+  const dashboard = evalCard.dashboard || evalDashboardExample
   const rows = lineageRows(graph.nodes, graph.edges, focusId)
 
   return (
@@ -850,6 +853,139 @@ export default function KgExplorerApp({ embedded = false, chat = false, onClose 
                   <button type="button" className="kg-btn kg-btn-secondary" onClick={() => setExamplesOpen(true)}>
                     Example wins and failures
                   </button>
+                ) : null}
+                {evalState === 'ready' && dashboard ? (
+                  <div className="kg-eval-dashboard">
+                    <p className="kg-muted">Synthetic layout fixture. Public export stays pending Michael's review. No live gold rows are in this repository.</p>
+                    <article className="kg-card">
+                      <h2>Leaderboard</h2>
+                      <table className="kg-table">
+                        <thead>
+                          <tr>
+                            <th>Method</th>
+                            <th>Execution accuracy</th>
+                            <th>95% interval</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dashboard.leaderboard.map((row) => (
+                            <tr key={row.run_id}>
+                              <td>{row.method}</td>
+                              <td>{formatRate(row.value)}</td>
+                              <td>{formatRate(row.ci_low)} – {formatRate(row.ci_high)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Run trend</h2>
+                      <table className="kg-table">
+                        <thead>
+                          <tr>
+                            <th>Order</th>
+                            <th>Run</th>
+                            <th>Execution accuracy</th>
+                            <th>Triple F1</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dashboard.trends.map((row) => (
+                            <tr key={row.run_id}>
+                              <td>{row.order}</td>
+                              <td>{row.run_id}</td>
+                              <td>{formatRate(row.execution_accuracy)}</td>
+                              <td>{formatRate(row.triple_f1)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Run diff</h2>
+                      <p className="kg-muted">{dashboard.diff.parent_run_id} → {dashboard.diff.child_run_id}</p>
+                      <table className="kg-table">
+                        <thead>
+                          <tr>
+                            <th>Field</th>
+                            <th>Parent</th>
+                            <th>Child</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dashboard.diff.fields.map((row) => (
+                            <tr key={row.field}>
+                              <td>{row.field}</td>
+                              <td>{row.parent}</td>
+                              <td>{row.child}</td>
+                            </tr>
+                          ))}
+                          {dashboard.diff.metric_deltas.map((row) => (
+                            <tr key={row.metric}>
+                              <td>{row.metric}</td>
+                              <td colSpan="2">{formatDelta(row.delta)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Wins and failures</h2>
+                      <ul className="kg-related">
+                        {dashboard.examples.map((example) => (
+                          <li key={example.prompt}>
+                            <div>
+                              <strong>{example.kind === 'win' ? 'Win' : 'Failure'}</strong>
+                              <p>{example.prompt}</p>
+                              <p className="kg-muted">Gold: {example.gold}</p>
+                              <p className="kg-muted">Base: {example.base}</p>
+                              <p className="kg-muted">Contender: {example.contender}</p>
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Relation confusion</h2>
+                      <table className="kg-table">
+                        <thead>
+                          <tr>
+                            <th>Gold</th>
+                            <th>Predicted</th>
+                            <th>Count</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dashboard.relation_confusion.map((row) => (
+                            <tr key={`${row.gold}-${row.predicted}`}>
+                              <td>{row.gold}</td>
+                              <td>{row.predicted}</td>
+                              <td>{row.count}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </article>
+                    <article className="kg-card">
+                      <h2>Robustness</h2>
+                      <table className="kg-table">
+                        <thead>
+                          <tr>
+                            <th>Slice</th>
+                            <th>Execution accuracy</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {dashboard.robustness.map((row) => (
+                            <tr key={row.slice}>
+                              <td>{row.slice}</td>
+                              <td>{formatRate(row.execution_accuracy)}</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </article>
+                  </div>
                 ) : null}
               </>
             ) : null}

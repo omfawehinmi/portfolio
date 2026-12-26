@@ -111,6 +111,7 @@
 .kg-steps li { display: flex; justify-content: space-between; min-height: var(--kg-target); align-items: center; }
 .kg-skel { height: 12px; background: #e6e8ec; border-radius: 4px; margin: 8px 0; }
 .kg-eval-split { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.kg-eval-dashboard { display: grid; gap: 16px; margin-top: 16px; }
 .kg-drawer-root { position: fixed; inset: 0; z-index: 20; }
 .kg-scrim { position: absolute; inset: 0; border: 0; background: var(--kg-scrim); }
 .kg-drawer { position: absolute; top: 0; right: 0; bottom: 0; width: var(--kg-drawer-width); background: #fff; box-shadow: var(--kg-drawer-shadow); display: flex; flex-direction: column; }
