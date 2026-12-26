@@ -28,9 +28,12 @@ jobs:
         with:
           node-version: 20
           cache: npm
-      - name: Install and build
+      - name: Install, lint, test, and build
         run: |
           npm ci
+          npm ci --prefix kg-api
+          npm run lint
+          npm run test:kg
           npm run build
       - name: Install Playwright
         working-directory: e2e

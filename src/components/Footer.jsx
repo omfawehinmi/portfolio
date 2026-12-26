@@ -1,5 +1,7 @@
 import { profile } from '../data/profile.js'
 import Icon from './ui/Icon.jsx'
+import LinkedInLogo from './ui/LinkedInLogo.jsx'
+import XLogo from './ui/XLogo.jsx'
 
 export default function Footer() {
   return (
@@ -33,7 +35,10 @@ export default function Footer() {
 
           <div className="footer__socials">
             <a href={profile.linkedin} target="_blank" rel="noreferrer" className="footer__social" aria-label="LinkedIn">
-              <Icon name="uil-linkedin-alt" />
+              <LinkedInLogo className="footer__social-logo" tone="white" />
+            </a>
+            <a href={profile.x} target="_blank" rel="noreferrer" className="footer__social" aria-label="X">
+              <XLogo className="footer__social-logo" />
             </a>
             <a href={profile.github} target="_blank" rel="noreferrer" className="footer__social" aria-label="GitHub">
               <Icon name="uil-github-alt" />

@@ -3,3 +3,6 @@ dist
 .DS_Store
 *.local
 npm-debug.log*
+kg-api/.env
+.env
+.preview-logs
