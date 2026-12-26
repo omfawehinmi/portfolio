@@ -12,6 +12,7 @@ import { runGraphRagTrace } from './graphrag.js'
 import { assertReadOnlyCypher, assertAllowlisted } from './cypherGuard.js'
 import { loadLiveGlossaryTerm } from './openmetadata.js'
 import { adaptEvalReport } from './evalCard.js'
+import { loadEvalDashboard } from './evalDashboard.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -250,6 +251,10 @@ const server = http.createServer(async (req, res) => {
       const compared = compareRuns(catalog, selected)
       const baseline = sanitizeReportForClient(compared.baseline, mode)
       const latest = sanitizeReportForClient(compared.latest, mode)
+      const dashboard = loadEvalDashboard({
+        fixturesDir: config.fixturesDir,
+        allowRuntime: false,
+      })
       send(req, res, 200, {
         source: catalog.source,
         notice: catalog.notice || null,
@@ -266,6 +271,8 @@ const server = http.createServer(async (req, res) => {
         baseline_card: adaptEvalReport(baseline.report),
         latest_card: adaptEvalReport(latest.report),
         same: compared.same,
+        dashboard: dashboard.dashboard,
+        dashboard_source: dashboard.source,
       })
       return
     }

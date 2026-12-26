@@ -56,7 +56,7 @@ A question runs four steps: retrieved subgraph, templated Cypher, result rows, a
 
 ## Eval cards
 
-See `docs/eval-card-schema.md`.
+See `docs/eval-card-schema.md`. Slice 1C.1 E7 adds synthetic leaderboard, trend, diff, drill-down, relation confusion, and robustness panels on the Eval rail.
 
 ## Verify
 
