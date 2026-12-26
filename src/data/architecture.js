@@ -80,6 +80,15 @@ export const COPY = {
         'The Chat UI gives the GraphRAG workflow a place to be used. The card opens the Knowledge Graph Explorer as an on-page pop-up, with no links out from the portfolio. In the Ask the graph box I type a natural-language question and press Run trace. While the trace runs, the Explorer shows its progress through the four steps. When it finishes, four trace cards show the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name, each with its timing. The model switch lets me pick the model before a run. It runs locally today, with local Qwen answering, and picking Grok or OpenAI, which are not set up, stops with a message instead of quietly switching models. Because every query is read-only, using the Chat UI never changes the graph.',
     },
     {
+      id: 'graphragazure',
+      n: '15',
+      title: 'GraphRAG architecture on Azure',
+      lead:
+        'My Azure reference architecture for Build 4, the Cloud Agnostic MCP Agent Harness, maps GraphRAG onto Azure. Microsoft Entra ID secures MCP servers on Azure Container Apps, an API Management Consumption gateway fronts the kg-api REST endpoints, Azure OpenAI joins the model switch, and the local Neo4j graph is reached on demand.',
+      body:
+        'In my Azure reference architecture, Build 4, the Cloud Agnostic MCP Agent Harness, is mapped onto Azure while the harness, MCP tools, ontology and evals stay portable across clouds. Two lanes come in. The read-only MCP server sits on Azure Container Apps, scaled to zero when idle, behind Microsoft Entra ID. An API Management Consumption gateway fronts only the kg-api REST endpoints. Azure OpenAI joins the kg-api model switch beside local Qwen, Grok and OpenAI, with token caps enforced in the app. Azure AI Search adds a retrieval index over synthetic data. The design\'s promotion step records tuned models in MLflow for promotion to the Azure Machine Learning registry only after approval. The Neo4j graph stays on my local machine, reached on demand through a tunnel protected by Cloudflare Access. The GraphRAG it maps already runs locally today. Snowflake remains the data infrastructure.',
+    },
+    {
       id: 'workflow',
       n: '2',
       title: 'Ship path: one trunk, a release path per platform',

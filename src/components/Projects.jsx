@@ -9,8 +9,8 @@ import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
-// Card F Azure GraphRAG stays off this public branch until the Azure build works.
-const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui']
+// Card F is the tile and copy only. The architecture figure stays empty until Michael confirms it.
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui', 'graphragazure']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
@@ -46,6 +46,7 @@ const KICKERS = {
   knowledge: 'Ontology · Neo4j · GraphRAG',
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
+  graphragazure: 'Azure · gateway · harness',
 }
 
 const OPEN_ALIASES = {
@@ -373,6 +374,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
   const isChat = tile.id === 'chatui'
+  const isAzureCard = tile.id === 'graphragazure'
   const databases = (tile.databases || []).filter((db) =>
     matchesQuery(`${db.name} ${db.status} ${db.oneLine} ${(db.schemas || []).join(' ')} ${(db.objects || []).map((item) => item.name).join(' ')}`, query),
   )
@@ -381,26 +383,30 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
       id={`project-${tile.id}`}
       className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
-      {...(isChat ? {} : tileHandlers(expanded, tile.id, onOpen))}
+      {...(isChat || isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
       <div className="bx-head">
         <div>
           <p className="bx-kicker">{KICKERS[tile.id]}</p>
           <h4 className="bx-h2">{tile.title}</h4>
         </div>
-        <ExpandToggle
-          expanded={expanded}
-          label={tile.title}
-          text={tile.id === 'domains' ? 'Expand for ERD' : null}
-          onToggle={() => onOpen(expanded ? null : tile.id)}
-        />
+        {isAzureCard ? null : (
+          <ExpandToggle
+            expanded={expanded}
+            label={tile.title}
+            text={tile.id === 'domains' ? 'Expand for ERD' : null}
+            onToggle={() => onOpen(expanded ? null : tile.id)}
+          />
+        )}
       </div>
-      <CardSearch
-        id={`search-${tile.id}`}
-        label={SEARCH_LABELS[tile.id] || 'Search this card'}
-        value={query}
-        onChange={setQuery}
-      />
+      {isAzureCard ? null : (
+        <CardSearch
+          id={`search-${tile.id}`}
+          label={SEARCH_LABELS[tile.id] || 'Search this card'}
+          value={query}
+          onChange={setQuery}
+        />
+      )}
       {expanded ? (
         <TilePanel tile={tile} tall={tall} ship={ship} onShip={setShip} dbId={dbId} onDb={setDbId} query={query} />
       ) : (
@@ -455,7 +461,10 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
               ))}
             </div>
           ) : null}
-          {diagramFirst ? null : (
+          {diagramFirst ? null : isAzureCard ? (
+            // Card F diagram slot. Empty until Michael confirms the architecture. No placeholder figure.
+            <figure className="bx-fig bx-fig--pending" data-diagram-slot="card-f" hidden />
+          ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
         </>
@@ -691,7 +700,7 @@ export default function Projects({ openId, onOpen }) {
                 tile={tile}
                 onOpen={onOpen}
                 tall={tall}
-                expanded={expandedId === tile.id}
+                expanded={expandedId === tile.id && tile.id !== 'graphragazure'}
                 onOpenChat={openChat}
               />
             ))}

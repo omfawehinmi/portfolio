@@ -656,7 +656,8 @@ p.bx-subhead {
   .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-graphrag,
-  .bx-t-chatui {
+  .bx-t-chatui,
+  .bx-t-graphragazure {
     grid-column: span 12;
   }
 
@@ -1813,4 +1814,26 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg {
   max-height: none;
+}
+
+.bx-t-graphragazure .bx-kicker,
+.bx-t-graphragazure .bx-h2,
+.bx-t-graphragazure .project-tile__outcome,
+.bx-t-graphragazure .bx-moretoggle {
+  font-size: max(0.72rem, 10.3px);
+}
+.bx-t-graphragazure .bx-h2 {
+  font-size: max(1.15rem, 10.3px);
+}
+.bx-t-graphragazure .project-tile__outcome {
+  font-size: max(0.92rem, 10.3px);
+}
+.bx-t-graphragazure .bx-moretoggle {
+  font-size: max(0.82rem, 10.3px);
+}
+.bx-t-graphragazure .bx-fig--pending {
+  display: none;
+}
+.bx-t-graphragazure {
+  cursor: default;
 }
