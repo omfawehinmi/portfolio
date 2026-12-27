@@ -21,6 +21,9 @@ import {
 } from './graphBackend.js'
 import { assertIndexFitsFreeTier, buildLocalIndex, runSearch } from './aiSearch.js'
 import { assertRequestJwt } from './entraJwt.js'
+import { hybridRetrieve } from './hybridRetrieve.js'
+import { probeSidecar } from './sidecarClient.js'
+import { loadShowcaseAllowlist } from './showcaseAllowlist.js'
 import fs from 'node:fs'
 import path from 'node:path'
 
@@ -40,7 +43,10 @@ const tokenLimiter = createTokenLimiter({ tokensPerMinute: config.tokensPerMinut
 const jobs = new Map()
 
 let driver = null
-if (config.graphBackend === 'local-neo4j' && config.runtime !== 'container') {
+if (
+  config.graphBackend === 'azure-neo4j' ||
+  (config.graphBackend === 'local-neo4j' && config.runtime !== 'container')
+) {
   try {
     driver = createNeo4jClient(config)
   } catch {
@@ -139,7 +145,7 @@ async function executeGraphRag(req, url, body) {
   const mode = requestMode(req, url, body)
   const keys = await resolveProviderKeys(config)
   const status = publicProviderStatus(keys)
-  const provider = body.provider || defaultProviderId(status)
+  const provider = body.provider || defaultProviderId(status, config)
   selectProvider(provider, status)
   tokenLimiter.check(estimateTokens(body.question || '') + clampMaxTokens(body.maxTokens, config.maxOutputTokens))
   await requireGraphOnline()
@@ -175,6 +181,7 @@ const server = http.createServer(async (req, res) => {
     const live = liveStatus.neo4j
 
     if (req.method === 'GET' && url.pathname === '/health') {
+      const sidecar = await probeSidecar(config)
       send(req, res, 200, {
         ok: true,
         bind: bindHost,
@@ -183,6 +190,9 @@ const server = http.createServer(async (req, res) => {
         runtime: config.runtime,
         graphBackend: config.graphBackend,
         graphOnline: liveStatus.online,
+        sidecarOnline: Boolean(sidecar.online),
+        embedModel: config.embedModel,
+        rerankModel: config.rerankModel,
       })
       return
     }
@@ -223,6 +233,27 @@ const server = http.createServer(async (req, res) => {
       const keys = await resolveProviderKeys(config)
       const providers = publicProviderStatus(keys)
       send(req, res, 200, { providers, defaultProvider: defaultProviderId(providers) })
+      return
+    }
+
+    if (req.method === 'GET' && url.pathname === '/retrieve') {
+      await requireGraphOnline()
+      const mode = requestMode(req, url, {})
+      const retrieved = await hybridRetrieve({
+        driver,
+        allowlist,
+        config,
+        question: url.searchParams.get('q') || '',
+        hops: url.searchParams.get('hops') || config.retrieveHops,
+        k: url.searchParams.get('k') || 12,
+        mode,
+      })
+      send(req, res, 200, retrieved)
+      return
+    }
+
+    if (req.method === 'GET' && url.pathname === '/showcase/allowlist') {
+      send(req, res, 200, loadShowcaseAllowlist())
       return
     }
 

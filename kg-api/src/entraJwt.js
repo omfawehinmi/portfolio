@@ -39,6 +39,21 @@ export function validateJwtClaims(token, config, now = Math.floor(Date.now() / 1
   }
   const issuer = config.entraIssuer || (config.entraTenantId ? `https://login.microsoftonline.com/${config.entraTenantId}/v2.0` : '')
   if (issuer && payload.iss !== issuer) throw unauthorized('JWT issuer mismatch')
+  const allowedOid = String(config.entraAllowedOid || '').trim()
+  const allowedUpn = String(config.entraAllowedUpn || '').trim().toLowerCase()
+  const oid = String(payload.oid || payload.sub || '')
+  const upn = String(payload.preferred_username || payload.upn || payload.email || '').toLowerCase()
+  const oidOk = Boolean(allowedOid && oid === allowedOid)
+  const upnOk = Boolean(allowedUpn && upn === allowedUpn)
+  const allowedAccount = oidOk || upnOk
+  // Michael's directory object in this tenant is a guest (#EXT#). Allow only that
+  // one identity. Every other guest or B2B token is rejected.
+  if (!allowedAccount && (payload.acct === 1 || payload.idp || payload.tidp)) {
+    throw unauthorized('Guest or B2B tokens are not allowed')
+  }
+  if (allowedOid || allowedUpn) {
+    if (!allowedAccount) throw unauthorized('JWT is not the allowed showcase account')
+  }
   return { header, payload }
 }
 

@@ -54,12 +54,18 @@ test('pc graph backend stays offline when Access credentials are missing', async
   assert.equal(status.online, false)
 })
 
-test('container runtime defaults to the PC graph path and 25s request timeout', () => {
-  const config = loadConfig({ KG_RUNTIME: 'container' })
-  assert.equal(config.graphBackend, 'pc-kg-api')
+test('container runtime defaults to Azure Neo4j and 25s request timeout', () => {
+  const config = loadConfig({
+    KG_RUNTIME: 'container',
+    KG_GRAPH_BACKEND: '',
+    AZURE_OPENAI_DEPLOYMENT: '',
+    KG_CHAT_DEPLOYMENT: '',
+    KG_REQUIRE_JWT: '1',
+  })
+  assert.equal(config.graphBackend, 'azure-neo4j')
   assert.equal(config.mode, 'internal')
   assert.equal(config.requestTimeoutMs, 25000)
-  assert.equal(config.azureOpenaiDeployment, 'gpt-4.1-mini')
+  assert.equal(config.azureOpenaiDeployment, 'gpt-4.1-nano')
   assert.equal(config.requireJwt, true)
 })
 

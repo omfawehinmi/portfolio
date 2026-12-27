@@ -224,12 +224,14 @@ export function publicProviderStatus(keys) {
       showcaseOnly: false,
       available: true,
       configured: true,
-      message: 'Uses the local Ollama qwen2.5:7b-instruct model.',
+      message: 'Uses the local Ollama chat model from OLLAMA_MODEL or KG_CHAT_MODEL.',
     },
   }
 }
 
-export function defaultProviderId(status) {
+export function defaultProviderId(status, config = {}) {
+  if (config.chatProvider) return config.chatProvider
+  if (config.runtime === 'container') return 'azure'
   if (status?.grok?.available) return 'grok'
   return 'qwen'
 }
