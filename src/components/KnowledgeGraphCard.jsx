@@ -6,8 +6,9 @@ import {
   ONTOLOGY_PREDICATES,
   PREDICATE_SOURCE_DATABASE,
 } from '../data/ontologyLive.js'
+import { classRole, classSubtitle, KG_CLASS_MARKS, KG_CLUSTER_MARKS, KG_TONES } from '../data/kgClassMarks.js'
 import LiamNodePop from './diagrams/LiamNodePop.jsx'
-import { LIAM, PLATFORM } from './diagrams/architectureSvg.js'
+import { badgeSize, LIAM, PLATFORM } from './diagrams/architectureSvg.js'
 import { matchesQuery } from './CardSearch.jsx'
 
 const SPOKES = [
@@ -23,18 +24,11 @@ const KEY_PREDICATES = new Set(['posted_to', 'has_video', 'authored', 'patient_h
 
 const LABEL_H = 22
 const CHANNEL = 28
-const NODE_H = 46
 const ROW_GAP = 34
 const GAP_X = 18
 const GROUP_GAP = 30
 const PILL_H = 20
-
-const DEGREE = {}
-ONTOLOGY_PREDICATES.forEach((pred) => {
-  new Set([pred.from, pred.to]).forEach((id) => {
-    DEGREE[id] = (DEGREE[id] || 0) + 1
-  })
-})
+const PREDICATE = KG_TONES.predicate
 
 function classLabel(id) {
   return ONTOLOGY_CLASSES.find((item) => item.id === id)?.label || id
@@ -42,6 +36,14 @@ function classLabel(id) {
 
 function pillWidth(label) {
   return Math.ceil(label.length * 6.7 + 18)
+}
+
+function nodeHeight(nodeW, memberCount, filtered) {
+  if (filtered && memberCount === 1) return Math.min(88, Math.max(72, Math.round(nodeW * 0.22)))
+  if (nodeW >= 200) return 68
+  if (nodeW >= 150) return 62
+  if (nodeW >= 110) return 56
+  return 52
 }
 
 function layoutGraph(width, clusterId = '') {
@@ -52,16 +54,18 @@ function layoutGraph(width, clusterId = '') {
   const clusters = clusterId ? ONTOLOGY_CLUSTERS.filter((cluster) => cluster.id === clusterId) : ONTOLOGY_CLUSTERS
   clusters.forEach((cluster) => {
     const members = ONTOLOGY_CLASSES.filter((item) => item.cluster === cluster.id)
-    const cols = W < 520 ? 2 : W < 820 ? 3 : 4
-    const nodeW = Math.floor((W - 48 - GAP_X * (cols - 1)) / cols)
+    const cols = clusterId && members.length === 1 ? 1 : W < 520 ? 2 : W < 820 ? 3 : 4
+    const rawW = Math.floor((W - 48 - GAP_X * (cols - 1)) / cols)
+    const nodeW = clusterId && members.length === 1 ? Math.min(rawW, 360) : rawW
+    const nodeH = nodeHeight(nodeW, members.length, Boolean(clusterId))
     const rows = Math.ceil(members.length / cols)
-    const gh = LABEL_H + CHANNEL + rows * NODE_H + Math.max(0, rows - 1) * ROW_GAP + 14
+    const gh = LABEL_H + CHANNEL + rows * nodeH + Math.max(0, rows - 1) * ROW_GAP + 14
     groups.push({ id: cluster.id, label: cluster.label, x: 8, y, w: W - 16, h: gh, cols })
     members.forEach((item, index) => {
       const col = index % cols
       const row = Math.floor(index / cols)
       const nx = 24 + col * (nodeW + GAP_X)
-      const ny = y + LABEL_H + CHANNEL + row * (NODE_H + ROW_GAP)
+      const ny = y + LABEL_H + CHANNEL + row * (nodeH + ROW_GAP)
       positions[item.id] = {
         id: item.id,
         cluster: cluster.id,
@@ -69,11 +73,11 @@ function layoutGraph(width, clusterId = '') {
         row,
         cols,
         x: nx + nodeW / 2,
-        y: ny + NODE_H / 2,
+        y: ny + nodeH / 2,
         nx,
         ny,
         w: nodeW,
-        h: NODE_H,
+        h: nodeH,
         label: item.label,
       }
     })
@@ -161,6 +165,20 @@ function routePredicate(pred, positions) {
   }
 }
 
+function ClassBadge({ x, y, w, h, mark }) {
+  if (!mark) return null
+  const s = badgeSize(w, h)
+  const bx = x + w - s / 2 - 4
+  const by = y + h - s / 2 - 4
+  const icon = s * 0.66
+  return (
+    <g className="nd-plat" pointerEvents="none" aria-hidden="true">
+      <circle cx={bx} cy={by} r={s / 2} fill={mark.bg} stroke={mark.stroke} strokeWidth="0.9" />
+      <image href={mark.src} x={bx - icon / 2} y={by - icon / 2} width={icon} height={icon} preserveAspectRatio="xMidYMid meet" />
+    </g>
+  )
+}
+
 export default function KnowledgeGraphCard({ query = '' }) {
   const hostRef = useRef(null)
   const [width, setWidth] = useState(1040)
@@ -225,6 +243,8 @@ export default function KnowledgeGraphCard({ query = '' }) {
           <div className="bx-kg-spokes" role="tablist" aria-label="Ontology domains">
             {SPOKES.map((spoke) => {
               const selected = domain === spoke.cluster
+              const tone = KG_TONES[spoke.cluster]
+              const mark = KG_CLUSTER_MARKS[spoke.cluster]
               return (
                 <button
                   key={spoke.name}
@@ -232,6 +252,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   role="tab"
                   aria-selected={selected}
                   className={selected ? 'is-selected' : domain ? 'is-dim' : ''}
+                  style={{ borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' }}
                   onClick={(event) => {
                     event.stopPropagation()
                     const next = selected ? '' : spoke.cluster
@@ -242,6 +263,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                     }
                   }}
                 >
+                  <img className="bx-kg-logo" src={mark.src} alt="" />
                   {spoke.name}
                 </button>
               )
@@ -276,14 +298,17 @@ export default function KnowledgeGraphCard({ query = '' }) {
               <path d="M1 1 L9 5 L1 9" fill="none" stroke={LIAM.green} strokeWidth="1.6" />
             </marker>
           </defs>
-          {graph.groups.map((group) => (
-            <g key={group.id}>
-              <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill="none" stroke={LIAM.border} strokeDasharray="3.5 3.5" />
-              <text x={group.x + 10} y={group.y + 16} fill={LIAM.ink} fontSize="12" fontFamily="Poppins, sans-serif">
-                {group.label.toUpperCase()}
-              </text>
-            </g>
-          ))}
+          {graph.groups.map((group) => {
+            const tone = KG_TONES[group.id]
+            return (
+              <g key={group.id}>
+                <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill={tone.fill} stroke={tone.border} strokeDasharray="3.5 3.5" />
+                <text x={group.x + 10} y={group.y + 16} fill={tone.ink} fontSize="12" fontFamily="Poppins, sans-serif">
+                  {group.label.toUpperCase()}
+                </text>
+              </g>
+            )
+          })}
           {routes.map(({ pred, route }) => {
             const lit = activeId && (pred.from === activeId || pred.to === activeId)
             const dim = activeId && !lit
@@ -308,6 +333,11 @@ export default function KnowledgeGraphCard({ query = '' }) {
             const current = activeId === item.id
             const found = searching && matches.has(item.id)
             const source = CLASS_SOURCE_DATABASE[item.id]
+            const tone = KG_TONES[item.cluster]
+            const role = classRole(item.id, activeId, neighbors)
+            const mark = KG_CLASS_MARKS[item.id]
+            const badge = badgeSize(p.w, p.h)
+            const selected = current || found || (activeId && related)
             return (
               <g
                 key={item.id}
@@ -315,6 +345,8 @@ export default function KnowledgeGraphCard({ query = '' }) {
                 tabIndex={0}
                 role="button"
                 aria-label={item.label}
+                data-cluster={item.cluster}
+                data-role={role}
                 data-note-title={item.label}
                 data-note-text={`Class in the ${source} spoke. Select it to highlight direct edges and neighbors.`}
                 onMouseEnter={() => setActiveId(item.id)}
@@ -335,21 +367,23 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   className="nd-face"
                   filter={current ? 'url(#kgcardshH)' : 'url(#kgcardsh)'}
                   fill="#ffffff"
-                  stroke={current || found || (activeId && related) ? LIAM.green : LIAM.border}
+                  stroke={selected ? LIAM.green : tone.border}
                   strokeWidth={current || found ? 1.5 : 1}
                 >
                   <rect x={p.nx} y={p.ny} width={p.w} height={p.h} rx="8" />
                 </g>
                 <path
                   d={`M${p.nx + 1},${p.ny + 23} V${p.ny + 9} Q${p.nx + 1},${p.ny + 1} ${p.nx + 9},${p.ny + 1} H${p.nx + p.w - 9} Q${p.nx + p.w - 1},${p.ny + 1} ${p.nx + p.w - 1},${p.ny + 9} V${p.ny + 23} Z`}
-                  fill={LIAM.header}
+                  fill={tone.header}
                 />
-                <text x={p.x} y={p.ny + 16} textAnchor="middle" fill={LIAM.ink} fontSize="12" fontWeight="600" fontFamily="Poppins, sans-serif">
+                <text x={p.x} y={p.ny + 16} textAnchor="middle" fill={tone.ink} fontSize="12" fontWeight="600" fontFamily="Poppins, sans-serif">
                   {p.label}
                 </text>
-                <text x={p.x} y={p.ny + 39} textAnchor="middle" fill={LIAM.schema} fontSize="12" fontFamily="Poppins, sans-serif">
-                  {DEGREE[item.id] || 0} {DEGREE[item.id] === 1 ? 'predicate' : 'predicates'}
+                <text x={p.nx + 10} y={p.ny + p.h - 14} textAnchor="start" fill={role === 'class' ? LIAM.schema : tone.ink} fontSize="12" fontFamily="Poppins, sans-serif">
+                  {classSubtitle(item, role)}
                 </text>
+                <ClassBadge x={p.nx} y={p.ny} w={p.w} h={p.h} mark={mark} />
+                <title>{`${item.label}, ${classSubtitle(item, role)}, ${badge}px icon`}</title>
               </g>
             )
           })}
@@ -359,16 +393,28 @@ export default function KnowledgeGraphCard({ query = '' }) {
             const dim = activeId && !lit
             const w = pillWidth(pred.label)
             return (
-              <g key={`${pred.id}-pill`} className="bx-kg-pill" opacity={dim ? 0.18 : 1}>
-                <rect x={route.pill.x - w / 2} y={route.pill.y - PILL_H / 2} width={w} height={PILL_H} rx="10" fill="#ffffff" stroke={lit ? LIAM.green : LIAM.border} />
-                <text x={route.pill.x} y={route.pill.y + 4} textAnchor="middle" fill={LIAM.ink} fontSize="12" fontFamily="Poppins, sans-serif">
+              <g key={`${pred.id}-pill`} className="bx-kg-pill" data-role="predicate" opacity={dim ? 0.18 : 1}>
+                <rect x={route.pill.x - w / 2} y={route.pill.y - PILL_H / 2} width={w} height={PILL_H} rx="10" fill={PREDICATE.fill} stroke={lit ? LIAM.green : PREDICATE.border} />
+                <text x={route.pill.x} y={route.pill.y + 4} textAnchor="middle" fill={PREDICATE.ink} fontSize="12" fontFamily="Poppins, sans-serif">
                   {pred.label}
                 </text>
               </g>
             )
           })}
         </svg>
-        <p className="bx-kg-legend">Arrows follow each predicate. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event. Key edges carry a short predicate label.</p>
+        <div className="bx-kg-keys" aria-label="Knowledge graph color key">
+          {ONTOLOGY_CLUSTERS.map((cluster) => (
+            <span key={cluster.id}>
+              <i style={{ background: KG_TONES[cluster.id].header, borderColor: KG_TONES[cluster.id].border }} />
+              {KG_TONES[cluster.id].label}
+            </span>
+          ))}
+          <span>
+            <i style={{ background: PREDICATE.fill, borderColor: PREDICATE.border }} />
+            Predicate
+          </span>
+        </div>
+        <p className="bx-kg-legend">Class headers take the database color and each class carries a bottom-right icon. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event.</p>
 
         <div className="bx-kg-detail" aria-live="polite">
           {searching && !matches.size ? (

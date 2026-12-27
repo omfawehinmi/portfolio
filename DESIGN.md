@@ -70,7 +70,7 @@ Future diagram cards must reuse the `architectureSvg.js` primitives and must not
 The ontology layer shows exactly four cards, in this order:
 
 1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections list grouped by service type.
-2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database.
+2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database. Class nodes keep Style A white bodies, take a database header color, and carry a bottom-right icon that scales up when the node has room. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects.
 3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Cortex Search, and API Management. A Style A bar under the architecture introduces the Household Data Infrastructure underneath and scrolls to that card with a down arrow.
 4. Agent Orchestration (`orchestration`): the GitHub, Snowflake, and agent runtime diagram.
 
@@ -89,6 +89,16 @@ The Agent Orchestration card uses the Liam ERD Style A primitives from `src/comp
 - GitHub as the left side rail on the wide layout
 - Shared `.nd` hover, selection, and purpose popovers
 - Natural layout: GitHub, then Snowflake, then the parallel agent runtimes
+
+## Knowledge Graph card
+
+The Knowledge Graph class graph stays on Liam ERD Style A chrome and adds glanceable type color.
+
+- Class nodes stay white with the shared shadow. Header bars take a database tint: Ledger slate teal, Moonshots coral, Workforce violet, Health sage, Control amber, Audit slate indigo.
+- Predicate pills use a warm sand fill so they read as predicates, not as class cards.
+- Each class carries a meaningful icon in the shared badge chrome, bottom-right, scaling up when the node has room.
+- Green `#12b76a` stays reserved for selection, hover, and the cross-database bridge.
+- Domain pills keep the same database colors and icons.
 
 ## Knowledge Graph explorer
 

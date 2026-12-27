@@ -59,6 +59,27 @@ test('knowledge graph domain pills can filter the class graph', () => {
   assert.match(card, /onMouseEnter=\{\(\) => setActiveId\(item\.id\)\}/)
 })
 
+test('knowledge graph classes carry bottom-right icons and distinct type colors', () => {
+  const card = read('src/components/KnowledgeGraphCard.jsx')
+  const marks = read('src/data/kgClassMarks.js')
+  const design = read('DESIGN.md')
+  assert.match(card, /badgeSize/)
+  assert.match(card, /nd-plat/)
+  assert.match(card, /KG_CLASS_MARKS/)
+  assert.match(card, /data-role=\{role\}/)
+  assert.match(card, /classSubtitle/)
+  assert.match(marks, /Subject/)
+  assert.match(marks, /LedgerInstitution/)
+  assert.match(marks, /predicate:/)
+  assert.match(marks, /KG_TONES/)
+  assert.doesNotMatch(card, /DEGREE\[item\.id\]/)
+  assert.match(design, /bottom-right icon that scales up when the node has room/)
+  assert.match(design, /Predicate pills use a warm sand fill/)
+  for (const item of ONTOLOGY_CLASSES) {
+    assert.match(marks, new RegExp(`${item.id}:`))
+  }
+})
+
 test('diagram node icons sit bottom-right and can scale up when a node has room', () => {
   const svg = read('src/components/diagrams/architectureSvg.js')
   assert.match(svg, /const BADGE=14/)

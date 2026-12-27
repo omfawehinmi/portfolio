@@ -126,7 +126,7 @@ export const PLATFORM={
 const BADGE=14;
 const BADGE_MAX=22;
 /** Base badge is 14. Roomy nodes scale the same chrome up, still bottom-right. */
-const badgeSize=(w,h)=>{
+export const badgeSize=(w,h)=>{
   const room=Math.min(Number(w)||0,Number(h)||0);
   if(room>=96) return BADGE_MAX;
   if(room>=80) return 20;

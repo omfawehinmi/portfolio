@@ -2137,6 +2137,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   appearance: none;
   cursor: pointer;
   font-family: inherit;
+  border-left-width: 3px;
 }
 
 .bx-kg-spokes button.is-selected,
@@ -2201,6 +2202,28 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   margin: 0.25rem 0 0;
   color: var(--text-color);
   line-height: 1.45;
+}
+
+.bx-kg-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.bx-kg-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-color);
+  font-size: 12px;
+}
+
+.bx-kg-keys i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #e2e5eb;
+  border-radius: 3px;
 }
 
 @media (max-width: 767px) {
