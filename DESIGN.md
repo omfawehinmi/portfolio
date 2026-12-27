@@ -71,7 +71,7 @@ The ontology layer shows exactly four cards, in this order:
 
 1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections list grouped by service type.
 2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database.
-3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j hybrid retrieval, and API Management.
+3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Cortex Search, and API Management.
 4. Agent Orchestration (`orchestration`): the GitHub, Snowflake, and agent runtime diagram.
 
 The local GraphRAG and Chat UI cards are removed. Transfer Learning stays hidden. Portfolio cards carry no date tags.
