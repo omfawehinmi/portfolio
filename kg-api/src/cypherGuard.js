@@ -18,10 +18,11 @@ const FORBIDDEN = [
   'INSERT',
   'UPDATE',
   'UPSERT',
-  'CALL',
 ]
 
-const ALLOWED_START = /^(OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|RETURN)\b/i
+const ALLOWED_START = /^(OPTIONAL\s+MATCH|MATCH|WITH|UNWIND|RETURN|CALL)\b/i
+const ALLOWED_CALL =
+  /^CALL\s+db\.index\.(vector\.queryNodes|fulltext\.queryNodes)\s*\(/i
 
 export function stripCypherComments(query) {
   return String(query || '')
@@ -51,12 +52,23 @@ export function assertReadOnlyCypher(query) {
       throw err
     }
   }
-  if (!ALLOWED_START.test(stripped.trim())) {
+  const trimmed = stripped.trim()
+  if (/^CALL\b/i.test(trimmed) && !ALLOWED_CALL.test(trimmed)) {
+    const err = new Error('Only Neo4j vector and full-text index reads are allowed')
+    err.status = 400
+    throw err
+  }
+  if (/\bCALL\b/i.test(trimmed) && !/^CALL\b/i.test(trimmed)) {
+    const err = new Error('Write or unsafe Cypher is rejected: CALL')
+    err.status = 400
+    throw err
+  }
+  if (!ALLOWED_START.test(trimmed)) {
     const err = new Error('Only read-only MATCH queries are allowed')
     err.status = 400
     throw err
   }
-  return stripped.trim().replace(/;+\s*$/, '')
+  return trimmed.replace(/;+\s*$/, '')
 }
 
 export function extractLabelsAndPredicates(query) {

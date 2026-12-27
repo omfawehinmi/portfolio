@@ -1,6 +1,6 @@
 import { clampMaxTokens, withTimeout } from './caps.js'
 
-export const PROVIDER_IDS = ['grok', 'openai', 'qwen']
+export const PROVIDER_IDS = ['grok', 'openai', 'azure', 'qwen']
 
 export function registerProvider(id) {
   if (!PROVIDER_IDS.includes(id)) PROVIDER_IDS.push(id)
@@ -51,6 +51,17 @@ async function postJson(url, body, headers, timeoutMs) {
   }
 }
 
+function azureChatUrl(config) {
+  if (config.apimChatUrl) return String(config.apimChatUrl).replace(/\/$/, '')
+  const endpoint = String(config.azureOpenaiEndpoint || '').replace(/\/$/, '')
+  if (endpoint.includes('/openai/v1')) {
+    return `${endpoint.replace(/\/openai\/v1.*$/, '')}/openai/v1/chat/completions`
+  }
+  const version = encodeURIComponent(config.azureOpenaiApiVersion || '2024-10-21')
+  const deployment = encodeURIComponent(config.azureOpenaiDeployment || config.chatDeployment || '')
+  return `${endpoint}/openai/deployments/${deployment}/chat/completions?api-version=${version}`
+}
+
 export async function completeChat({
   provider,
   prompt,
@@ -65,7 +76,7 @@ export async function completeChat({
       postJson(
         `${config.ollamaHost.replace(/\/$/, '')}/api/chat`,
         {
-          model: config.ollamaModel,
+          model: config.chatModel || config.ollamaModel,
           stream: false,
           options: { num_predict: tokens },
           messages: [
@@ -85,7 +96,7 @@ export async function completeChat({
     )
     return {
       provider,
-      model: config.ollamaModel,
+      model: config.chatModel || config.ollamaModel,
       text: json?.message?.content || '',
       maxTokens: tokens,
     }
@@ -132,6 +143,36 @@ export async function completeChat({
     return {
       provider,
       model: 'gpt-4o-mini',
+      text: json?.choices?.[0]?.message?.content || '',
+      maxTokens: tokens,
+    }
+  }
+
+  if (provider === 'azure') {
+    if (!config.azureOpenaiDeployment && !config.chatDeployment) {
+      const err = new Error('Azure chat deployment is not configured')
+      err.status = 503
+      err.failClosed = true
+      throw err
+    }
+    const json = await withTimeout(
+      postJson(
+        azureChatUrl(config),
+        {
+          model: config.chatDeployment || config.azureOpenaiDeployment,
+          max_tokens: tokens,
+          messages: [{ role: 'user', content: prompt }],
+        },
+        { 'api-key': keys.azure.key },
+        timeoutMs,
+      ),
+      timeoutMs,
+      'Azure OpenAI',
+    )
+    return {
+      provider,
+      model: config.azureOpenaiModel,
+      deployment: config.azureOpenaiDeployment,
       text: json?.choices?.[0]?.message?.content || '',
       maxTokens: tokens,
     }
