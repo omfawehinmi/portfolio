@@ -8,9 +8,18 @@ function Logo({ id }) {
   return PLATFORM[id] ? <img className="bx-mcpm-logo" src={PLATFORM[id].src} alt="" /> : null
 }
 
-export default function McpMatrix() {
+function matchesQuery(text, query) {
+  const needle = String(query || '').trim().toLowerCase()
+  if (!needle) return true
+  return String(text || '').toLowerCase().includes(needle)
+}
+
+export default function McpMatrix({ query = '' }) {
   const M = DIAG.mcpMatrix
   const [openId, setOpenId] = useState('analyst')
+  const families = M.families.filter((family) =>
+    matchesQuery(`${family.t} ${family.tools.join(' ')} ${family.kind.join(' ')}`, query),
+  )
   const totals = Object.fromEntries(
     M.servers.map((s) => [s.id, M.families.reduce((sum, f) => sum + (f.n[s.id] || 0), 0)]),
   )
@@ -78,7 +87,7 @@ export default function McpMatrix() {
             </tr>
           </thead>
           <tbody>
-            {M.families.map((f) => {
+            {families.map((f) => {
               const open = openId === f.id
               return [
                 <tr key={f.id} className={open ? 'is-open' : ''}>

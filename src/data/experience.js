@@ -65,21 +65,26 @@ export const work = [
 export const education = [
   {
     side: 'left',
-    title: "Master's in Data Science, Attended",
-    subtitle: 'Worcester Polytechnic Institute',
-    bullets: ['Deep learning, Bayesian statistics, database systems, multivariate methods.'],
+    title: 'Master of Science in Data Science',
+    subtitle: 'Worcester Polytechnic Institute, Worcester, MA',
+    years: '2022 to 2023',
+    bullets: [
+      'Relevant coursework: Data Analytics and Mining, Statistical Methods for Data Science, Deep Learning and Machine Learning, Database Management Systems, Bayesian Statistics, Applied Multivariate Statistics.',
+    ],
   },
   {
     side: 'right',
     wrapTime: true,
-    title: "Bachelor's in Finance, Attended",
-    subtitle: 'Bentley University',
-    bullets: ['Quantitative portfolio management, financial modeling, programmatic modeling.'],
+    title: 'Bachelor of Science in Finance, concentration in Capital Markets',
+    subtitle: 'Bentley University, Waltham, MA',
+    years: '2014 to 2018',
+    bullets: [
+      'Relevant coursework: Quantitative Portfolio Management, Advanced Probability and Statistics, Advanced Financial Modeling, Advanced Concepts in Programmatic Modeling.',
+    ],
   },
   {
     side: 'left',
     title: 'Certificates',
-    subtitle: 'WPI · Dataquest · Bunker Hill',
-    bullets: ['Data Science, SQL / PostgreSQL / MySQL, Database Architecture.'],
+    subtitle: 'Data Analytics Certificate (x3) · Database Architectural Development',
   },
 ]
