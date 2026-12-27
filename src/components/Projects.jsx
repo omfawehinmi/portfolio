@@ -399,7 +399,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
       <div className="bx-head">
         <div>
           <p className="bx-kicker">{KICKERS[tile.id]}</p>
-          <h4 className="bx-h2">{tile.title}</h4>
+          <h3 className="bx-h2">{tile.title}</h3>
         </div>
         {isAzureCard ? null : (
           <ExpandToggle

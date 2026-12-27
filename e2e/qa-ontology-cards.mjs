@@ -38,7 +38,7 @@ for (const vp of WIDTHS) {
     await el.screenshot({ path: file })
     const density = await el.evaluate((node) => {
       const rect = node.getBoundingClientRect()
-      const texts = [...node.querySelectorAll('h4, p, li, button, figcaption, text, span, strong')]
+      const texts = [...node.querySelectorAll('h3, h4, p, li, button, figcaption, text, span, strong')]
       const filled = texts.reduce((sum, item) => {
         const r = item.getBoundingClientRect()
         return sum + Math.max(0, r.width) * Math.max(0, r.height)
@@ -46,7 +46,7 @@ for (const vp of WIDTHS) {
       const area = Math.max(1, rect.width * rect.height)
       const emptyRatio = Math.max(0, 1 - Math.min(1, filled / area))
       const minFont = Math.min(
-        ...[...node.querySelectorAll('text, p, span, h4, button, figcaption, strong')]
+        ...[...node.querySelectorAll('text, p, span, h3, h4, button, figcaption, strong')]
           .map((item) => parseFloat(getComputedStyle(item).fontSize))
           .filter((n) => Number.isFinite(n) && n > 0),
       )
