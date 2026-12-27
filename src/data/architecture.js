@@ -46,11 +46,11 @@ export const COPY = {
     {
       id: 'openmetadata',
       n: '11',
-      title: 'OpenMetadata',
+      title: 'OpenMetadata & Business Glossary',
       lead:
         'This card shows the live catalog scale, then the connections grouped the way the OpenMetadata Connections page groups them. Select a connection to see its schema and asset counts, the schedule the catalog recorded, and how lineage hands off to the ontology schema.',
       body:
-        'The catalog read on December 27, 2026 counted 16 connected services, 14 databases, 390 tables, 1,065 views, 27 pipelines, 55 glossary terms, 58 tags, and 132 lineage edges. Database services are the production Snowflake warehouse, the development Snowflake warehouse, and local Neo4j. Pipeline services are Airflow and the local ontology runtime. Transformation and governance covers the dbt schemas, the glossary, and the tags. The production warehouse holds six databases. Development stays on its own connection so those counts stay separate. Agents still read the glossary without writing catalog changes.',
+        'The live catalog counts 16 connected services, 14 databases, 390 tables, 1,065 views, 27 pipelines, 55 glossary terms, 58 tags, and 132 lineage edges. Database services are the production Snowflake warehouse, the development Snowflake warehouse, and local Neo4j. Pipeline services are Airflow and the local ontology runtime. Transformation and governance covers the dbt schemas, the glossary, and the tags. The production warehouse holds six databases. Development stays on its own connection so those counts stay separate. Agents still read the glossary without writing catalog changes.',
     },
     {
       id: 'knowledge',

@@ -12,7 +12,7 @@ test('the ontology layer has only the four locked cards, in order', () => {
   assert.deepEqual(COPY.tiles.slice(0, 4).map((tile) => tile.id), LOCKED)
   assert.deepEqual(
     COPY.tiles.slice(0, 4).map((tile) => tile.title),
-    ['OpenMetadata', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration'],
+    ['OpenMetadata & Business Glossary', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration'],
   )
   const projects = read('src/components/Projects.jsx')
   const order = projects.match(/const ONTOLOGY_TILE_IDS = \[([^\]]*)\]/)[1].match(/[a-z]+/g)

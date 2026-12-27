@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { CATALOG_GROUPS, CATALOG_READ_AT, CATALOG_SCALE } from '../data/catalogLive.js'
+import { CATALOG_GROUPS, CATALOG_SCALE } from '../data/catalogLive.js'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import { cardLayout } from './diagrams/cardFigures.js'
 import { cardOmWalkSvg } from './diagrams/ontologyCards.js'
@@ -60,7 +60,7 @@ export default function OmConnections({ query = '' }) {
     <LiamNodePop className="bx-omwalk">
       <div ref={hostRef} onClick={(event) => event.stopPropagation()}>
       <p className="bx-om-scale__label">Scope and Scale</p>
-      <p className="bx-omwalk__lead">Live catalog counts from the December 27, 2026 read. These are aggregate totals only.</p>
+      <p className="bx-omwalk__lead">Live catalog counts. These are aggregate totals only.</p>
       <ul className="bx-stats bx-om-scale">
         {CATALOG_SCALE.map((stat) => (
           <li key={stat.label}>
@@ -125,7 +125,6 @@ export default function OmConnections({ query = '' }) {
           <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
             {active.hrefLabel}
           </a>
-          <p className="bx-omwalk__lead">Catalog read {CATALOG_READ_AT}.</p>
         </div>
       ) : (
         <p className="bx-conn-detail">No connection matches that search.</p>

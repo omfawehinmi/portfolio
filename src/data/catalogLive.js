@@ -1,8 +1,6 @@
 // Live OpenMetadata aggregate read, December 27, 2026.
 // Counts are catalog totals only. No table rows or private records.
 
-export const CATALOG_READ_AT = 'December 27, 2026'
-
 export const CATALOG_SCALE = [
   { n: '16', label: 'connected services' },
   { n: '14', label: 'databases' },
@@ -24,7 +22,7 @@ export const CATALOG_GROUPS = [
         name: 'Household Prod Snowflake',
         serviceType: 'Snowflake',
         logo: 'snowflake',
-        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:12 AM ET.',
+        cadence: 'The catalog service record lists no ingestion schedule.',
         handoff: 'Lineage from this warehouse is part of the 132 catalog edges. The ontology handoff lands in the Control ontology schema, which holds the class list, predicate list, source objects, and bridge keys.',
         breakdown: [
           { n: '6', label: 'databases' },
@@ -49,7 +47,7 @@ export const CATALOG_GROUPS = [
         name: 'Household Dev Snowflake',
         serviceType: 'Snowflake',
         logo: 'snowflake',
-        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:12 AM ET.',
+        cadence: 'The catalog service record lists no ingestion schedule.',
         handoff: 'Development stays on this connection so production lineage counts stay separate. The ontology hub reads the production Control schema.',
         breakdown: [
           { n: '7', label: 'databases' },
@@ -75,7 +73,7 @@ export const CATALOG_GROUPS = [
         name: 'Household Local Neo4j',
         serviceType: 'Neo4j',
         logo: 'neo4j',
-        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:13 AM ET.',
+        cadence: 'The catalog service record lists no ingestion schedule.',
         handoff: 'Neo4j receives the projected graph from the Control ontology schema. The class graph stays at 30 classes and 23 predicates.',
         breakdown: [
           { n: '1', label: 'database' },
@@ -148,7 +146,7 @@ export const CATALOG_GROUPS = [
         name: 'Glossary',
         serviceType: 'Governance',
         logo: 'glossary',
-        cadence: 'One glossary, MyOrgLab Ontology. Last glossary update December 23, 2026, 4:15 PM ET.',
+        cadence: 'One glossary, MyOrgLab Ontology.',
         handoff: 'Glossary terms name the ontology classes and predicates that the Control schema projects into the graph.',
         breakdown: [
           { n: '1', label: 'glossary' },

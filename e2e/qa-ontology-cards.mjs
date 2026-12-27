@@ -7,7 +7,7 @@ const BASE = process.env.QA_BASE || 'http://127.0.0.1:5175'
 const OUT = process.env.QA_OUT || path.join(process.cwd(), 'qa-artifacts', 'ontology-cards')
 const TAG = process.env.QA_TAG || 'locked'
 const IDS = ['openmetadata', 'knowledge', 'graphragazure', 'orchestration']
-const TITLES = ['OpenMetadata', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration']
+const TITLES = ['OpenMetadata & Business Glossary', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration']
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 1280, height: 800 },
