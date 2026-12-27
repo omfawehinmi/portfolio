@@ -326,15 +326,15 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   opacity={dim ? 0.18 : 1}
                 />
                 <path
-                  className="edge-flow"
+                  className={`edge-flow${dim ? ' is-dim' : ''}`}
                   d={route.d}
+                  pathLength="100"
                   fill="none"
-                  stroke={lit || bridge ? LIAM.green : LIAM.conn}
-                  strokeWidth="2"
+                  stroke={LIAM.green}
+                  strokeWidth="3"
                   strokeLinecap="round"
                   pointerEvents="none"
                   aria-hidden="true"
-                  opacity={dim ? 0.18 : 0.9}
                 />
               </g>
             )

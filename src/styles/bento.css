@@ -830,24 +830,31 @@ p.bx-subhead {
 
 /* One clock on the projects section keeps every diagram pulse in step. */
 @property --bx-flow-offset {
-  syntax: '<length>';
+  syntax: '<number>';
   inherits: true;
-  initial-value: 0px;
+  initial-value: 0;
 }
 
 #projects {
-  animation: bx-flow-clock 3.2s linear infinite;
+  animation: bx-flow-clock 2.8s linear infinite;
 }
 
-/* Shared connector pulse. The resting Style A stroke stays in place. */
+/* Traveling highlight on the connector itself. The resting Style A stroke stays in place. */
 #projects .edge-flow {
-  stroke-dasharray: 8 36;
+  stroke: #12b76a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 82;
   stroke-dashoffset: var(--bx-flow-offset);
-  opacity: 0.88;
+  opacity: 0.95;
+}
+
+#projects .edge-flow.is-dim {
+  opacity: 0.18;
 }
 
 #projects .bx-kg-arrow {
-  animation: bx-kg-signal 3.2s ease-in-out infinite;
+  animation: bx-kg-signal 2.8s ease-in-out infinite;
 }
 
 #projects.is-flow-hidden,
@@ -862,7 +869,7 @@ p.bx-subhead {
 
 @keyframes bx-flow-clock {
   to {
-    --bx-flow-offset: -44px;
+    --bx-flow-offset: -100;
   }
 }
 
