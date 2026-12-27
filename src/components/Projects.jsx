@@ -8,20 +8,21 @@ import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
+import AzureGraphCardFigures from './diagrams/AzureGraphCardFigures.jsx'
 import OmConnections from './OmConnections.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
 // Card F is the sibling tile with the two-lane reference architecture figure.
-const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui', 'graphragazure']
+const ONTOLOGY_TILE_IDS = ['graphragazure', 'openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
+  { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'openmetadata', label: 'OpenMetadata' },
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'orchestration', label: 'Agent orchestration' },
   { id: 'graphrag', label: 'GraphRAG' },
   { id: 'chatui', label: 'Chat UI' },
-  { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -475,7 +476,10 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             </div>
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
-            <GraphRagAzureDiagram large={cardFOpen} />
+            <>
+              <AzureGraphCardFigures />
+              <GraphRagAzureDiagram large={cardFOpen} />
+            </>
           ) : tile.id === 'openmetadata' ? (
             <OmConnections query={query} />
           ) : (
