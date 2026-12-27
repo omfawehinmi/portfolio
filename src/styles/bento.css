@@ -591,22 +591,26 @@ p.bx-subhead {
 }
 
 @media (min-width: 1024px) {
-  /* Content-sized rows: column spans only - never lock height that clips copy. */
+  /* Asymmetric bento grid: alternating 7/5 and 5/7 rows with even bottom edges. */
   .bx-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-rows: auto;
-    grid-auto-flow: dense;
-    align-items: start;
+    grid-auto-flow: row;
+    align-items: stretch;
+  }
+
+  .bx-grid > .bx-tile {
+    height: 100%;
   }
 
   .bx-lead {
-    grid-column: span 12;
-    padding: 1.85rem 2rem;
+    grid-column: span 5;
+    padding: 1.55rem 1.65rem;
     min-height: 0;
   }
 
   .bx-tile--hero {
-    padding: 1.75rem 1.9rem;
+    padding: 1.55rem 1.65rem;
   }
 
   .bx-t-workflow,
@@ -616,29 +620,28 @@ p.bx-subhead {
   }
 
   .bx-h1 {
-    font-size: 1.9rem;
+    font-size: 1.55rem;
   }
 
-  /* Wide: copy row on top, diagram full tile width below (side-by-side shrank the diagram). */
+  /* Copy + stats on top, vertical Snowflake flow filling the adjacent 5-col bento slot. */
   .bx-leadbody {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     margin-top: 0.5rem;
     flex: 1 1 auto;
     min-height: 0;
-    align-items: start;
   }
 
   /* Stats cards, then the description at full width, then the flow below. */
   .bx-leadtext {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
   }
 
   .bx-leadtext > .bx-stats {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     margin-top: 0;
   }
 
@@ -649,28 +652,68 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  .bx-t-workflow,
-  .bx-t-pipes,
-  .bx-t-grokbot,
-  .bx-t-infra,
-  .bx-t-security,
-  .bx-t-openmetadata,
-  .bx-t-knowledge,
-  .bx-t-orchestration,
+  /* Row 1: OpenMetadata (7) + Household Data Infrastructure (5) */
+  .bx-t-openmetadata {
+    grid-column: span 7;
+  }
+
+  /* Row 2: Knowledge Graph (5) + Azure GraphRAG (7) */
+  .bx-t-knowledge {
+    grid-column: span 5;
+  }
+
   .bx-t-graphragazure {
-    grid-column: span 12;
+    grid-column: span 7;
   }
 
-  .bx-grid > .bx-t-security:not(.is-expanded) {
-    grid-row: span 2;
+  /* Row 3: Agent Orchestration full-width hub & spoke anchor */
+  .bx-t-orchestration {
+    grid-column: 1 / -1;
   }
 
-  .bx-t-airflow,
-  .bx-t-dbt,
-  .bx-t-domains,
-  .bx-t-mcp,
+  /* Row 4: Ship path (5) + Source feeds -> Data platform (7, larger diagram) */
+  .bx-t-workflow {
+    grid-column: span 5;
+  }
+
+  .bx-t-pipes {
+    grid-column: span 7;
+  }
+
+  /* Row 5: Airflow (7) + dbt (5) */
+  .bx-t-airflow {
+    grid-column: span 7;
+  }
+
+  .bx-t-dbt {
+    grid-column: span 5;
+  }
+
+  /* Row 6: Terraform (5) + Databases (7) */
   .bx-t-terraform {
-    grid-column: span 12;
+    grid-column: span 5;
+  }
+
+  .bx-t-domains {
+    grid-column: span 7;
+  }
+
+  /* Row 7: MCP matrix (7) + Grokbot architecture (5) */
+  .bx-t-mcp {
+    grid-column: span 7;
+  }
+
+  .bx-t-grokbot {
+    grid-column: span 5;
+  }
+
+  /* Row 8: Security & infrastructure (5) + Roles, warehouses & cost (7) */
+  .bx-t-infra {
+    grid-column: span 5;
+  }
+
+  .bx-t-security {
+    grid-column: span 7;
   }
 
   .bx-t-pipes .project-tile__outcome:not(.is-clamped),
@@ -702,7 +745,7 @@ p.bx-subhead {
   }
 
   .bx-lead .bx-leadfig svg {
-    max-height: min(24rem, 48vh);
+    max-height: none;
   }
 
   .bx-tile .bx-fig {
@@ -722,10 +765,10 @@ p.bx-subhead {
     object-position: top center;
   }
 
-  .bx-lead .bx-leadfig svg {
-    max-height: none;
-  }
-
+  .bx-lead .bx-leadfig svg,
+  .bx-t-pipes .bx-fig svg,
+  .bx-t-dbt .bx-fig svg,
+  .bx-t-terraform .bx-fig svg,
   .bx-t-security .bx-fig svg,
   .bx-t-infra .bx-fig svg,
   .bx-t-grokbot .bx-fig svg {
@@ -1285,6 +1328,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-grid > .bx-tile.is-expanded {
   grid-column: 1 / -1;
+  height: auto;
   cursor: default;
 }
 
@@ -1328,7 +1372,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   position: relative;
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
 }
 
 .bx-choices__btn {
@@ -1888,7 +1933,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
 .bx-t-orchestration .bx-fig svg,
-.bx-t-graphragazure .bx-fig svg {
+.bx-t-graphragazure .bx-fig svg,
+.bx-t-pipes .bx-fig svg {
   max-height: none;
 }
 
@@ -1906,21 +1952,10 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 .bx-t-graphragazure {
   cursor: default;
-  /* Full ontology-layer width so the process-flow diagram keeps the whole row. */
-  grid-column: 1 / -1;
 }
 
-/* Each ontology card keeps the full row in the locked order. */
-.bx-grid > .bx-t-openmetadata,
-.bx-grid > .bx-t-knowledge,
 .bx-grid > .bx-t-orchestration {
   grid-column: 1 / -1;
-}
-
-@media (min-width: 1024px) {
-  .bx-grid > .bx-t-graphragazure {
-    grid-column: span 12;
-  }
 }
 
 .bx-azure-arch,
@@ -1935,20 +1970,21 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-azure-infra-bar {
+  position: relative;
   display: block;
   margin: 0.15rem 0 0;
   overflow: hidden;
   border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: inherit;
   text-decoration: none;
 }
 
 .bx-azure-infra-bar:hover,
 .bx-azure-infra-bar:focus-visible {
-  border-color: #98a2b3;
+  border-color: #12b76a;
   outline: 2px solid var(--title-color);
   outline-offset: 2px;
 }
@@ -1970,7 +2006,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem 1rem;
-  padding: 0.7rem 0.85rem 0.8rem;
+  padding: 0.7rem 2.75rem 0.8rem 0.85rem;
 }
 
 .bx-azure-infra-bar__copy {
@@ -1984,6 +2020,25 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-size: max(0.82rem, 12px);
   font-weight: 600;
   white-space: nowrap;
+}
+
+.bx-azure-infra-bar__plat {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #29b5e8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bx-azure-infra-bar__plat img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
 }
 
 .bx-azure-fig figcaption {
@@ -2020,20 +2075,58 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   line-height: 1.45;
 }
 
+.bx-conn-groups {
+  margin-top: 0.4rem;
+}
+
+.bx-t-openmetadata:not(.is-expanded) .bx-conn-groups {
+  max-height: 22rem;
+  overflow-y: auto;
+  padding: 0.25rem 0.55rem 0.55rem;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  background: #fbfcfd;
+  overscroll-behavior: contain;
+}
+
+.bx-t-mcp:not(.is-expanded) .bx-mcpm-scroll {
+  max-height: 22rem;
+  overflow-y: auto;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  overscroll-behavior: contain;
+}
+
+.bx-t-security:not(.is-expanded) .bx-fig .bx-svg {
+  max-height: 26rem;
+  overflow-y: auto;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 0.25rem 0;
+  overscroll-behavior: contain;
+}
+
 .bx-conn-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 0.4rem;
+}
+
+@media (min-width: 600px) {
+  .bx-conn-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 .bx-conn-card {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
   width: 100%;
-  min-height: 56px;
-  padding: 0.4rem 0.75rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.4rem 0.65rem;
   border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #fff;
@@ -2053,16 +2146,18 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-conn-card__icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #f3f5f8;
-  flex: 0 0 36px;
+  flex: 0 0 34px;
 }
 
 .bx-conn-card__icon img {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
 }
 
 .bx-conn-card__copy {
@@ -2070,12 +2165,14 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.08rem;
 }
 
 .bx-conn-card__copy strong {
   color: var(--title-color);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .bx-conn-card__meta {
@@ -2083,19 +2180,19 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   flex-direction: column;
   align-items: flex-end;
   flex: 0 0 auto;
-  min-width: 4.5rem;
+  min-width: 3.4rem;
   color: var(--text-color);
   text-align: right;
 }
 
 .bx-conn-card__meta strong {
   color: var(--title-color);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 
 .bx-conn-card__meta span {
-  font-size: max(0.8rem, 12px);
-  line-height: 1.3;
+  font-size: max(0.75rem, 12px);
+  line-height: 1.25;
 }
 
 .bx-conn-detail {
@@ -2106,10 +2203,40 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   background: var(--body-color);
 }
 
+.bx-conn-detail__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.bx-conn-detail__head h5 {
+  margin: 0 0 0.2rem;
+  color: var(--title-color);
+  font-size: 1rem;
+}
+
+.bx-conn-detail__head p {
+  margin: 0;
+}
+
 .bx-conn-detail h5 {
   margin: 0 0 0.35rem;
   color: var(--title-color);
   font-size: 1rem;
+}
+
+.bx-om-erd {
+  margin-top: 0.75rem;
+}
+
+.bx-om-erd__tabs {
+  margin: 0 0 0.55rem;
+}
+
+.bx-om-erd__svg {
+  width: 100%;
+  overflow: visible;
 }
 
 .bx-conn-detail__dbs {
@@ -2126,9 +2253,9 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin: 0.85rem 0 0.4rem;
+  margin: 0.75rem 0 0.35rem;
   color: var(--title-color);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
 }
 
 .bx-conn-group h4 span {
@@ -2165,44 +2292,60 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   border-radius: 0.85rem;
 }
 
-.bx-kg-hub figcaption,
-.bx-kg-hubcore {
+.bx-kg-hub figcaption {
   margin: 0;
-  color: var(--title-color);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-align: center;
+  color: #0f7a4c;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
 }
 
-.bx-kg-spokes,
-.bx-kg-project {
+.bx-kg-spokes {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
   margin-top: 0.55rem;
 }
 
-.bx-kg-spokes span,
-.bx-kg-spokes button,
-.bx-kg-project span {
+.bx-kg-spokes button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.55rem;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.6rem;
   border: 1px solid #e2e5eb;
+  border-left-width: 3px;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: var(--title-color);
   font-size: 12px;
-}
-
-.bx-kg-spokes button {
   appearance: none;
   cursor: pointer;
   font-family: inherit;
-  border-left-width: 3px;
+}
+
+.bx-kg-spokes button.bx-kg-all {
+  border-left-width: 1px;
+  color: #5b6472;
+  font-weight: 500;
+}
+
+.bx-kg-spoke__label {
+  font-weight: 500;
+}
+
+.bx-kg-spoke__badge {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e2e5eb;
+  border-radius: 50%;
+  flex: none;
 }
 
 .bx-kg-spokes button.is-selected,
@@ -2214,27 +2357,83 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-kg-spokes button.is-dim {
-  opacity: 0.42;
+  opacity: 0.48;
 }
 
 .bx-kg-logo {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: none;
   object-fit: contain;
 }
 
-.bx-kg-hubcore {
+/* Style A node cards for the Knowledge Graph hub and Snowflake/Neo4j projection strip */
+.bx-kg-liamnode {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.35rem;
-  padding: 0.55rem 0.7rem;
-  border: 1.5px solid #12b76a;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #ffffff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
+  text-align: left;
+}
+
+.bx-kg-hubcore.bx-kg-liamnode {
+  margin-top: 0.35rem;
+  border: 1.5px solid #12b76a;
   box-shadow: 0 3px 8px rgba(16, 24, 40, 0.14);
+}
+
+.bx-kg-liamnode__head {
+  display: block;
+  padding: 0.3rem 0.65rem;
+  background: #f3f5f8;
+  border-bottom: 1px solid #e2e5eb;
+  color: #5b6472;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bx-kg-liamnode__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.5rem 2.25rem 0.55rem 0.65rem;
+}
+
+.bx-kg-liamnode__body strong {
+  color: #1a1f2c;
+  font-size: max(0.84rem, 12px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.bx-kg-liamnode__body span {
+  color: #5b6472;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bx-kg-liamnode__plat {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e2e5eb;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bx-kg-project {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .bx-kg-arrow {

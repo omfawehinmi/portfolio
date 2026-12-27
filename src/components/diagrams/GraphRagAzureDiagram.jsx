@@ -8,6 +8,7 @@ import {
   liamPublicLine,
   liamPublicNode,
   liamPublicSvg,
+  PLATFORM,
 } from './architectureSvg.js'
 
 // Card F Azure GraphRAG. Liam ERD Style A chrome from architectureSvg.js.
@@ -15,7 +16,7 @@ import {
 // Neo4j on Container Apps (minReplicas 0, graph + embeddings) -> Neo4j hybrid
 // search (vector + full-text with RRF, 1-3 hop Cypher, BGE re-ranker sidecar).
 // Models route through API Management Consumption. No Azure AI Search.
-// Layouts: wide (1200+), medium (600-1199), narrow (under 600).
+// Layouts: wide (960+), medium (540-959), narrow (under 540).
 // Large variants are used when Show more is open.
 
 const flab = (x, y, t, o = {}) =>
@@ -66,7 +67,7 @@ const ARCH_LANES = [
       t: 'Private S3 bucket',
       s: ['source documents'],
       hero: false,
-      header: 'Source',
+      header: 'AWS S3',
       platform: 's3',
       noteTitle: 'Private S3 bucket',
       noteText: 'Files land here first. The jobs read those documents.',
@@ -78,7 +79,7 @@ const ARCH_LANES = [
       t: 'Container Apps Jobs',
       s: ['chunk documents', 'one-time BGE'],
       hero: false,
-      header: 'Jobs',
+      header: 'Azure Jobs',
       platform: 'azure',
       noteTitle: 'Container Apps Jobs',
       noteText: 'The jobs chunk the documents and build one-time BGE embeddings.',
@@ -88,9 +89,9 @@ const ARCH_LANES = [
     label: 'Graph',
     nodes: [{
       t: ['Neo4j on', 'Container Apps'],
-      s: ['minReplicas 0', 'graph and embeddings'],
+      s: ['minReplicas 0', 'graph + embeddings'],
       hero: true,
-      header: 'Graph',
+      header: 'Neo4j · Azure',
       platform: 'neo4j',
       noteTitle: 'Neo4j on Container Apps',
       noteText: 'Neo4j holds the knowledge graph and the embeddings, with minReplicas 0.',
@@ -102,7 +103,7 @@ const ARCH_LANES = [
       t: ['Neo4j hybrid', 'search'],
       s: ['vector + full-text'],
       hero: false,
-      header: 'Search',
+      header: 'Neo4j',
       platform: 'neo4j',
       noteTitle: 'Neo4j hybrid search',
       noteText: 'Retrieval runs in Neo4j on Azure. Vector and full-text search fuse with RRF, then 1 to 3 hop Cypher traversal and a BGE re-ranker sidecar.',
@@ -114,7 +115,7 @@ const ARCH_LANES = [
       t: ['API Management', 'Consumption'],
       s: ['AI gateway for models'],
       hero: false,
-      header: 'Gateway',
+      header: 'Azure APIM',
       platform: 'azure',
       noteTitle: 'API Management',
       noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the graph.',
@@ -293,8 +294,15 @@ function flowStacked(id, W, large) {
   return fwrap(id, W, y + 8, a + o, FLOW_ALT, large ? 'bx-azure-flow bx-f-diagram--large' : 'bx-azure-flow')
 }
 
+function azureLayout(width, fallback) {
+  if (width >= 960) return 'wide'
+  if (width >= 540) return 'medium'
+  if (width > 0) return 'narrow'
+  return fallback || cardLayout()
+}
+
 export function cardFSvg(inst, layout, large, width) {
-  layout = layout || cardLayout()
+  layout = width ? azureLayout(width, layout) : (layout || cardLayout())
   const id = `f${inst || ''}${large ? 'L' : ''}${layout}`
   if (layout === 'wide') return archWide(id, !!large, width)
   if (layout === 'medium') return archMedium(id, !!large, width)
@@ -302,7 +310,7 @@ export function cardFSvg(inst, layout, large, width) {
 }
 
 export function azureProcessFlowSvg(inst, layout, large, width) {
-  layout = layout || cardLayout()
+  layout = width ? azureLayout(width, layout) : (layout || cardLayout())
   const id = `af${inst || ''}${large ? 'L' : ''}${layout}`
   if (layout === 'wide') return flowWide(id, !!large, width)
   if (layout === 'medium') return flowMedium(id, !!large, width)
@@ -318,7 +326,7 @@ function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
     const render = () => {
       const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
       if (width < 40) return
-      const layout = cardLayout()
+      const layout = azureLayout(width)
       setFlow(azureProcessFlowSvg(inst, layout, large, width))
       setArch(cardFSvg(inst, layout, large, width))
     }
@@ -370,6 +378,13 @@ function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
         <span className="bx-azure-infra-bar__body">
           <span className="bx-azure-infra-bar__copy">The warehouse, pipelines, and semantic layer sit underneath this Azure GraphRAG path</span>
           <span className="bx-azure-infra-bar__go">Open the Household Data Infrastructure card ↓</span>
+        </span>
+        <span
+          className="bx-azure-infra-bar__plat"
+          style={{ background: PLATFORM.snowflake.bg, borderColor: PLATFORM.snowflake.stroke }}
+          aria-hidden="true"
+        >
+          <img src={PLATFORM.snowflake.src} alt="" />
         </span>
       </a>
         </>

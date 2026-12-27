@@ -18,10 +18,10 @@ const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphragazure', 'orches
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
   { id: 'openmetadata', label: 'OpenMetadata' },
+  { id: 'lead', label: 'Data Infrastructure' },
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'orchestration', label: 'Agent Orchestration' },
-  { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
   { id: 'airflow', label: 'Airflow DAGs' },
@@ -29,9 +29,9 @@ const PROJECT_RAIL = [
   { id: 'terraform', label: 'Terraform · infra' },
   { id: 'domains', label: 'DBs · tables · models' },
   { id: 'mcp', label: 'MCP · agents · tools' },
-  { id: 'security', label: 'Roles · WH · cost' },
-  { id: 'infra', label: 'Security · access' },
   { id: 'grokbot', label: 'Grokbot · per MCP' },
+  { id: 'infra', label: 'Security · access' },
+  { id: 'security', label: 'Roles · WH · cost' },
 ]
 
 const KICKERS = {
@@ -607,7 +607,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
     return (
       <div className="bx-panel-body">
         <p>{tile.body}</p>
-        <OmConnections query={query} />
+        <OmConnections query={query} expanded />
       </div>
     )
   if (tile.id === 'knowledge')
@@ -635,12 +635,19 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
+const INFRA_TILE_ORDER = ['workflow', 'pipes', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
+
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
   const railVisible = useRailVisible()
   const open = resolveOpen(openId)
   const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
-  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const [openMetadataTile, ...otherOntologyTiles] = ontologyTiles
+  const restRaw = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const restTiles = [
+    ...INFRA_TILE_ORDER.map((id) => restRaw.find((tile) => tile.id === id)).filter(Boolean),
+    ...restRaw.filter((tile) => !INFRA_TILE_ORDER.includes(tile.id)),
+  ]
   const railItems = PROJECT_RAIL.filter((item) => item.id === 'lead' || COPY.tiles.some((tile) => tile.id === item.id))
   const railIds = railItems.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
@@ -685,7 +692,17 @@ export default function Projects({ openId, onOpen }) {
           <p className="bx-intro">{COPY.section.intro}</p>
           <div className="bx-grid">
             <p className="bx-kicker bx-layer">Ontology layer</p>
-            {ontologyTiles.map((tile) => (
+            {openMetadataTile ? (
+              <ArchitectureTile
+                key={openMetadataTile.id}
+                tile={openMetadataTile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === openMetadataTile.id}
+              />
+            ) : null}
+            <LeadTile tall={tall} />
+            {otherOntologyTiles.map((tile) => (
               <ArchitectureTile
                 key={tile.id}
                 tile={tile}
@@ -701,7 +718,6 @@ export default function Projects({ openId, onOpen }) {
                 Workflows, pipelines, and the semantic layer that the ontology sits on. Snowflake holds the warehouse. Cortex Search and MCP stay in the stack.
               </p>
             </div>
-            <LeadTile tall={tall} />
             {restTiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}

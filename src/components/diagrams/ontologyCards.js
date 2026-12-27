@@ -26,8 +26,8 @@ function stepNode(step, i, x, y, w, h) {
 
 export function cardOmWalkSvg(inst, layout, width) {
   liamPublicBegin(`omw${inst || ''}`)
-  if (layout === 'wide') {
-    const W = Math.max(280, Math.round(width || 1060))
+  const W = Math.max(280, Math.round(width || (layout === 'wide' ? 1060 : layout === 'medium' ? 620 : 330)))
+  if (W >= 900) {
     const pad = 8
     const gap = 16
     const cw = (W - 2 * pad - 3 * gap) / 4
@@ -43,7 +43,30 @@ export function cardOmWalkSvg(inst, layout, width) {
     })
     return liamPublicSvg(W, top + gh + 6, OM_WALK_ALT, a + o, 'bx-om-diagram')
   }
-  const W = Math.max(280, Math.round(width || (layout === 'medium' ? 520 : 330)))
+  if (W >= 480) {
+    const pad = 8
+    const gapX = 18
+    const gapY = 24
+    const cw = Math.floor((W - 2 * pad - gapX) / 2)
+    const gh = 128
+    const top = 6
+    const row2 = top + gh + gapY
+    let o = ''
+    let a = ''
+    OM_WALK_STEPS.forEach((step, i) => {
+      const col = i % 2
+      const row = Math.floor(i / 2)
+      const x = pad + col * (cw + gapX)
+      const y = row === 0 ? top : row2
+      o += liamPublicGroup(x, y, cw, gh, `Step ${i + 1}`)
+      o += stepNode(step, i, x + 10, y + 28, cw - 20, 88)
+    })
+    a += liamPublicArrow(`M${pad + cw + 2},${top + gh / 2} H${pad + cw + gapX - 3}`, true)
+    const midY = top + gh + gapY / 2
+    a += liamPublicArrow(`M${pad + cw + gapX + cw / 2},${top + gh + 2} V${midY} H${pad + cw / 2} V${row2 - 3}`, false)
+    a += liamPublicArrow(`M${pad + cw + 2},${row2 + gh / 2} H${pad + cw + gapX - 3}`, false)
+    return liamPublicSvg(W, row2 + gh + 6, OM_WALK_ALT, a + o, 'bx-om-diagram')
+  }
   const pad = 8
   const iw = W - 16
   let o = ''

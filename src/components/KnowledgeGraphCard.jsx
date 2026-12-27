@@ -22,11 +22,11 @@ const SPOKES = [
 
 const KEY_PREDICATES = new Set(['posted_to', 'has_video', 'authored', 'patient_has_encounter', 'tested_in_pipeline'])
 
-const LABEL_H = 22
-const CHANNEL = 28
-const ROW_GAP = 34
-const GAP_X = 18
-const GROUP_GAP = 30
+const LABEL_H = 20
+const CHANNEL = 24
+const ROW_GAP = 26
+const GAP_X = 16
+const GROUP_GAP = 26
 const PILL_H = 20
 const PREDICATE = KG_TONES.predicate
 
@@ -39,11 +39,11 @@ function pillWidth(label) {
 }
 
 function nodeHeight(nodeW, memberCount, filtered) {
-  if (filtered && memberCount === 1) return Math.min(88, Math.max(72, Math.round(nodeW * 0.22)))
-  if (nodeW >= 200) return 68
-  if (nodeW >= 150) return 62
-  if (nodeW >= 110) return 56
-  return 52
+  if (filtered && memberCount === 1) return Math.min(84, Math.max(68, Math.round(nodeW * 0.22)))
+  if (nodeW >= 200) return 62
+  if (nodeW >= 150) return 56
+  if (nodeW >= 110) return 54
+  return 50
 }
 
 function layoutGraph(width, clusterId = '') {
@@ -184,7 +184,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
   const [width, setWidth] = useState(1040)
   const [activeId, setActiveId] = useState('')
   const [lockedId, setLockedId] = useState('')
-  const [domain, setDomain] = useState('')
+  const [domain, setDomain] = useState(SPOKES[0].cluster)
   useLayoutEffect(() => {
     const host = hostRef.current
     if (!host) return undefined
@@ -198,7 +198,9 @@ export default function KnowledgeGraphCard({ query = '' }) {
       if (observer) observer.disconnect()
     }
   }, [])
-  const graph = useMemo(() => layoutGraph(width, domain), [width, domain])
+  const searching = Boolean(String(query).trim())
+  const activeDomain = searching ? '' : domain
+  const graph = useMemo(() => layoutGraph(width, activeDomain), [width, activeDomain])
   const routes = useMemo(
     () =>
       ONTOLOGY_PREDICATES.map((pred) => ({
@@ -220,15 +222,14 @@ export default function KnowledgeGraphCard({ query = '' }) {
     return set
   }, [activeId])
   const triples = ONTOLOGY_PREDICATES.filter((pred) => pred.from === activeId || pred.to === activeId)
-  const searching = Boolean(String(query).trim())
   const matches = useMemo(
     () =>
       new Set(
         ONTOLOGY_CLASSES.filter(
-          (item) => (!domain || item.cluster === domain) && matchesQuery(`${item.label} ${item.cluster} ${CLASS_SOURCE_DATABASE[item.id] || ''}`, query),
+          (item) => (!activeDomain || item.cluster === activeDomain) && matchesQuery(`${item.label} ${item.cluster} ${CLASS_SOURCE_DATABASE[item.id] || ''}`, query),
         ).map((item) => item.id),
       ),
-    [query, domain],
+    [query, activeDomain],
   )
 
   return (
@@ -239,7 +240,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
         onMouseLeave={() => setActiveId(lockedId)}
       >
         <figure className="bx-kg-hub">
-          <figcaption>Hub and spoke</figcaption>
+          <figcaption>Snowflake hub and spoke</figcaption>
           <div className="bx-kg-spokes" role="tablist" aria-label="Ontology domains">
             {SPOKES.map((spoke) => {
               const selected = domain === spoke.cluster
@@ -263,23 +264,106 @@ export default function KnowledgeGraphCard({ query = '' }) {
                     }
                   }}
                 >
-                  <img className="bx-kg-logo" src={mark.src} alt="" />
-                  {spoke.name}
+                  <span className="bx-kg-spoke__label">{spoke.name}</span>
+                  <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
+                    <img className="bx-kg-logo" src={mark.src} alt="" />
+                  </span>
                 </button>
               )
             })}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={!domain}
+              className={`bx-kg-all${!domain ? ' is-selected' : ''}`}
+              onClick={(event) => {
+                event.stopPropagation()
+                setDomain('')
+              }}
+            >
+              All 6 databases
+            </button>
           </div>
           <p className="bx-kg-arrow" aria-hidden="true">↓</p>
-          <p className="bx-kg-hubcore nd" tabIndex={0} role="button" data-note-title="Control ontology schema" data-note-text="The Control ontology schema is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys.">
-            <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
-            Control ontology schema
-          </p>
-          <p className="bx-kg-hubnote">Class list, predicate list, source objects, and bridge keys. Each database keeps its own domain tables.</p>
+          <div
+            className="bx-kg-hubcore bx-kg-liamnode nd"
+            tabIndex={0}
+            role="button"
+            data-note-title="Control ontology schema"
+            data-note-text="The Control ontology schema in Snowflake is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys."
+          >
+            <span className="bx-kg-liamnode__head">Snowflake · CONTROL</span>
+            <span className="bx-kg-liamnode__body">
+              <strong>Control ontology schema</strong>
+              <span>Class list, predicate list, source objects, and bridge keys.</span>
+            </span>
+            <span
+              className="bx-kg-liamnode__plat"
+              style={{ background: PLATFORM.snowflake.bg, borderColor: PLATFORM.snowflake.stroke }}
+              aria-hidden="true"
+            >
+              <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
+            </span>
+          </div>
           <p className="bx-kg-arrow" aria-hidden="true">↓</p>
           <div className="bx-kg-project">
-            <span><img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />Graph node and edge views</span>
-            <span><img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />Neo4j node and edge views</span>
-            <span><img className="bx-kg-logo" src={PLATFORM.neo4j.src} alt="" />Local Neo4j, 30 classes and 23 predicates</span>
+            <div
+              className="bx-kg-liamnode nd"
+              tabIndex={0}
+              role="button"
+              data-note-title="Graph node and edge views"
+              data-note-text="Snowflake views project domain tables from all six databases into ontology node and edge shapes."
+            >
+              <span className="bx-kg-liamnode__head">Snowflake · Views</span>
+              <span className="bx-kg-liamnode__body">
+                <strong>Graph node and edge views</strong>
+              </span>
+              <span
+                className="bx-kg-liamnode__plat"
+                style={{ background: PLATFORM.snowflake.bg, borderColor: PLATFORM.snowflake.stroke }}
+                aria-hidden="true"
+              >
+                <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
+              </span>
+            </div>
+            <div
+              className="bx-kg-liamnode nd"
+              tabIndex={0}
+              role="button"
+              data-note-title="Neo4j node and edge views"
+              data-note-text="Snowflake export views align directly with the Neo4j property graph labels and predicates."
+            >
+              <span className="bx-kg-liamnode__head">Snowflake · Export</span>
+              <span className="bx-kg-liamnode__body">
+                <strong>Neo4j node and edge views</strong>
+              </span>
+              <span
+                className="bx-kg-liamnode__plat"
+                style={{ background: PLATFORM.snowflake.bg, borderColor: PLATFORM.snowflake.stroke }}
+                aria-hidden="true"
+              >
+                <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
+              </span>
+            </div>
+            <div
+              className="bx-kg-liamnode nd"
+              tabIndex={0}
+              role="button"
+              data-note-title="Local Neo4j graph"
+              data-note-text="Local Neo4j stores the projected property graph with 30 classes and 23 predicates for GraphRAG."
+            >
+              <span className="bx-kg-liamnode__head">Neo4j · Graph</span>
+              <span className="bx-kg-liamnode__body">
+                <strong>Local Neo4j, 30 classes and 23 predicates</strong>
+              </span>
+              <span
+                className="bx-kg-liamnode__plat"
+                style={{ background: PLATFORM.neo4j.bg, borderColor: PLATFORM.neo4j.stroke }}
+                aria-hidden="true"
+              >
+                <img className="bx-kg-logo" src={PLATFORM.neo4j.src} alt="" />
+              </span>
+            </div>
           </div>
         </figure>
 
@@ -291,19 +375,19 @@ export default function KnowledgeGraphCard({ query = '' }) {
             <filter id="kgcardshH" x="-50%" y="-50%" width="200%" height="220%">
               <feDropShadow dx="0" dy="3" stdDeviation="3.2" floodColor="#101828" floodOpacity="0.14" />
             </filter>
-            <marker id="kg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1 L9 5 L1 9" fill="none" stroke={LIAM.conn} strokeWidth="1.6" />
+            <marker id="kg-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill={LIAM.conn} />
             </marker>
-            <marker id="kg-arrow-hero" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1 L9 5 L1 9" fill="none" stroke={LIAM.green} strokeWidth="1.6" />
+            <marker id="kg-arrow-hero" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse">
+              <path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill={LIAM.green} />
             </marker>
           </defs>
           {graph.groups.map((group) => {
             const tone = KG_TONES[group.id]
             return (
               <g key={group.id}>
-                <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill={tone.fill} stroke={tone.border} strokeDasharray="3.5 3.5" />
-                <text x={group.x + 10} y={group.y + 16} fill={tone.ink} fontSize="12" fontFamily="Poppins, sans-serif">
+                <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill="none" stroke={LIAM.border} strokeWidth="1.15" strokeDasharray="3.5 3.5" />
+                <text x={group.x + 10} y={group.y + 16} fill={tone.ink} fontSize="12" fontWeight="500" fontFamily="Poppins, sans-serif">
                   {group.label.toUpperCase()}
                 </text>
               </g>
@@ -320,7 +404,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   d={route.d}
                   fill="none"
                   stroke={lit || bridge ? LIAM.green : LIAM.conn}
-                  strokeWidth={lit ? 2.4 : 1.4}
+                  strokeWidth={lit ? 2.2 : 1.35}
                   strokeDasharray={bridge ? '5 4' : undefined}
                   markerEnd={lit || bridge ? 'url(#kg-arrow-hero)' : 'url(#kg-arrow)'}
                   opacity={dim ? 0.18 : 1}
@@ -379,7 +463,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   className="nd-face"
                   filter={current ? 'url(#kgcardshH)' : 'url(#kgcardsh)'}
                   fill="#ffffff"
-                  stroke={selected ? LIAM.green : tone.border}
+                  stroke={selected ? LIAM.green : LIAM.border}
                   strokeWidth={current || found ? 1.5 : 1}
                 >
                   <rect x={p.nx} y={p.ny} width={p.w} height={p.h} rx="8" />

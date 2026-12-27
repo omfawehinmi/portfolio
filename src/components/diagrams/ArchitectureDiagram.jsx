@@ -20,22 +20,24 @@ import { cardLayout } from './cardFigures.js'
 import { cardOrchSvg } from './orchestrationCard.js'
 
 const builders = {
-  lead: (tall, inst) => dLead(DIAG, tall, inst),
+  lead: (tall, inst, _variant, width) => dLead(DIAG, tall, inst, width),
   mcp: (_tall, inst) => dMcp(DIAG, inst),
   workflow: (_tall, inst, variant) => dWorkflow(DIAG, inst, variant),
   // Per-DB Liam ERD (Style A green). Tile defaults to ledger; modal tabs pass dbId.
   domains: (_tall, inst, dbId) =>
     String(inst).includes('tile') ? dDatabaseLanes(DIAG, dbId || 'ledger', inst) : dDatabase(DIAG, dbId || 'ledger', inst),
   airflow: (_tall, inst) => dAirflow(DIAG, inst),
-  terraform: (_tall, inst) => dTerraform(DIAG, inst),
-  dbt: (_tall, inst) => dDbt(DIAG, inst),
-  pipes: (_tall, inst) => dPipes(DIAG, inst),
+  terraform: (_tall, inst, _variant, width) => dTerraform(DIAG, inst, width),
+  dbt: (_tall, inst, _variant, width) => dDbt(DIAG, inst, width),
+  pipes: (_tall, inst, _variant, width) => dPipes(DIAG, inst, width),
   security: (_tall, inst) => dSec(DIAG, inst),
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
   orchestration: (_tall, inst, _variant, width) => cardOrchSvg(inst, cardLayout(width), width),
 }
+
+const WIDTH_RESPONSIVE = new Set(['orchestration', 'lead', 'pipes', 'dbt', 'terraform'])
 
 export default function ArchitectureDiagram({
   kind,
@@ -57,9 +59,12 @@ export default function ArchitectureDiagram({
       return undefined
     }
     let cancelled = false
+    let lastWidth = -1
     const render = () => {
       if (cancelled) return
       const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
+      if (WIDTH_RESPONSIVE.has(kind) && width > 0 && width === lastWidth) return
+      lastWidth = width
       setMarkup(build(tall, inst, variant ?? dbId, width))
     }
     if (document.fonts && document.fonts.ready) {
@@ -68,7 +73,7 @@ export default function ArchitectureDiagram({
       render()
     }
     const onResize = () => {
-      if (kind === 'orchestration') render()
+      if (WIDTH_RESPONSIVE.has(kind)) render()
     }
     window.addEventListener('resize', onResize)
     const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null

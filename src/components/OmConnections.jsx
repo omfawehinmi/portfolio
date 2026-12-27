@@ -1,10 +1,18 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CATALOG_GROUPS, CATALOG_SCALE } from '../data/catalogLive.js'
-import { PLATFORM } from './diagrams/architectureSvg.js'
+import { dDatabasePreview, PLATFORM } from './diagrams/architectureSvg.js'
 import { cardLayout } from './diagrams/cardFigures.js'
 import { cardOmWalkSvg } from './diagrams/ontologyCards.js'
 import { matchesQuery } from './CardSearch.jsx'
 import LiamNodePop from './diagrams/LiamNodePop.jsx'
+
+const ERD_DB_TABS = [
+  { id: 'ledger', label: 'HOUSEHOLD_LEDGER' },
+  { id: 'moonshots', label: 'MOONSHOTS' },
+  { id: 'workforce', label: 'AGENTIC_WORKFORCE' },
+  { id: 'control', label: 'CONTROL' },
+  { id: 'health', label: 'HOUSEHOLD_HEALTH' },
+]
 
 const MARKS = {
   glossary: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M11 11 H21 M11 16 H21 M11 21 H17" stroke="%230f7a4c" stroke-width="2"/></svg>',
@@ -25,15 +33,26 @@ function iconSrc(logo) {
   return MARKS[logo] || MARKS.pipeline
 }
 
-export default function OmConnections({ query = '' }) {
+function iconStyle(logo) {
+  const plat = PLATFORM[logo]
+  if (!plat) return undefined
+  return { background: plat.bg, borderColor: plat.stroke }
+}
+
+export default function OmConnections({ query = '', expanded = false }) {
   const hostRef = useRef(null)
   const [openId, setOpenId] = useState('household-prod-snowflake')
+  const [erdDbId, setErdDbId] = useState(ERD_DB_TABS[0].id)
+  const [width, setWidth] = useState(620)
   const [walk, setWalk] = useState('')
+  const [erdSvg, setErdSvg] = useState('')
+
   useLayoutEffect(() => {
     const render = () => {
-      const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
-      if (width < 40) return
-      setWalk(cardOmWalkSvg('tile', cardLayout(), width))
+      const measured = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
+      if (measured < 40) return
+      setWidth(measured)
+      setWalk(cardOmWalkSvg(expanded ? 'open' : 'tile', cardLayout(measured), measured))
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(render)
     else render()
@@ -44,7 +63,15 @@ export default function OmConnections({ query = '' }) {
       window.removeEventListener('resize', render)
       if (observer) observer.disconnect()
     }
-  }, [])
+  }, [expanded])
+
+  useLayoutEffect(() => {
+    if (width < 40) return
+    const innerWidth = Math.max(280, width - 32)
+    const build = () => setErdSvg(dDatabasePreview(erdDbId, expanded ? 'omopen' : 'omtile', innerWidth))
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(build)
+    else build()
+  }, [erdDbId, width, expanded])
 
   const groups = useMemo(
     () =>
@@ -58,89 +85,123 @@ export default function OmConnections({ query = '' }) {
   )
   const flat = groups.flatMap((group) => group.connections)
   const active = flat.find((item) => item.id === openId) || flat[0] || null
+  const showErd = active?.id === 'household-prod-snowflake' || active?.id === 'household-snowflake-dev'
 
   return (
     <LiamNodePop className="bx-omwalk">
       <div ref={hostRef} onClick={(event) => event.stopPropagation()}>
-      <p className="bx-om-scale__label">Scope and Scale</p>
-      <p className="bx-omwalk__lead">Live catalog counts. These are aggregate totals only.</p>
-      <ul className="bx-stats bx-om-scale">
-        {CATALOG_SCALE.map((stat) => (
-          <li key={stat.label}>
-            <strong>{stat.n}</strong>
-            <span>{stat.label}</span>
-          </li>
-        ))}
-      </ul>
-      {walk ? <div className="bx-svg" dangerouslySetInnerHTML={{ __html: walk }} /> : null}
-      <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a row to read that connection.</p>
-      {groups.map((group) => (
-        <section key={group.id} className="bx-conn-group">
-          <h4>
-            {group.label}
-            <span>{group.connections.length}</span>
-          </h4>
-          <div className="bx-conn-list">
-            {group.connections.map((item) => {
-              const selected = active?.id === item.id
-              const metric = item.breakdown[0]
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nd bx-conn-card${selected ? ' is-selected' : ''}`}
-                  aria-pressed={selected}
-                  data-note-title={item.name}
-                  data-note-text={`${item.serviceType}. ${item.cadence}`}
-                  onClick={(event) => {
-                    stop(event)
-                    setOpenId(item.id)
-                  }}
-                >
-                  <span className="bx-conn-card__icon" aria-hidden="true">
-                    <img src={iconSrc(item.logo)} alt="" />
-                  </span>
-                  <span className="bx-conn-card__copy">
-                    <strong>{item.name}</strong>
-                    <span>{item.serviceType}</span>
-                  </span>
-                  {metric ? (
-                    <span className="bx-conn-card__meta">
-                      <strong>{metric.n}</strong>
-                      <span>{metric.label}</span>
-                    </span>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-        </section>
-      ))}
-      {active ? (
-        <div className="bx-conn-detail" aria-live="polite">
-          <h5>{active.name}</h5>
-          <p>{active.cadence}</p>
-          <ul className="bx-stats">
-            {active.breakdown.map((metric) => (
-              <li key={metric.label}>
-                <strong>{metric.n}</strong>
-                <span>{metric.label}</span>
-              </li>
-            ))}
-          </ul>
-          <ul className="bx-conn-detail__dbs">
-            {active.assets.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <p>{active.handoff}</p>
-          <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
-            {active.hrefLabel}
-          </a>
+        <p className="bx-om-scale__label">Scope and Scale</p>
+        <p className="bx-omwalk__lead">Live catalog counts. These are aggregate totals only.</p>
+        <ul className="bx-stats bx-om-scale">
+          {CATALOG_SCALE.map((stat) => (
+            <li key={stat.label}>
+              <strong>{stat.n}</strong>
+              <span>{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+        {walk ? <div className="bx-svg" dangerouslySetInnerHTML={{ __html: walk }} /> : null}
+        <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a row to read that connection.</p>
+        <div className="bx-conn-groups">
+          {groups.map((group) => (
+            <section key={group.id} className="bx-conn-group">
+              <h4>
+                {group.label}
+                <span>{group.connections.length}</span>
+              </h4>
+              <div className="bx-conn-list">
+                {group.connections.map((item) => {
+                  const selected = active?.id === item.id
+                  const metric = item.breakdown[0]
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`nd bx-conn-card${selected ? ' is-selected' : ''}`}
+                      aria-pressed={selected}
+                      data-logo={item.logo}
+                      data-note-title={item.name}
+                      data-note-text={`${item.serviceType}. ${item.cadence}`}
+                      onClick={(event) => {
+                        stop(event)
+                        setOpenId(item.id)
+                      }}
+                    >
+                      <span className="bx-conn-card__icon" style={iconStyle(item.logo)} aria-hidden="true">
+                        <img src={iconSrc(item.logo)} alt="" />
+                      </span>
+                      <span className="bx-conn-card__copy">
+                        <strong>{item.name}</strong>
+                        <span>{item.serviceType}</span>
+                      </span>
+                      {metric ? (
+                        <span className="bx-conn-card__meta">
+                          <strong>{metric.n}</strong>
+                          <span>{metric.label}</span>
+                        </span>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
         </div>
-      ) : (
-        <p className="bx-conn-detail">No connection matches that search.</p>
-      )}
+        {active ? (
+          <div className="bx-conn-detail" aria-live="polite">
+            <div className="bx-conn-detail__head">
+              <span className="bx-conn-card__icon" style={iconStyle(active.logo)} aria-hidden="true">
+                <img src={iconSrc(active.logo)} alt="" />
+              </span>
+              <div>
+                <h5>{active.name}</h5>
+                <p>{active.cadence}</p>
+              </div>
+            </div>
+            <ul className="bx-stats">
+              {active.breakdown.map((metric) => (
+                <li key={metric.label}>
+                  <strong>{metric.n}</strong>
+                  <span>{metric.label}</span>
+                </li>
+              ))}
+            </ul>
+            {showErd ? (
+              <div className="bx-om-erd">
+                <div className="bx-dbtabs bx-dbtabs--tile bx-om-erd__tabs" role="tablist" aria-label="OpenMetadata database ERD views">
+                  {ERD_DB_TABS.map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={erdDbId === tab.id}
+                      className={`bx-dbtab${erdDbId === tab.id ? ' is-active' : ''}`}
+                      onClick={(event) => {
+                        stop(event)
+                        setErdDbId(tab.id)
+                      }}
+                    >
+                      <strong>{tab.label}</strong>
+                      <span>ERD view</span>
+                    </button>
+                  ))}
+                </div>
+                {erdSvg ? <div className="bx-svg bx-om-erd__svg" dangerouslySetInnerHTML={{ __html: erdSvg }} /> : null}
+              </div>
+            ) : null}
+            <ul className="bx-conn-detail__dbs">
+              {active.assets.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <p>{active.handoff}</p>
+            <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
+              {active.hrefLabel}
+            </a>
+          </div>
+        ) : (
+          <p className="bx-conn-detail">No connection matches that search.</p>
+        )}
       </div>
     </LiamNodePop>
   )

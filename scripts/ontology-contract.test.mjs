@@ -179,11 +179,11 @@ test('catalog connections carry a breakdown and a handoff', () => {
     'Household Local Neo4j',
     'Household Platform Airflow',
     'Household Local Ontology Runtime',
-    'Household Local Portfolio 5180',
-    'Household Local Knowledge Graph Explorer 5173',
-    'Household Local MyOrgLab 5190',
-    'Household Local SOF Financial Services 3002',
-    'Power BI HR Local',
+    'Portfolio',
+    'Knowledge Graph Explorer',
+    'MyOrgLab',
+    'SOF Financial Services',
+    'Power BI HR',
     'Household Website S3',
     'Household Prod Snowflake MCP',
     'Household Local kg-api',
@@ -194,6 +194,16 @@ test('catalog connections carry a breakdown and a handoff', () => {
   ]) {
     assert.ok(names.includes(name), name)
   }
+  const dashboards = CATALOG_GROUPS.find((group) => group.id === 'dashboards')?.connections || []
+  assert.equal(dashboards.length, 5)
+  for (const item of dashboards) {
+    assert.doesNotMatch(item.name, /household\s+local/i, item.name)
+    assert.doesNotMatch(item.name, /\b\d{4}\b/, item.name)
+  }
+  assert.equal(dashboards.find((item) => item.id === 'powerbi-hr-local')?.logo, 'powerbi')
+  for (const id of ['portfolio-5180', 'kg-explorer-5173', 'myorglab-5190', 'sof-3002']) {
+    assert.equal(dashboards.find((item) => item.id === id)?.logo, 'webpage', id)
+  }
   assert.equal(CATALOG_SCALE.find((stat) => stat.label === 'connected services')?.n, '17')
   assert.deepEqual(
     CATALOG_GROUPS.map((group) => group.id),
@@ -201,4 +211,35 @@ test('catalog connections carry a breakdown and a handoff', () => {
   )
   const liveServices = CATALOG_GROUPS.filter((group) => group.id !== 'governance').flatMap((group) => group.connections)
   assert.equal(liveServices.length, 17)
+})
+
+test('asymmetric bento layout places Household Data Infrastructure adjacent to OpenMetadata with even bottom edges', () => {
+  const projects = read('src/components/Projects.jsx')
+  const css = read('src/styles/bento.css')
+  assert.match(projects, /openMetadataTile[\s\S]*<LeadTile/)
+  assert.match(css, /\.bx-grid \{[^}]*align-items:\s*stretch/)
+  assert.match(css, /\.bx-t-openmetadata \{\s*grid-column:\s*span 7;/)
+  assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*span 5;/)
+  assert.match(css, /\.bx-t-knowledge \{\s*grid-column:\s*span 5;/)
+  assert.match(css, /\.bx-t-graphragazure \{\s*grid-column:\s*span 7;/)
+  assert.match(css, /\.bx-t-pipes \{\s*grid-column:\s*span 7;/)
+})
+
+test('OpenMetadata and Knowledge Graph default-select the first database ERD view and align with Snowflake nodes', () => {
+  const om = read('src/components/OmConnections.jsx')
+  const kg = read('src/components/KnowledgeGraphCard.jsx')
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  const az = read('src/components/diagrams/GraphRagAzureDiagram.jsx')
+  assert.match(svg, /powerbi:\{bg:/)
+  assert.match(svg, /webpage:\{bg:/)
+  assert.match(svg, /export function dDatabasePreview/)
+  assert.match(svg, /const W=680,H=376/)
+  assert.match(om, /useState\(ERD_DB_TABS\[0\]\.id\)/)
+  assert.match(om, /dDatabasePreview\(/)
+  assert.match(kg, /useState\(SPOKES\[0\]\.cluster\)/)
+  assert.match(kg, /bx-kg-liamnode/)
+  assert.match(kg, /M1\.5,1\.5 L8\.5,5 L1\.5,8\.5 Z/)
+  assert.match(az, /bx-azure-infra-bar__plat/)
+  assert.match(az, /header: 'AWS S3'/)
+  assert.match(az, /header: 'Neo4j · Azure'/)
 })

@@ -131,11 +131,11 @@ export const CATALOG_GROUPS = [
     connections: [
       {
         id: 'portfolio-5180',
-        name: 'Household Local Portfolio 5180',
+        name: 'Portfolio',
         serviceType: 'Custom dashboard',
-        logo: 'dashboard',
+        logo: 'webpage',
         cadence: 'The catalog service record lists no ingestion schedule.',
-        handoff: 'These dashboard cards describe the local portfolio gallery. They are catalog records, not a live BI crawl.',
+        handoff: 'These dashboard cards describe the portfolio gallery. They are catalog records, not a live BI crawl.',
         breakdown: [
           { n: '4', label: 'dashboards' },
           { n: '4', label: 'charts' },
@@ -146,11 +146,11 @@ export const CATALOG_GROUPS = [
       },
       {
         id: 'kg-explorer-5173',
-        name: 'Household Local Knowledge Graph Explorer 5173',
+        name: 'Knowledge Graph Explorer',
         serviceType: 'Custom dashboard',
-        logo: 'dashboard',
+        logo: 'webpage',
         cadence: 'The catalog service record lists no ingestion schedule.',
-        handoff: 'This dashboard card describes the local knowledge graph explorer. The graph itself still starts from the Control ontology schema.',
+        handoff: 'This dashboard card describes the knowledge graph explorer. The graph itself still starts from the Control ontology schema.',
         breakdown: [
           { n: '1', label: 'dashboard' },
           { n: '1', label: 'chart' },
@@ -161,11 +161,11 @@ export const CATALOG_GROUPS = [
       },
       {
         id: 'myorglab-5190',
-        name: 'Household Local MyOrgLab 5190',
+        name: 'MyOrgLab',
         serviceType: 'Custom dashboard',
-        logo: 'dashboard',
+        logo: 'webpage',
         cadence: 'The catalog service record lists no ingestion schedule.',
-        handoff: 'This dashboard card describes the local MyOrgLab site preview.',
+        handoff: 'This dashboard card describes the MyOrgLab site preview.',
         breakdown: [
           { n: '1', label: 'dashboard' },
           { n: '1', label: 'chart' },
@@ -176,11 +176,11 @@ export const CATALOG_GROUPS = [
       },
       {
         id: 'sof-3002',
-        name: 'Household Local SOF Financial Services 3002',
+        name: 'SOF Financial Services',
         serviceType: 'Custom dashboard',
-        logo: 'dashboard',
+        logo: 'webpage',
         cadence: 'The catalog service record lists no ingestion schedule.',
-        handoff: 'This dashboard card describes the local SOF Financial Services preview.',
+        handoff: 'This dashboard card describes the SOF Financial Services preview.',
         breakdown: [
           { n: '1', label: 'dashboard' },
           { n: '1', label: 'chart' },
@@ -191,11 +191,11 @@ export const CATALOG_GROUPS = [
       },
       {
         id: 'powerbi-hr-local',
-        name: 'Power BI HR Local',
+        name: 'Power BI HR',
         serviceType: 'Power BI',
-        logo: 'dashboard',
+        logo: 'powerbi',
         cadence: 'The catalog service record lists no ingestion schedule.',
-        handoff: 'This Power BI service holds the local HR people analytics dashboard.',
+        handoff: 'This Power BI service holds the HR people analytics dashboard.',
         breakdown: [
           { n: '1', label: 'dashboard' },
           { n: '105', label: 'charts' },
