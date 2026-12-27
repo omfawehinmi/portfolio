@@ -67,4 +67,27 @@ test('catalog connections carry a breakdown and a handoff', () => {
   for (const item of connections) {
     assert.ok(item.breakdown.length && item.handoff && item.logo, item.id)
   }
+  const names = connections.map((item) => item.name)
+  for (const name of [
+    'Household Prod Snowflake',
+    'Household Dev Snowflake',
+    'Household Local Neo4j',
+    'Household Platform Airflow',
+    'Household Local Ontology Runtime',
+    'Household Local Portfolio 5180',
+    'Household Local Knowledge Graph Explorer 5173',
+    'Household Local MyOrgLab 5190',
+    'Household Local SOF Financial Services 3002',
+    'Power BI HR Local',
+    'Household Website S3',
+    'Household Prod Snowflake MCP',
+    'Household Local kg-api',
+    'Household Local Azure Option A',
+    'Household Local Snowflake MCP',
+    'Household Local Transfer Learning',
+    'OpenMetadata Service',
+  ]) {
+    assert.ok(names.includes(name), name)
+  }
+  assert.equal(CATALOG_SCALE.find((stat) => stat.label === 'connected services')?.n, '17')
 })

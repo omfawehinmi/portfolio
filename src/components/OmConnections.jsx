@@ -10,6 +10,9 @@ const MARKS = {
   glossary: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M11 11 H21 M11 16 H21 M11 21 H17" stroke="%230f7a4c" stroke-width="2"/></svg>',
   tags: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M5 14 L14 5 H27 V18 L18 27 Z" fill="none" stroke="%230f7a4c" stroke-width="2"/><circle cx="22" cy="10" r="2" fill="%230f7a4c"/></svg>',
   pipeline: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="12" width="8" height="8" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><rect x="20" y="12" width="8" height="8" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M12 16 H20" stroke="%2398a2b3" stroke-width="2"/></svg>',
+  dashboard: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="4" y="6" width="24" height="16" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M10 26 H22 M16 22 V26" stroke="%230f7a4c" stroke-width="2"/></svg>',
+  api: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path d="M12 8 L6 16 L12 24 M20 8 L26 16 L20 24" fill="none" stroke="%230f7a4c" stroke-width="2"/></svg>',
+  model: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><circle cx="16" cy="16" r="4" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M16 4 V8 M16 24 V28 M4 16 H8 M24 16 H28 M7 7 L10 10 M22 22 L25 25 M25 7 L22 10 M10 22 L7 25" stroke="%230f7a4c" stroke-width="2"/></svg>',
 }
 
 function stop(event) {
