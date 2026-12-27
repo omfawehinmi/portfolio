@@ -72,7 +72,7 @@ The ontology layer shows exactly four cards, in this order:
 1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections list grouped by service type.
 2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database. Class nodes keep Style A white bodies, take a database header color, and carry a bottom-right icon that scales up when the node has room. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects.
 3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Neo4j hybrid search, and API Management. A Style A bar under the architecture introduces the Household Data Infrastructure underneath and scrolls to that card with a down arrow.
-4. Agent Orchestration (`orchestration`): the GitHub, Snowflake, and agent runtime diagram.
+4. Agent Orchestration (`orchestration`): a hub and spoke diagram with GitHub and Snowflake together at the top and the parallel agent runtimes on the row below.
 
 The local GraphRAG and Chat UI cards are removed. Transfer Learning stays hidden. Portfolio cards carry no date tags.
 
@@ -86,9 +86,11 @@ The Agent Orchestration card uses the Liam ERD Style A primitives from `src/comp
 - Muted connectors `#98a2b3`
 - `#12b76a` only on hero nodes and hero arrows
 - Real platform icons from the shared `PLATFORM` badges, bottom-right, scaling up when the node has room
-- GitHub as the left side rail on the wide layout
+- GitHub and Snowflake grouped together as the top center hub
+- Hub nodes cover skills, AGENTS.md markdowns, shared operating rules, pull requests and Actions, the desk label index, role guardrails, and gold-layer transcripts
+- Parallel agent runtimes line up on the second row, with spokes from the hub
 - Shared `.nd` hover, selection, and purpose popovers
-- Natural layout: GitHub, then Snowflake, then the parallel agent runtimes
+- Natural layout: hub and spoke, not a left-to-right stack of three cramped columns
 
 ## Knowledge Graph card
 

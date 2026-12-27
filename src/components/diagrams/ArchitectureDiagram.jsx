@@ -34,7 +34,7 @@ const builders = {
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
-  orchestration: (_tall, inst) => cardOrchSvg(inst, cardLayout()),
+  orchestration: (_tall, inst, _variant, width) => cardOrchSvg(inst, cardLayout(width), width),
 }
 
 export default function ArchitectureDiagram({
@@ -58,7 +58,9 @@ export default function ArchitectureDiagram({
     }
     let cancelled = false
     const render = () => {
-      if (!cancelled) setMarkup(build(tall, inst, variant ?? dbId))
+      if (cancelled) return
+      const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
+      setMarkup(build(tall, inst, variant ?? dbId, width))
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(render)
@@ -69,9 +71,12 @@ export default function ArchitectureDiagram({
       if (kind === 'orchestration') render()
     }
     window.addEventListener('resize', onResize)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
+    if (observer && hostRef.current) observer.observe(hostRef.current)
     return () => {
       cancelled = true
       window.removeEventListener('resize', onResize)
+      if (observer) observer.disconnect()
     }
   }, [kind, tall, inst, dbId, variant])
 
@@ -181,7 +186,7 @@ export default function ArchitectureDiagram({
     return undefined
   }, [markup, query])
 
-  if (!markup) return null
+  if (!builders[kind]) return null
   return (
     <div className="bx-svg-wrap">
       <div className="bx-svg" ref={hostRef} tabIndex={0} dangerouslySetInnerHTML={{ __html: markup }} />

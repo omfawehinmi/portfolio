@@ -81,9 +81,9 @@ export const COPY = {
       title: 'Agent Orchestration',
       svg: 'orchestration',
       lead:
-        'GitHub holds the open SKILL.md skills and runs pull request and Actions orchestration. Snowflake keeps the desk label index, role guardrails, and daily gold-layer transcripts. The agent runtimes load the same skills and hard role limits.',
+        'GitHub and Snowflake sit together as the shared source of truth. The hub holds skills, rules, AGENTS.md markdowns, desk labels, guardrails, and gold-layer transcripts. Parallel agent runtimes load that same pack.',
       body:
-        'Each domain skill is an open SKILL.md file in the GitHub repository, with the steps, allowed roles, and hard limits a runtime needs. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps the desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. Role to action guardrails record what a role may do and what it must not. Unified daily gold-layer transcripts keep agent work in one Snowflake record. Cursor runs Projects and parallel agents. Grok Bot routes desk work as Household COO. OpenAI Codex, Google Antigravity, and Cortex Code load the same skill pack. Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.',
+        'Each domain skill is an open SKILL.md file in the GitHub repository, with the steps, allowed roles, and hard limits a runtime needs. AGENTS.md and the other markdowns sit with those skills. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps the desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. Role to action guardrails record what a role may do and what it must not. Unified daily gold-layer transcripts keep agent work in one Snowflake record. Cursor runs Projects and parallel agents. Grok Bot routes desk work as Household COO. OpenAI Codex, Google Antigravity, and Cortex Code load the same skill pack. Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.',
     },
     {
       id: 'workflow',

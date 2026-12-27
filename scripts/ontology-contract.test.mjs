@@ -80,6 +80,18 @@ test('knowledge graph classes carry bottom-right icons and distinct type colors'
   }
 })
 
+test('agent orchestration is a hub and spoke with GitHub and Snowflake together', () => {
+  const card = read('src/components/diagrams/orchestrationCard.js')
+  const design = read('DESIGN.md')
+  assert.match(card, /GitHub and Snowflake hub/)
+  assert.match(card, /AGENTS\.md/)
+  assert.match(card, /drawSpokes/)
+  assert.match(card, /RUNTIMES/)
+  assert.doesNotMatch(card, /GitHub side rail/)
+  assert.match(design, /top center hub/)
+  assert.match(design, /spokes from the hub/)
+})
+
 test('diagram node icons sit bottom-right and can scale up when a node has room', () => {
   const svg = read('src/components/diagrams/architectureSvg.js')
   assert.match(svg, /const BADGE=14/)
