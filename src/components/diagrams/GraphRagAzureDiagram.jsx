@@ -352,11 +352,10 @@ function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
       </figure>
       <figure className="bx-azure-fig">
         <div dangerouslySetInnerHTML={{ __html: arch }} />
-        <figcaption>Architecture</figcaption>
         <p className="bx-azure-desc">{ARCH_ALT}</p>
       </figure>
       <a
-        className="bx-moretoggle bx-azure-infra-link"
+        className="bx-azure-infra-bar"
         href="#project-lead"
         onClick={(event) => {
           event.stopPropagation()
@@ -367,7 +366,11 @@ function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
           history.replaceState(null, '', '#project-lead')
         }}
       >
-        Open the Household Data Infrastructure card
+        <span className="bx-azure-infra-bar__head">Household Data Infrastructure</span>
+        <span className="bx-azure-infra-bar__body">
+          <span className="bx-azure-infra-bar__copy">The warehouse, pipelines, and semantic layer sit underneath this Azure GraphRAG path</span>
+          <span className="bx-azure-infra-bar__go">Open the Household Data Infrastructure card ↓</span>
+        </span>
       </a>
         </>
       )}
