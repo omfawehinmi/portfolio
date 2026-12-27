@@ -162,8 +162,8 @@ body:has(dialog.project-dialog[open]) .bx-rail {
 
 .bx-intro {
   max-width: 46rem;
-  margin: 0 auto 0.25rem;
-  text-align: center;
+  margin: 0 0 0.25rem;
+  text-align: left;
   color: var(--text-color);
   line-height: 1.6;
 }
@@ -1803,7 +1803,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-layer-copy {
   margin: 0;
   max-width: 42rem;
-  text-align: center;
+  text-align: left;
   color: var(--text-color);
   font-size: 0.92rem;
   line-height: 1.5;

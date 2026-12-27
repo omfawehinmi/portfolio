@@ -39,6 +39,17 @@ test('every React hook used in Projects.jsx is imported', () => {
   }
 })
 
+test('the section intro opens with the ontology layer, and section copy has no colons', () => {
+  assert.match(COPY.section.intro, /^This project runs as one workflow that starts with the ontology layer/)
+  assert.doesNotMatch(COPY.section.intro, /:/)
+  const projects = read('src/components/Projects.jsx')
+  const layerCopy = projects.match(/<p className="bx-layer-copy">([\s\S]*?)<\/p>/)[1]
+  assert.doesNotMatch(layerCopy, /:/)
+  const css = read('src/styles/bento.css')
+  assert.match(css, /\.bx-intro \{[^}]*text-align:\s*left/)
+  assert.match(css, /\.bx-layer-copy \{[^}]*text-align:\s*left/)
+})
+
 test('ontology classes and predicates are complete', () => {
   const ids = new Set(ONTOLOGY_CLASSES.map((item) => item.id))
   assert.equal(ids.size, ONTOLOGY_COUNTS.classes)
