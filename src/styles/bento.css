@@ -655,6 +655,7 @@ p.bx-subhead {
   .bx-t-security,
   .bx-t-openmetadata,
   .bx-t-knowledge,
+  .bx-t-orchestration,
   .bx-t-graphrag,
   .bx-t-chatui,
   .bx-t-graphragazure {
@@ -1813,6 +1814,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-chatui .bx-fig svg,
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
+.bx-t-orchestration .bx-fig svg,
 .bx-t-graphragazure .bx-fig svg {
   max-height: none;
 }

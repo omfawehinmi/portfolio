@@ -2,6 +2,7 @@ export const SEARCH_LABELS = {
   lead: 'Search nodes',
   openmetadata: 'Search glossary nodes',
   knowledge: 'Search graph nodes',
+  orchestration: 'Search orchestration',
   graphrag: 'Search workflow nodes',
   chatui: 'Search chat preview',
   workflow: 'Search ship path',

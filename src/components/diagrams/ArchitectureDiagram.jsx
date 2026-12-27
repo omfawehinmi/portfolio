@@ -18,6 +18,7 @@ import {
 } from './architectureSvg.js'
 import { cardCSvg, cardDSvg, cardLayout } from './cardFigures.js'
 import { cardASvg, cardBSvg } from './ontologyCards.js'
+import { cardOrchSvg } from './orchestrationCard.js'
 
 const builders = {
   lead: (tall, inst) => dLead(DIAG, tall, inst),
@@ -38,6 +39,7 @@ const builders = {
   knowledge: (_tall, inst) => cardBSvg(inst, cardLayout()),
   graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
   chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
+  orchestration: (_tall, inst) => cardOrchSvg(inst, cardLayout()),
 }
 
 export default function ArchitectureDiagram({
@@ -69,7 +71,7 @@ export default function ArchitectureDiagram({
       render()
     }
     const onResize = () => {
-      if (kind === 'graphrag' || kind === 'chatui' || kind === 'openmetadata' || kind === 'knowledge') render()
+      if (kind === 'graphrag' || kind === 'chatui' || kind === 'openmetadata' || kind === 'knowledge' || kind === 'orchestration') render()
     }
     window.addEventListener('resize', onResize)
     return () => {

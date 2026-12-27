@@ -11,12 +11,13 @@ import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
 // Card F is the sibling tile with the two-lane reference architecture figure.
-const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphrag', 'chatui', 'graphragazure']
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui', 'graphragazure']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
   { id: 'openmetadata', label: 'OpenMetadata · glossary' },
   { id: 'knowledge', label: 'Knowledge Graph' },
+  { id: 'orchestration', label: 'Agent orchestration' },
   { id: 'graphrag', label: 'GraphRAG' },
   { id: 'chatui', label: 'Chat UI' },
   { id: 'graphragazure', label: 'GraphRAG on Azure' },
@@ -46,6 +47,7 @@ const KICKERS = {
   grokbot: 'Agents per MCP server',
   openmetadata: 'Glossary · catalog · lineage',
   knowledge: 'Ontology · Neo4j · GraphRAG',
+  orchestration: 'GitHub · Snowflake · agent runtimes',
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
   graphragazure: 'Azure · gateway · harness',
@@ -65,6 +67,7 @@ const OPEN_ALIASES = {
   grokbot: 'grokbot',
   openmetadata: 'openmetadata',
   knowledge: 'knowledge',
+  orchestration: 'orchestration',
   graphrag: 'graphrag',
   chatui: 'chatui',
   stack: 'mcp',

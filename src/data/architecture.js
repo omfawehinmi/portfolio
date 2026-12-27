@@ -60,6 +60,16 @@ export const COPY = {
         'The example ontology tables are projected into a Neo4j property graph that runs locally and maps business terms and how they relate. Agents traverse those relationships across several hops to answer multi-hop questions, grounding GraphRAG retrieval in governed business meaning instead of loose text matches. The example ontology tables hold classes of business terms, such as Example Studio, Example Show and Example Topic, and predicates, such as hosts and tagged, that record how those terms relate. Those tables are synced into a Neo4j property graph that runs locally, where each term becomes a node and each predicate becomes an edge between nodes. Because the relationships are stored as edges, a question can move from one term to the next across several hops instead of stopping at a single table join. Multi-hop traversals return the connected terms along those paths, which helps answer questions that depend on how terms relate rather than on one record alone. The graph is built for this kind of connected question, and it is also meant to ground GraphRAG retrieval in governed business meaning instead of loose text matches.',
     },
     {
+      id: 'orchestration',
+      n: '17',
+      title: 'Agent orchestration',
+      svg: 'orchestration',
+      lead:
+        'GitHub holds the open SKILL.md skills and runs pull request and Actions orchestration. Snowflake keeps the desk label index, role guardrails, and daily gold-layer transcripts. The agent runtimes load the same skills and hard role limits.',
+      body:
+        'Each domain skill is an open SKILL.md file in the GitHub repository, with the steps, allowed roles, and hard limits a runtime needs. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps the desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. Role to action guardrails record what a role may do and what it must not. Unified daily gold-layer transcripts keep agent work in one Snowflake record. Cursor runs Projects and parallel agents. Grok Bot routes desk work as Household COO. OpenAI Codex, Google Antigravity, and Cortex Code load the same skill pack. Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.',
+    },
+    {
       id: 'graphrag',
       n: '13',
       title: 'GraphRAG',
