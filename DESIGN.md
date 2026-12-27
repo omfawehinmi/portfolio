@@ -56,6 +56,8 @@ Every diagram and architecture card on the portfolio uses the Liam ERD Style A v
 - Default connectors use muted `#98a2b3`.
 - The green accent `#12b76a` is only for hero nodes and hero arrows. It is not used as label text.
 - Platform nodes carry the real platform icon badge from `PLATFORM`.
+- Node icons sit in the bottom-right corner of the node. They never sit in the header or at the top.
+- Icon badges use the same `PLATFORM` chrome and the same large readable size as the Data Infrastructure architecture charts. That size stays consistent on every diagram card.
 - Groups use dashed zone containers.
 - Nodes use the shared `.nd` interactive click popover.
 
@@ -83,7 +85,7 @@ The Agent Orchestration card uses the Liam ERD Style A primitives from `src/comp
 - Header bars `#f3f5f8`
 - Muted connectors `#98a2b3`
 - `#12b76a` only on hero nodes and hero arrows
-- Real platform icons from the shared `PLATFORM` badges
+- Real platform icons from the shared `PLATFORM` badges, bottom-right, at the Data Infrastructure badge size
 - GitHub as the left side rail on the wide layout
 - Shared `.nd` hover, selection, and purpose popovers
 - Natural layout: GitHub, then Snowflake, then the parallel agent runtimes

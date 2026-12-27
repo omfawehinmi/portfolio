@@ -50,13 +50,13 @@ const FLOW_ALT =
   'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node id. API Management routes the model, and GraphRAG answers from those linked rows.'
 
 export const AZURE_FLOW_STEPS = [
-  { n: 1, type: 'trigger', label: ['Files land in', 'private S3'] },
-  { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'] },
-  { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'] },
-  { n: 4, type: 'action', label: ['Neo4j stores graph', 'and embeddings'] },
-  { n: 5, type: 'action', label: ['Cortex Search', 'links node id'] },
-  { n: 6, type: 'action', label: ['APIM routes', 'the model'] },
-  { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'] },
+  { n: 1, type: 'trigger', label: ['Files land in', 'private S3'], platform: 's3' },
+  { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'], platform: 'python' },
+  { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'], platform: 'python' },
+  { n: 4, type: 'action', label: ['Neo4j graph', 'and embeddings'], platform: 'neo4j' },
+  { n: 5, type: 'action', label: ['Cortex Search', 'links node id'], platform: 'snowflake' },
+  { n: 6, type: 'action', label: ['APIM routes', 'the model'], platform: 'azure' },
+  { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'], platform: 'snowflake' },
 ]
 
 const ARCH_LANES = [
@@ -67,7 +67,7 @@ const ARCH_LANES = [
       s: ['source documents'],
       hero: false,
       header: 'Source',
-      platform: 'aws',
+      platform: 's3',
       noteTitle: 'Private S3 bucket',
       noteText: 'Files land here first. The jobs read those documents.',
     }],
@@ -237,6 +237,7 @@ function stepCard(id, x, y, w, h, step) {
   return liamPublicNode(x, y, w, h, step.label, [], {
     hero: step.type === 'outcome',
     header: `${step.n} · ${step.type}`,
+    platform: step.platform,
     noteTitle: step.label.join(' '),
     noteText: `Step ${step.n} is the ${step.type} in the Azure GraphRAG process flow.`,
     id: `flow-${step.n}`,

@@ -59,6 +59,23 @@ test('knowledge graph domain pills can filter the class graph', () => {
   assert.match(card, /onMouseEnter=\{\(\) => setActiveId\(item\.id\)\}/)
 })
 
+test('diagram node icons sit bottom-right at the shared Data Infrastructure badge size', () => {
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  assert.match(svg, /const BADGE=14/)
+  assert.match(svg, /python:\{bg:/)
+  assert.match(svg, /s3:\{bg:/)
+  assert.doesNotMatch(svg, /Sit the badge in the header bar/)
+  assert.match(svg, /g \+= platformBadge\(x, y, w, h, o\.platform\)/)
+  const flow = read('src/components/diagrams/GraphRagAzureDiagram.jsx')
+  assert.match(flow, /platform: 's3'/)
+  assert.match(flow, /platform: 'python'/)
+  assert.match(flow, /platform: step\.platform/)
+  const design = read('DESIGN.md')
+  assert.match(design, /bottom-right corner/)
+  assert.match(design, /never sit in the header or at the top/)
+  assert.match(design, /same large readable size as the Data Infrastructure architecture charts/)
+})
+
 test('ontology classes and predicates are complete', () => {
   const ids = new Set(ONTOLOGY_CLASSES.map((item) => item.id))
   assert.equal(ids.size, ONTOLOGY_COUNTS.classes)
