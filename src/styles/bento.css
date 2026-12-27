@@ -2067,6 +2067,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-kg-spokes span,
+.bx-kg-spokes button,
 .bx-kg-project span {
   display: inline-flex;
   align-items: center;
@@ -2078,6 +2079,24 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: var(--title-color);
   font-size: 12px;
+}
+
+.bx-kg-spokes button {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.bx-kg-spokes button.is-selected,
+.bx-kg-spokes button:hover,
+.bx-kg-spokes button:focus-visible {
+  border-color: #12b76a;
+  outline: 2px solid #12b76a;
+  outline-offset: 2px;
+}
+
+.bx-kg-spokes button.is-dim {
+  opacity: 0.42;
 }
 
 .bx-kg-logo {

@@ -64,7 +64,7 @@ export const COPY = {
       lead:
         'This card shows a hub and spoke graph. The six production databases keep their own domain tables. The Control ontology schema is the semantic hub for 30 classes and 23 predicates, and those triples project into a local Neo4j graph that GraphRAG reads.',
       body:
-        'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
+        'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a domain pill to show only that database section. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
     },
     {
       id: 'graphragazure',

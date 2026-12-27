@@ -11,12 +11,12 @@ import { LIAM, PLATFORM } from './diagrams/architectureSvg.js'
 import { matchesQuery } from './CardSearch.jsx'
 
 const SPOKES = [
-  'HOUSEHOLD_LEDGER',
-  'MOONSHOTS',
-  'AGENTIC_WORKFORCE',
-  'CONTROL',
-  'HOUSEHOLD_HEALTH',
-  'AUDIT',
+  { name: 'HOUSEHOLD_LEDGER', cluster: 'ledger' },
+  { name: 'MOONSHOTS', cluster: 'moonshots' },
+  { name: 'AGENTIC_WORKFORCE', cluster: 'workforce' },
+  { name: 'CONTROL', cluster: 'control' },
+  { name: 'HOUSEHOLD_HEALTH', cluster: 'health' },
+  { name: 'AUDIT', cluster: 'audit' },
 ]
 
 const KEY_PREDICATES = new Set(['posted_to', 'has_video', 'authored', 'patient_has_encounter', 'tested_in_pipeline'])
@@ -44,12 +44,13 @@ function pillWidth(label) {
   return Math.ceil(label.length * 6.7 + 18)
 }
 
-function layoutGraph(width) {
+function layoutGraph(width, clusterId = '') {
   const W = Math.max(280, Math.round(width || 1040))
   const positions = {}
   const groups = []
   let y = 8
-  ONTOLOGY_CLUSTERS.forEach((cluster) => {
+  const clusters = clusterId ? ONTOLOGY_CLUSTERS.filter((cluster) => cluster.id === clusterId) : ONTOLOGY_CLUSTERS
+  clusters.forEach((cluster) => {
     const members = ONTOLOGY_CLASSES.filter((item) => item.cluster === cluster.id)
     const cols = W < 520 ? 2 : W < 820 ? 3 : 4
     const nodeW = Math.floor((W - 48 - GAP_X * (cols - 1)) / cols)
@@ -165,6 +166,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
   const [width, setWidth] = useState(1040)
   const [activeId, setActiveId] = useState('')
   const [lockedId, setLockedId] = useState('')
+  const [domain, setDomain] = useState('')
   useLayoutEffect(() => {
     const host = hostRef.current
     if (!host) return undefined
@@ -178,7 +180,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
       if (observer) observer.disconnect()
     }
   }, [])
-  const graph = useMemo(() => layoutGraph(width), [width])
+  const graph = useMemo(() => layoutGraph(width, domain), [width, domain])
   const routes = useMemo(
     () =>
       ONTOLOGY_PREDICATES.map((pred) => ({
@@ -202,8 +204,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
   const triples = ONTOLOGY_PREDICATES.filter((pred) => pred.from === activeId || pred.to === activeId)
   const searching = Boolean(String(query).trim())
   const matches = useMemo(
-    () => new Set(ONTOLOGY_CLASSES.filter((item) => matchesQuery(`${item.label} ${item.cluster} ${CLASS_SOURCE_DATABASE[item.id] || ''}`, query)).map((item) => item.id)),
-    [query],
+    () =>
+      new Set(
+        ONTOLOGY_CLASSES.filter(
+          (item) => (!domain || item.cluster === domain) && matchesQuery(`${item.label} ${item.cluster} ${CLASS_SOURCE_DATABASE[item.id] || ''}`, query),
+        ).map((item) => item.id),
+      ),
+    [query, domain],
   )
 
   return (
@@ -215,10 +222,30 @@ export default function KnowledgeGraphCard({ query = '' }) {
       >
         <figure className="bx-kg-hub">
           <figcaption>Hub and spoke</figcaption>
-          <div className="bx-kg-spokes">
-            {SPOKES.map((name) => (
-              <span key={name}>{name}</span>
-            ))}
+          <div className="bx-kg-spokes" role="tablist" aria-label="Ontology domains">
+            {SPOKES.map((spoke) => {
+              const selected = domain === spoke.cluster
+              return (
+                <button
+                  key={spoke.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={selected}
+                  className={selected ? 'is-selected' : domain ? 'is-dim' : ''}
+                  onClick={(event) => {
+                    event.stopPropagation()
+                    const next = selected ? '' : spoke.cluster
+                    setDomain(next)
+                    if (next && lockedId && ONTOLOGY_CLASSES.find((item) => item.id === lockedId)?.cluster !== next) {
+                      setLockedId('')
+                      setActiveId('')
+                    }
+                  }}
+                >
+                  {spoke.name}
+                </button>
+              )
+            })}
           </div>
           <p className="bx-kg-arrow" aria-hidden="true">↓</p>
           <p className="bx-kg-hubcore nd" tabIndex={0} role="button" data-note-title="Control ontology schema" data-note-text="The Control ontology schema is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys.">
@@ -275,7 +302,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
               />
             )
           })}
-          {ONTOLOGY_CLASSES.map((item) => {
+          {ONTOLOGY_CLASSES.filter((item) => graph.positions[item.id]).map((item) => {
             const p = graph.positions[item.id]
             const related = activeId ? neighbors.has(item.id) : matches.has(item.id)
             const current = activeId === item.id

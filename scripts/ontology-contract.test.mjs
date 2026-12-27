@@ -50,6 +50,14 @@ test('the section intro opens with the ontology layer, and section copy has no c
   assert.match(css, /\.bx-layer-copy \{[^}]*text-align:\s*left/)
 })
 
+test('knowledge graph domain pills can filter the class graph', () => {
+  const card = read('src/components/KnowledgeGraphCard.jsx')
+  assert.match(card, /role="tablist"/)
+  assert.match(card, /HOUSEHOLD_LEDGER/)
+  assert.match(card, /setDomain/)
+  assert.match(card, /onMouseEnter=\{\(\) => setActiveId\(item\.id\)\}/)
+})
+
 test('ontology classes and predicates are complete', () => {
   const ids = new Set(ONTOLOGY_CLASSES.map((item) => item.id))
   assert.equal(ids.size, ONTOLOGY_COUNTS.classes)
