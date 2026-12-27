@@ -25,7 +25,8 @@ function node(id, x, y, w, h, title, sub, hero, plat) {
   const sw = hero ? 1.5 : 1
   const filt = hero ? `${id}shH` : `${id}sh`
   const nid = Array.isArray(title) ? title.join(' ') : title
-  const reserve = plat ? 18 : 0
+  const badge = plat ? Math.min(22, Math.max(14, Math.min(w, h) >= 96 ? 22 : Math.min(w, h) >= 80 ? 20 : Math.min(w, h) >= 64 ? 18 : Math.min(w, h) >= 50 ? 16 : 14)) : 0
+  const reserve = plat ? badge + 7 : 0
   let g = `<g class="nd" data-node="${esc(nid)}" data-b="${x},${y},${w},${h},8,6" data-shape="box">`
   g += `<g class="nd-face" filter="url(#${filt})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#fff" stroke="${stroke}" stroke-width="${sw}"/></g>`
   g += `<rect x="${x}" y="${y}" width="${w}" height="${headH}" rx="8" fill="${LIAM.header}"/>`

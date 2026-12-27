@@ -53,7 +53,7 @@ export const AZURE_FLOW_STEPS = [
   { n: 1, type: 'trigger', label: ['Files land in', 'private S3'], platform: 's3' },
   { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'], platform: 'python' },
   { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'], platform: 'python' },
-  { n: 4, type: 'action', label: ['Neo4j graph', 'and embeddings'], platform: 'neo4j' },
+  { n: 4, type: 'action', label: ['Neo4j graph', 'embeddings'], platform: 'neo4j' },
   { n: 5, type: 'action', label: ['Cortex Search', 'links node id'], platform: 'snowflake' },
   { n: 6, type: 'action', label: ['APIM routes', 'the model'], platform: 'azure' },
   { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'], platform: 'snowflake' },

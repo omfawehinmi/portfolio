@@ -124,22 +124,34 @@ export const PLATFORM={
   openmetadata:{bg:'#F1F0FE', stroke:'#7147E8', src:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDkiIHZpZXdCb3g9IjAgMCA0MCA0OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzIzNjAxXzMxMDYyKSI+CjxtYXNrIGlkPSJtYXNrMF8yMzYwMV8zMTA2MiIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0OSI+CjxwYXRoIGQ9Ik00MCAwSDBWNDguMzAxOUg0MFYwWiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzIzNjAxXzMxMDYyKSI+CjxwYXRoIGQ9Ik0wLjAwMDYzMDE0IDkuODEyNUwwIDM4LjIzMzlDMC4wODU5NzIxIDQzLjgwMjQgOS4wMDc3IDQ4LjMwMzEgMjAgNDguMzAzMUMzMC45OTIzIDQ4LjMwMzEgMzkuOTEzNCA0My44MDI0IDM5Ljk5OTMgMzguMjMzOUw0MCA5LjgxMjVDMzkuOTE0IDE1LjM4MTEgMzAuOTkyMyAxOS44ODE4IDIwIDE5Ljg4MThDOS4wMDc3IDE5Ljg4MTggMC4wODY2MDIzIDE1LjM4MTEgMC4wMDA2MzAxNCA5LjgxMjVaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMjM2MDFfMzEwNjIpIi8+CjxwYXRoIGQ9Ik0yMCAyMC4zNzc0QzMxLjA0NTcgMjAuMzc3NCA0MCAxNS44MTU3IDQwIDEwLjE4ODZDNDAgNC41NjE2MiAzMS4wNDU3IDAgMjAgMEM4Ljk1NDM0IDAgMCA0LjU2MTYyIDAgMTAuMTg4NkMwIDE1LjgxNTcgOC45NTQzNCAyMC4zNzc0IDIwIDIwLjM3NzRaTTIwLjA3OTkgMTUuNDA1M0MyNS42MDI4IDE1LjQwNTMgMzAuMDggMTMuMTI0NSAzMC4wOCAxMC4zMTA5QzMwLjA4IDcuNDk3NDEgMjUuNjAyOCA1LjIxNjYgMjAuMDc5OSA1LjIxNjZDMTQuNTU3MSA1LjIxNjYgMTAuMDggNy40OTc0MSAxMC4wOCAxMC4zMTA5QzEwLjA4IDEzLjEyNDUgMTQuNTU3MSAxNS40MDUzIDIwLjA3OTkgMTUuNDA1M1oiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjOEQ2QUYxIi8+CjxwYXRoIGQ9Ik0xMy42ODQyIDM0LjQ5NjJWNDEuMDQ1OEMxMy42ODQyIDQxLjYyNTMgMTMuMDU4MiA0MS45ODg2IDEyLjU1NSA0MS43MDExTDcuMzAyMTggMzguNjk5NEM3LjA2NzAxIDM4LjU2NTEgNi45MjE4OCAzOC4zMTUgNi45MjE4OCAzOC4wNDQyVjIyLjc1NjlDNi45MjE4OCAyMi4xNjg0IDcuNTY1NDQgMjEuODA2NCA4LjA2ODQ2IDIyLjExMThMMTkuNjU2OCAyOS4xNTAyQzE5Ljg5NTEgMjkuMjk0OSAyMC4xOTM3IDI5LjI5NjUgMjAuNDMzNSAyOS4xNTQ0TDMyLjM0ODQgMjIuMDkxQzMyLjg1MTUgMjEuNzkyOCAzMy40ODggMjIuMTU1NCAzMy40ODggMjIuNzQwMlYzOC4zNDc1QzMzLjQ4OCAzOC42MjgyIDMzLjMzMjIgMzguODg1OCAzMy4wODM1IDM5LjAxNjFMMjcuODMwNiA0MS43Njc2QzI3LjMyODEgNDIuMDMwNyAyNi43MjU3IDQxLjY2NjMgMjYuNzI1NyA0MS4wOTlWMzQuNDYzNkMyNi43MjU3IDMzLjg4NTUgMjYuMTAyMiAzMy41MjIgMjUuNTk5MSAzMy44MDY5TDIwLjQyNTIgMzYuNzM2N0MyMC4xODk0IDM2Ljg3MDIgMTkuOTAwMiAzNi44NjcxIDE5LjY2NzQgMzYuNzI4NkwxNC44MjQ4IDMzLjg0NzZDMTQuMzIxNyAzMy41NDgyIDEzLjY4NDIgMzMuOTEwNyAxMy42ODQyIDM0LjQ5NjJaIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+CjwvZz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8yMzYwMV8zMTA2MiIgeDE9IjIwIiB5MT0iMTQuMTk3NSIgeDI9IjIwIiB5Mj0iNDguMzAzMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMzUxOThFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhENkFGMSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzIzNjAxXzMxMDYyIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQ4LjMwMTkiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+'},
 };
 const BADGE=14;
+const BADGE_MAX=22;
+/** Base badge is 14. Roomy nodes scale the same chrome up, still bottom-right. */
+const badgeSize=(w,h)=>{
+  const room=Math.min(Number(w)||0,Number(h)||0);
+  if(room>=96) return BADGE_MAX;
+  if(room>=80) return 20;
+  if(room>=64) return 18;
+  if(room>=50) return 16;
+  return BADGE;
+};
 export const platformBadge=(x,y,w,h,plat)=>{
-  if(Array.isArray(plat)) return plat.map((q,i)=>platformBadge(x-i*(BADGE+3),y,w,h,q)).reverse().join('');
+  const s=badgeSize(w,h);
+  if(Array.isArray(plat)) return plat.map((q,i)=>platformBadge(x-i*(s+3),y,w,h,q)).reverse().join('');
   if(!plat||!PLATFORM[plat]) return '';
-  const s=BADGE;
   const bx=x+w-s/2-4, by=y+h-s/2-4;
   const p=PLATFORM[plat];
   const icon=s*0.66;
   return `<g class="nd-plat" pointer-events="none" aria-hidden="true"><circle cx="${bx}" cy="${by}" r="${s/2}" fill="${p.bg}" stroke="${p.stroke}" stroke-width="0.9"/><image href="${p.src}" xlink:href="${p.src}" x="${bx-icon/2}" y="${by-icon/2}" width="${icon}" height="${icon}" preserveAspectRatio="xMidYMid meet"/></g>`;
 };
 /** Width a node reserves on its right edge so text never runs under its logo badges. */
-const badgeReserve=(plat)=>{const n=Array.isArray(plat)?plat.filter((q)=>PLATFORM[q]).length:(plat&&PLATFORM[plat]?1:0);return n?n*(BADGE+3)+4:0};
+const badgeReserve=(plat,w,h)=>{const n=Array.isArray(plat)?plat.filter((q)=>PLATFORM[q]).length:(plat&&PLATFORM[plat]?1:0);const s=w&&h?badgeSize(w,h):BADGE;return n?n*(s+3)+4:0};
 // node: soft Issuing-style block; interactive .nd group for hover/click enlarge.
-const node=(shape,x,y,w,lines,o={})=>{const [px,py]=insetFor(shape);const rsv=shape==='dia'?0:badgeReserve(o.platform);const maxW=w-2*px-rsv;const L=[];
- const lhMul=DENSITY<0.95?1.05:(COMPACT?1.1:1.25);
- lines.forEach(l=>{const sz=fs(l.sz||10),ww=l.w||500;wrapW(l.t,maxW,sz,ww,l.it,l.mono).forEach(s=>L.push({...l,t:s,sz,lh:sz*lhMul}))});
- const th=L.reduce((a,l)=>a+l.lh,0);const minH=o.h?Math.round(o.h*Math.min(1,DENSITY+0.08)):0;const h=Math.max(minH,th+2*py+(shape==='cyl'?(COMPACT?2:4):0));let ty=y+(h-th)/2+(shape==='cyl'?2:0),g='';
+const node=(shape,x,y,w,lines,o={})=>{const [px,py]=insetFor(shape);const lhMul=DENSITY<0.95?1.05:(COMPACT?1.1:1.25);
+ const layout=(rsv)=>{const L=[];const maxW=w-2*px-rsv;lines.forEach(l=>{const sz=fs(l.sz||10),ww=l.w||500;wrapW(l.t,maxW,sz,ww,l.it,l.mono).forEach(s=>L.push({...l,t:s,sz,lh:sz*lhMul}))});
+  const th=L.reduce((a,l)=>a+l.lh,0);const minH=o.h?Math.round(o.h*Math.min(1,DENSITY+0.08)):0;const h=Math.max(minH,th+2*py+(shape==='cyl'?(COMPACT?2:4):0));return {L,th,h,rsv}};
+ let laid=layout(shape==='dia'?0:badgeReserve(o.platform,w,o.h||48));
+ if(shape!=='dia'){const next=badgeReserve(o.platform,w,laid.h);if(next!==laid.rsv)laid=layout(next)}
+ const {L,th,h,rsv}=laid;let ty=y+(h-th)/2+(shape==='cyl'?2:0),g='';
  L.forEach(l=>{g+=T(x+(w-rsv)/2,ty+l.lh/2,l.t,{sz:l.sz,w:l.w||500,c:l.c||(l.sub?C.sub:C.ink),it:l.it,mono:l.mono});ty+=l.lh});
  const nid=o.id||`${shape}-${Math.round(x)}-${Math.round(y)}`;
  const plat=platformBadge(x,y,w,h,o.platform);
@@ -598,7 +610,9 @@ export function dAirflow(D, inst=""){
     const sub={schedule:`${d.at} ET · ${d.by}`,'parent DAG':`from ${d.by}`,'window step':`step in ${d.by}`}[d.trigger]??d.by;
     const wl=wrapW(`→ ${d.writes}`,cw-18,ssz,400),sl=[...wrapW(sub,cw-18,ssz,400),...wl];
     const pills=[d.trigger,d.runs,...(d.also?[d.also]:[])],rows=[[]];let rw=0;
-    pills.forEach((t)=>{const w=pillW(t);if(rows.at(-1).length&&rw+w>cw-18-BADGE-4){rows.push([]);rw=0}rows.at(-1).push(t);rw+=w+4});
+    const guessH=10+tl.length*tsz*lh+sl.length*ssz*lh+20;
+    const badge=badgeSize(cw,guessH);
+    pills.forEach((t)=>{const w=pillW(t);if(rows.at(-1).length&&rw+w>cw-18-badge-4){rows.push([]);rw=0}rows.at(-1).push(t);rw+=w+4});
     return {d,tl,sl,nw:wl.length,rows,h:10+tl.length*tsz*lh+sl.length*ssz*lh+20+(rows.length-1)*17}};
   const card=(x,y,c)=>{const d=c.d;const hero=d.trigger==='schedule';let g='',ty=y+7;
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
@@ -631,12 +645,18 @@ export function dAirflow(D, inst=""){
 
 /** Left-aligned card (Ship path style) with optional pill and platform badge; returns {g,h}. */
 const PILLS={gate:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},ok:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},plain:{c:LIAM.schema,f:'#fff',s:LIAM.border},red:{c:'#b42318',f:'#fef3f2',s:'#fecdca'},blue:{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'}};
-const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;const rsv=badgeReserve(c.logo);
-  const tl=wrapW(c.t,w-18-rsv,tsz,600),sl=c.s?wrapW(c.s,w-18-rsv,ssz,400):[];
+const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;
   const pills=c.pills||(c.gate?[{t:c.gate,k:'gate'}]:c.target?[{t:c.target,k:'ok'}]:[]);
-  const pl=[];let px=0,row=0;pills.forEach((p)=>{const pw=meas(p.t,7.4,600,0,1)/0.9+14;if(px&&px+pw>w-18-rsv){px=0;row++}pl.push({...p,pw,dx:px,row});px+=pw+4});
-  const rows=pills.length?row+1:0;
-  const h=Math.max(o.h||0,12+tl.length*tsz*lh+sl.length*ssz*lh+rows*17+(rows?2:0));let g='',ty=y+6;
+  const layout=(rsv)=>{
+    const tl=wrapW(c.t,w-18-rsv,tsz,600),sl=c.s?wrapW(c.s,w-18-rsv,ssz,400):[];
+    const pl=[];let px=0,row=0;pills.forEach((p)=>{const pw=meas(p.t,7.4,600,0,1)/0.9+14;if(px&&px+pw>w-18-rsv){px=0;row++}pl.push({...p,pw,dx:px,row});px+=pw+4});
+    const rows=pills.length?row+1:0;
+    const h=Math.max(o.h||0,12+tl.length*tsz*lh+sl.length*ssz*lh+rows*17+(rows?2:0));
+    return {tl,sl,pl,rows,h,rsv};
+  };
+  let laid=layout(badgeReserve(c.logo,w,o.h||48));
+  const next=badgeReserve(c.logo,w,laid.h);if(next!==laid.rsv)laid=layout(next);
+  const {tl,sl,pl,h,rsv}=laid;let g='',ty=y+6;
   tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
   sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
   pl.forEach((p)=>{const P=PILLS[p.k]||PILLS.ok;const px0=x+9+p.dx,py=ty+3+p.row*17;g+=`<rect x="${px0}" y="${py}" width="${p.pw}" height="14" rx="7" fill="${P.f}" stroke="${P.s}"/>`+T(px0+p.pw/2,py+7.4,p.t,{sz:7.4,w:600,c:P.c,mono:1})});
@@ -892,8 +912,8 @@ export function dToolFlow(item, inst=""){
  * diagrams: white nodes, 1px #e2e5eb borders, soft shadows, #f3f5f8 header bars,
  * muted #98a2b3 connectors, and #12b76a only on hero nodes and accent arrows.
  * Labels stay at or above 12px for the public portfolio cards.
- * Platform badges use the shared PLATFORM chrome and BADGE size, and they sit
- * in the bottom-right corner of the node. They never sit in the header. */
+ * Platform badges use the shared PLATFORM chrome, sit in the bottom-right
+ * corner, and scale up when the node has room. They never sit in the header. */
 const liamEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
 
 export function liamPublicBegin(id) {
@@ -944,7 +964,7 @@ export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
   const bodyTop = y + headerH
   const bodyH = h - headerH
   const total = lines.length + sub.length
-  const rsv = badgeReserve(o.platform)
+  const rsv = badgeReserve(o.platform, w, h)
   const tx = x + (w - rsv) / 2
   let cy = bodyTop + bodyH / 2 - ((total - 1) * 16) / 2
   lines.forEach((t) => {
@@ -956,7 +976,7 @@ export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
     cy += 16
   })
   if (o.platform) {
-    // Bottom-right, same PLATFORM badge size as the Data Infrastructure charts.
+    // Bottom-right. Scale up when the node has room.
     g += platformBadge(x, y, w, h, o.platform)
   }
   return `${g}</g>`

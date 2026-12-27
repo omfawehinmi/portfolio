@@ -59,9 +59,10 @@ test('knowledge graph domain pills can filter the class graph', () => {
   assert.match(card, /onMouseEnter=\{\(\) => setActiveId\(item\.id\)\}/)
 })
 
-test('diagram node icons sit bottom-right at the shared Data Infrastructure badge size', () => {
+test('diagram node icons sit bottom-right and can scale up when a node has room', () => {
   const svg = read('src/components/diagrams/architectureSvg.js')
   assert.match(svg, /const BADGE=14/)
+  assert.match(svg, /const badgeSize=/)
   assert.match(svg, /python:\{bg:/)
   assert.match(svg, /s3:\{bg:/)
   assert.doesNotMatch(svg, /Sit the badge in the header bar/)
@@ -73,7 +74,8 @@ test('diagram node icons sit bottom-right at the shared Data Infrastructure badg
   const design = read('DESIGN.md')
   assert.match(design, /bottom-right corner/)
   assert.match(design, /never sit in the header or at the top/)
-  assert.match(design, /same large readable size as the Data Infrastructure architecture charts/)
+  assert.match(design, /Bottom-right is the default standard on every diagram card/)
+  assert.match(design, /When a node has room, the badge can scale up/)
 })
 
 test('ontology classes and predicates are complete', () => {
