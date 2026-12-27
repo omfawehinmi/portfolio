@@ -11,10 +11,9 @@ import {
 } from './architectureSvg.js'
 
 // Card F Azure GraphRAG. Liam ERD Style A chrome from architectureSvg.js.
-// Locked path: private S3 -> Container Apps Jobs (chunk + one-time BGE) ->
-// Neo4j on Container Apps (minReplicas 0, graph + embeddings) + Snowflake
-// Cortex Search linked by node id. Models route through API Management
-// Consumption. No Azure AI Search.
+// Azure-native path: private S3 -> Container Apps Jobs (chunk + one-time BGE) ->
+// Neo4j on Container Apps (minReplicas 0, graph + embeddings, hybrid retrieval)
+// -> API Management Consumption. Retrieval stays on Neo4j in Azure.
 // Layouts: wide (1200+), medium (600-1199), narrow (under 600).
 // Large variants are used when Show more is open.
 
@@ -44,19 +43,19 @@ function fwrap(id, W, H, body, alt, cls) {
 }
 
 const ARCH_ALT =
-  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node id. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
+  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Neo4j on Container Apps retrieves with vector search and graph traversal. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
 
 const FLOW_ALT =
-  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node id. API Management routes the model, and GraphRAG answers from those linked rows.'
+  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Neo4j retrieves with vector search and graph traversal. API Management routes the model, and GraphRAG answers from the graph.'
 
 export const AZURE_FLOW_STEPS = [
   { n: 1, type: 'trigger', label: ['Files land in', 'private S3'], platform: 's3' },
   { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'], platform: 'python' },
   { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'], platform: 'python' },
   { n: 4, type: 'action', label: ['Neo4j graph', 'embeddings'], platform: 'neo4j' },
-  { n: 5, type: 'action', label: ['Cortex Search', 'links node id'], platform: 'snowflake' },
+  { n: 5, type: 'action', label: ['Neo4j hybrid', 'retrieval'], platform: 'neo4j' },
   { n: 6, type: 'action', label: ['APIM routes', 'the model'], platform: 'azure' },
-  { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'], platform: 'snowflake' },
+  { n: 7, type: 'outcome', label: ['Answer from', 'the graph'], platform: 'neo4j' },
 ]
 
 const ARCH_LANES = [
@@ -99,13 +98,13 @@ const ARCH_LANES = [
   {
     label: 'Search',
     nodes: [{
-      t: 'Cortex Search',
-      s: ['linked by node id'],
+      t: ['Neo4j hybrid', 'retrieval'],
+      s: ['vectors and graph'],
       hero: false,
       header: 'Search',
-      platform: 'snowflake',
-      noteTitle: 'Cortex Search',
-      noteText: 'Snowflake Cortex Search is linked to the graph by node id.',
+      platform: 'neo4j',
+      noteTitle: 'Neo4j hybrid retrieval',
+      noteText: 'Neo4j on Container Apps retrieves with vector search and graph traversal.',
     }],
   },
   {
@@ -117,17 +116,17 @@ const ARCH_LANES = [
       header: 'Gateway',
       platform: 'azure',
       noteTitle: 'API Management',
-      noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the linked rows.',
+      noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the graph.',
     }],
   },
 ]
 
 function snowBar(W, y, bh) {
-  return liamPublicNode(10, y, W - 20, bh, 'Snowflake and Cortex Search', ['Household data architecture underneath'], {
+  return liamPublicNode(10, y, W - 20, bh, 'Snowflake', ['Household data architecture underneath'], {
     header: 'Data Infrastructure',
     platform: 'snowflake',
     noteTitle: 'Household data architecture',
-    noteText: 'The Azure path lands on the household warehouse. Snowflake holds the data infrastructure, and Cortex Search stays the approved retrieval service.',
+    noteText: 'Snowflake holds the household data infrastructure underneath this Azure path.',
     id: 'snowflake-underlay',
   })
 }
