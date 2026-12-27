@@ -1869,6 +1869,10 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   margin: 0 0 0.85rem;
 }
 
+.bx-azure-infra-link {
+  margin-top: 0;
+}
+
 .bx-azure-fig figcaption {
   margin-top: 0.35rem;
 }

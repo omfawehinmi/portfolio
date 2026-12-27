@@ -44,7 +44,7 @@ function fwrap(id, W, H, body, alt, cls) {
 }
 
 const ARCH_ALT =
-  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node id. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
+  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node id. Gateway: Azure API Management Consumption routes model calls.'
 
 const FLOW_ALT =
   'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node id. API Management routes the model, and GraphRAG answers from those linked rows.'
@@ -122,16 +122,6 @@ const ARCH_LANES = [
   },
 ]
 
-function snowBar(W, y, bh) {
-  return liamPublicNode(10, y, W - 20, bh, 'Snowflake and Cortex Search', ['Household data architecture underneath'], {
-    header: 'Data Infrastructure',
-    platform: 'snowflake',
-    noteTitle: 'Household data architecture',
-    noteText: 'The Azure path lands on the household warehouse. Snowflake holds the data infrastructure, and Cortex Search stays the approved retrieval service.',
-    id: 'snowflake-underlay',
-  })
-}
-
 function drawLane(id, lane, x, y, cw, gh, large) {
   let o = fgroup(x, y, cw, gh, lane.label)
   let a = ''
@@ -171,10 +161,7 @@ function archWide(id, large, width) {
     a += drawn.a
     if (i < ARCH_LANES.length - 1) a += farrow(id, `M${x + cw + 2},${top + gh / 2} H${x + cw + gap - 3}`, !!ARCH_LANES[i + 1].nodes[0].hero)
   })
-  const by = top + gh + 14
-  const bh = large ? 72 : 68
-  o += snowBar(W, by, bh)
-  return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+  return fwrap(id, W, top + gh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
 
 function archMedium(id, large, width) {
@@ -207,10 +194,7 @@ function archMedium(id, large, width) {
     a += drawn.a
     if (i === 0) a += farrow(id, `M${x + cw2 + 2},${row2 + gh / 2} H${x + cw2 + gap - 3}`)
   })
-  const by = row2 + gh + 14
-  const bh = large ? 72 : 68
-  o += snowBar(W, by, bh)
-  return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+  return fwrap(id, W, row2 + gh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
 
 function archStacked(id, W, large) {
@@ -228,9 +212,7 @@ function archStacked(id, W, large) {
     if (i < ARCH_LANES.length - 1) a += farrow(id, `M${W / 2},${y + h + 2} V${y + h + 16}`, !!ARCH_LANES[i + 1].nodes[0].hero)
     y += h + 20
   })
-  const bh = large ? 72 : 68
-  o += snowBar(W, y, bh)
-  return fwrap(id, W, y + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+  return fwrap(id, W, y, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
 
 function stepCard(id, x, y, w, h, step) {
@@ -373,6 +355,20 @@ function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
         <figcaption>Architecture</figcaption>
         <p className="bx-azure-desc">{ARCH_ALT}</p>
       </figure>
+      <a
+        className="bx-moretoggle bx-azure-infra-link"
+        href="#project-lead"
+        onClick={(event) => {
+          event.stopPropagation()
+          const lead = document.getElementById('project-lead')
+          if (!lead) return
+          event.preventDefault()
+          lead.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          history.replaceState(null, '', '#project-lead')
+        }}
+      >
+        Open the Household Data Infrastructure card
+      </a>
         </>
       )}
     </div>
