@@ -67,7 +67,7 @@ Future diagram cards must reuse the `architectureSvg.js` primitives and must not
 
 The ontology layer shows exactly four cards, in this order:
 
-1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections grid grouped by service type.
+1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections list grouped by service type.
 2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database.
 3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Cortex Search, and API Management.
 4. Agent Orchestration (`orchestration`): the GitHub, Snowflake, and agent runtime diagram.

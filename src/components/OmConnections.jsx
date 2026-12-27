@@ -73,13 +73,17 @@ export default function OmConnections({ query = '' }) {
         ))}
       </ul>
       {walk ? <div className="bx-svg" dangerouslySetInnerHTML={{ __html: walk }} /> : null}
-      <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a card to read that connection.</p>
+      <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a row to read that connection.</p>
       {groups.map((group) => (
         <section key={group.id} className="bx-conn-group">
-          <h4>{group.label}</h4>
-          <div className="bx-conn-grid">
+          <h4>
+            {group.label}
+            <span>{group.connections.length}</span>
+          </h4>
+          <div className="bx-conn-list">
             {group.connections.map((item) => {
               const selected = active?.id === item.id
+              const metric = item.breakdown[0]
               return (
                 <button
                   key={item.id}
@@ -93,7 +97,6 @@ export default function OmConnections({ query = '' }) {
                     setOpenId(item.id)
                   }}
                 >
-                  <span className="bx-conn-card__head">{item.serviceType}</span>
                   <span className="bx-conn-card__icon" aria-hidden="true">
                     <img src={iconSrc(item.logo)} alt="" />
                   </span>
@@ -101,6 +104,12 @@ export default function OmConnections({ query = '' }) {
                     <strong>{item.name}</strong>
                     <span>{item.serviceType}</span>
                   </span>
+                  {metric ? (
+                    <span className="bx-conn-card__meta">
+                      <strong>{metric.n}</strong>
+                      <span>{metric.label}</span>
+                    </span>
+                  ) : null}
                 </button>
               )
             })}

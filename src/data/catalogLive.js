@@ -1,5 +1,7 @@
 // Live OpenMetadata aggregate read, December 27, 2026.
 // Counts are catalog totals only. No table rows or private records.
+// The connections list is a static snapshot of every live Connections service.
+// Database and pipeline services alone are not the full catalog.
 
 export const CATALOG_SCALE = [
   { n: '17', label: 'connected services' },

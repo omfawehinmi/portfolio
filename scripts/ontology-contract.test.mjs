@@ -90,4 +90,10 @@ test('catalog connections carry a breakdown and a handoff', () => {
     assert.ok(names.includes(name), name)
   }
   assert.equal(CATALOG_SCALE.find((stat) => stat.label === 'connected services')?.n, '17')
+  assert.deepEqual(
+    CATALOG_GROUPS.map((group) => group.id),
+    ['databases', 'pipelines', 'dashboards', 'storage', 'apis', 'models', 'metadata', 'governance'],
+  )
+  const liveServices = CATALOG_GROUPS.filter((group) => group.id !== 'governance').flatMap((group) => group.connections)
+  assert.equal(liveServices.length, 17)
 })

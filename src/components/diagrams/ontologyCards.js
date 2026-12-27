@@ -8,7 +8,7 @@ const OM_WALK_ALT =
 
 const OM_WALK_STEPS = [
   { t: 'Source feeds land', s: 'warehouse tables fill', header: 'Snowflake', platform: 'snowflake', note: 'Household source feeds land in the Snowflake warehouse tables.' },
-  { t: 'Catalog connections', s: 'one card per service', hero: true, header: 'OpenMetadata', platform: 'openmetadata', note: 'OpenMetadata catalogs each connected service.' },
+  { t: 'Catalog connections', s: 'one row per service', hero: true, header: 'OpenMetadata', platform: 'openmetadata', note: 'OpenMetadata catalogs each connected service.' },
   { t: 'Glossary names terms', s: `${ONTOLOGY_COUNTS.classes} classes, ${ONTOLOGY_COUNTS.predicates} predicates`, header: 'Glossary', platform: 'openmetadata', note: 'The business glossary names every ontology class and predicate.' },
   { t: 'Agents read only', s: 'writes denied', header: 'MCP', platform: 'mcp', note: 'Agents look terms up through governed read only access.' },
 ]
