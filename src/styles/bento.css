@@ -656,8 +656,6 @@ p.bx-subhead {
   .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-orchestration,
-  .bx-t-graphrag,
-  .bx-t-chatui,
   .bx-t-graphragazure {
     grid-column: span 12;
   }
@@ -879,6 +877,15 @@ p.bx-subhead {
 }
 
 .bx-liam-pop svg.bx-arch .nd.is-selected:not(.nd-tag) .nd-face {
+  stroke: #12b76a;
+  stroke-width: 2px;
+}
+
+.bx-liam-pop svg.bx-arch .nd:focus {
+  outline: none;
+}
+
+.bx-liam-pop svg.bx-arch .nd:focus-visible:not(.nd-tag) .nd-face {
   stroke: #12b76a;
   stroke-width: 2px;
 }
@@ -1813,19 +1820,6 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   min-height: 44px;
 }
 
-.bx-chat-cta {
-  min-width: 95px;
-  min-height: 44px;
-  color: var(--link-color, #146f93);
-}
-
-.bx-chat-cta:hover,
-.bx-chat-cta:focus-visible {
-  color: var(--link-color-hover, #125f80);
-}
-
-.bx-t-graphrag .bx-fig svg,
-.bx-t-chatui .bx-fig svg,
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
 .bx-t-orchestration .bx-fig svg,
@@ -1851,10 +1845,10 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   grid-column: 1 / -1;
 }
 
-/* OpenMetadata, Knowledge Graph, and Agent Orchestration sit on the rows under Azure GraphRAG. */
-.bx-grid > .bx-t-graphragazure ~ .bx-t-openmetadata,
-.bx-grid > .bx-t-graphragazure ~ .bx-t-knowledge,
-.bx-grid > .bx-t-graphragazure ~ .bx-t-orchestration {
+/* Each ontology card keeps the full row in the locked order. */
+.bx-grid > .bx-t-openmetadata,
+.bx-grid > .bx-t-knowledge,
+.bx-grid > .bx-t-orchestration {
   grid-column: 1 / -1;
 }
 
@@ -1895,67 +1889,12 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   margin-top: 0.75rem;
 }
 
-.bx-omwalk svg.bx-arch--liam,
-.bx-azure-walk,
-.bx-azure-arch,
-.bx-azure-flow {
+.bx-omwalk svg.bx-arch--liam {
   display: block;
   width: 100%;
   height: auto;
 }
 
-.bx-azure-fig {
-  margin: 0 0 0.85rem;
-}
-
-.bx-azure-fig figcaption {
-  margin-top: 0.35rem;
-}
-
-.bx-azure-desc {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
-  white-space: nowrap;
-  border: 0;
-}
-
-.bx-walksteps {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 0.6rem;
-  margin: 0 0 0.75rem;
-  padding: 0;
-  list-style: none;
-}
-
-.bx-walksteps li {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  min-height: 44px;
-  padding: 0.65rem 0.7rem;
-  border: 1px solid rgb(224, 227, 235);
-  border-radius: 0.75rem;
-  background: var(--container-color);
-}
-
-.bx-walksteps__n {
-  color: #0f7a4c;
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.bx-walksteps strong {
-  color: var(--title-color);
-  font-size: 0.88rem;
-}
-
-.bx-walksteps span:last-child,
 .bx-omwalk__lead,
 .bx-conn-detail p,
 .bx-conn-card__copy span {
@@ -2020,6 +1959,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-conn-card__copy {
+  flex: 1 1 0;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 0.1rem;
@@ -2107,15 +2048,30 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-kg-spokes span,
 .bx-kg-project span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   padding: 0.35rem 0.55rem;
   border: 1px solid #e2e5eb;
-  border-radius: 999px;
+  border-radius: 8px;
   background: #fff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: var(--title-color);
   font-size: 12px;
 }
 
+.bx-kg-logo {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
 .bx-kg-hubcore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
   margin-top: 0.35rem;
   padding: 0.55rem 0.7rem;
   border: 1.5px solid #12b76a;
@@ -2126,7 +2082,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-kg-arrow {
   margin: 0.25rem 0 0;
-  color: var(--title-color);
+  color: #98a2b3;
   text-align: center;
   font-size: 1.1rem;
 }
@@ -2156,19 +2112,12 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   line-height: 1.45;
 }
 
-.bx-azure-walk {
-  margin-bottom: 0.6rem;
-}
-
-/* The earlier three-group walk is replaced by the process-flow and architecture figures. */
-.bx-t-graphragazure .bx-azure-walk {
-  display: none;
-}
-
 @media (max-width: 767px) {
-  .bx-walksteps,
-  .bx-conn-grid,
-  .bx-om-scale {
+  .bx-conn-grid {
     grid-template-columns: 1fr;
+  }
+
+  .bx-om-scale {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

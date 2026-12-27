@@ -7,7 +7,8 @@ import {
   PREDICATE_SOURCE_DATABASE,
 } from '../data/ontologyLive.js'
 import LiamNodePop from './diagrams/LiamNodePop.jsx'
-import { liamPublicBegin } from './diagrams/architectureSvg.js'
+import { LIAM, PLATFORM } from './diagrams/architectureSvg.js'
+import { matchesQuery } from './CardSearch.jsx'
 
 const SPOKES = [
   'HOUSEHOLD_LEDGER',
@@ -27,6 +28,13 @@ const ROW_GAP = 34
 const GAP_X = 18
 const GROUP_GAP = 30
 const PILL_H = 20
+
+const DEGREE = {}
+ONTOLOGY_PREDICATES.forEach((pred) => {
+  new Set([pred.from, pred.to]).forEach((id) => {
+    DEGREE[id] = (DEGREE[id] || 0) + 1
+  })
+})
 
 function classLabel(id) {
   return ONTOLOGY_CLASSES.find((item) => item.id === id)?.label || id
@@ -152,13 +160,12 @@ function routePredicate(pred, positions) {
   }
 }
 
-export default function KnowledgeGraphCard() {
+export default function KnowledgeGraphCard({ query = '' }) {
   const hostRef = useRef(null)
   const [width, setWidth] = useState(1040)
   const [activeId, setActiveId] = useState('')
   const [lockedId, setLockedId] = useState('')
   useLayoutEffect(() => {
-    liamPublicBegin('kgcard')
     const host = hostRef.current
     if (!host) return undefined
     const measure = () => setWidth(Math.round(host.getBoundingClientRect().width || 1040))
@@ -193,6 +200,11 @@ export default function KnowledgeGraphCard() {
     return set
   }, [activeId])
   const triples = ONTOLOGY_PREDICATES.filter((pred) => pred.from === activeId || pred.to === activeId)
+  const searching = Boolean(String(query).trim())
+  const matches = useMemo(
+    () => new Set(ONTOLOGY_CLASSES.filter((item) => matchesQuery(`${item.label} ${item.cluster} ${CLASS_SOURCE_DATABASE[item.id] || ''}`, query)).map((item) => item.id)),
+    [query],
+  )
 
   return (
     <LiamNodePop className="bx-kg">
@@ -209,13 +221,16 @@ export default function KnowledgeGraphCard() {
             ))}
           </div>
           <p className="bx-kg-arrow" aria-hidden="true">↓</p>
-          <p className="bx-kg-hubcore nd" tabIndex={0} role="button" data-note-title="Control ontology schema" data-note-text="The Control ontology schema is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys.">Control ontology schema</p>
+          <p className="bx-kg-hubcore nd" tabIndex={0} role="button" data-note-title="Control ontology schema" data-note-text="The Control ontology schema is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys.">
+            <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
+            Control ontology schema
+          </p>
           <p className="bx-kg-hubnote">Class list, predicate list, source objects, and bridge keys. Each database keeps its own domain tables.</p>
           <p className="bx-kg-arrow" aria-hidden="true">↓</p>
           <div className="bx-kg-project">
-            <span>Graph node and edge views</span>
-            <span>Neo4j node and edge views</span>
-            <span>Local Neo4j, 30 classes and 23 predicates</span>
+            <span><img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />Graph node and edge views</span>
+            <span><img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />Neo4j node and edge views</span>
+            <span><img className="bx-kg-logo" src={PLATFORM.neo4j.src} alt="" />Local Neo4j, 30 classes and 23 predicates</span>
           </div>
         </figure>
 
@@ -228,16 +243,16 @@ export default function KnowledgeGraphCard() {
               <feDropShadow dx="0" dy="3" stdDeviation="3.2" floodColor="#101828" floodOpacity="0.14" />
             </filter>
             <marker id="kg-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1 L9 5 L1 9" fill="none" stroke="#98a2b3" strokeWidth="1.6" />
+              <path d="M1 1 L9 5 L1 9" fill="none" stroke={LIAM.conn} strokeWidth="1.6" />
             </marker>
             <marker id="kg-arrow-hero" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-              <path d="M1 1 L9 5 L1 9" fill="none" stroke="#12b76a" strokeWidth="1.6" />
+              <path d="M1 1 L9 5 L1 9" fill="none" stroke={LIAM.green} strokeWidth="1.6" />
             </marker>
           </defs>
           {graph.groups.map((group) => (
             <g key={group.id}>
-              <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill="none" stroke="#e2e5eb" strokeDasharray="3.5 3.5" />
-              <text x={group.x + 10} y={group.y + 16} fill="#1a1f2c" fontSize="12" fontFamily="Poppins, sans-serif">
+              <rect x={group.x} y={group.y} width={group.w} height={group.h} rx="8" fill="none" stroke={LIAM.border} strokeDasharray="3.5 3.5" />
+              <text x={group.x + 10} y={group.y + 16} fill={LIAM.ink} fontSize="12" fontFamily="Poppins, sans-serif">
                 {group.label.toUpperCase()}
               </text>
             </g>
@@ -252,7 +267,7 @@ export default function KnowledgeGraphCard() {
                 className="edge"
                 d={route.d}
                 fill="none"
-                stroke={lit || bridge ? '#12b76a' : '#98a2b3'}
+                stroke={lit || bridge ? LIAM.green : LIAM.conn}
                 strokeWidth={lit ? 2.4 : 1.4}
                 strokeDasharray={bridge ? '5 4' : undefined}
                 markerEnd={lit || bridge ? 'url(#kg-arrow-hero)' : 'url(#kg-arrow)'}
@@ -262,8 +277,9 @@ export default function KnowledgeGraphCard() {
           })}
           {ONTOLOGY_CLASSES.map((item) => {
             const p = graph.positions[item.id]
-            const related = !activeId || neighbors.has(item.id)
+            const related = activeId ? neighbors.has(item.id) : matches.has(item.id)
             const current = activeId === item.id
+            const found = searching && matches.has(item.id)
             const source = CLASS_SOURCE_DATABASE[item.id]
             return (
               <g
@@ -281,22 +297,31 @@ export default function KnowledgeGraphCard() {
                   setLockedId(item.id)
                   setActiveId(item.id)
                 }}
-                opacity={activeId && !related ? 0.22 : 1}
+                onKeyDown={(event) => {
+                  if (event.key !== 'Enter' && event.key !== ' ') return
+                  setLockedId(item.id)
+                  setActiveId(item.id)
+                }}
+                opacity={related ? 1 : 0.22}
               >
-                <g className="nd-face" filter={current ? 'url(#kgcardshH)' : 'url(#kgcardsh)'}>
-                  <rect
-                    x={p.nx}
-                    y={p.ny}
-                    width={p.w}
-                    height={p.h}
-                    rx="8"
-                    fill="#ffffff"
-                    stroke={current || (activeId && related) ? '#12b76a' : '#e2e5eb'}
-                    strokeWidth={current ? 1.5 : 1}
-                  />
+                <g
+                  className="nd-face"
+                  filter={current ? 'url(#kgcardshH)' : 'url(#kgcardsh)'}
+                  fill="#ffffff"
+                  stroke={current || found || (activeId && related) ? LIAM.green : LIAM.border}
+                  strokeWidth={current || found ? 1.5 : 1}
+                >
+                  <rect x={p.nx} y={p.ny} width={p.w} height={p.h} rx="8" />
                 </g>
-                <text x={p.x} y={p.y + 4} textAnchor="middle" fill="#1a1f2c" fontSize="12" fontFamily="Poppins, sans-serif">
+                <path
+                  d={`M${p.nx + 1},${p.ny + 23} V${p.ny + 9} Q${p.nx + 1},${p.ny + 1} ${p.nx + 9},${p.ny + 1} H${p.nx + p.w - 9} Q${p.nx + p.w - 1},${p.ny + 1} ${p.nx + p.w - 1},${p.ny + 9} V${p.ny + 23} Z`}
+                  fill={LIAM.header}
+                />
+                <text x={p.x} y={p.ny + 16} textAnchor="middle" fill={LIAM.ink} fontSize="12" fontWeight="600" fontFamily="Poppins, sans-serif">
                   {p.label}
+                </text>
+                <text x={p.x} y={p.ny + 39} textAnchor="middle" fill={LIAM.schema} fontSize="12" fontFamily="Poppins, sans-serif">
+                  {DEGREE[item.id] || 0} {DEGREE[item.id] === 1 ? 'predicate' : 'predicates'}
                 </text>
               </g>
             )
@@ -308,8 +333,8 @@ export default function KnowledgeGraphCard() {
             const w = pillWidth(pred.label)
             return (
               <g key={`${pred.id}-pill`} className="bx-kg-pill" opacity={dim ? 0.18 : 1}>
-                <rect x={route.pill.x - w / 2} y={route.pill.y - PILL_H / 2} width={w} height={PILL_H} rx="10" fill="#ffffff" stroke={lit ? '#12b76a' : '#e2e5eb'} />
-                <text x={route.pill.x} y={route.pill.y + 4} textAnchor="middle" fill="#1a1f2c" fontSize="12" fontFamily="Poppins, sans-serif">
+                <rect x={route.pill.x - w / 2} y={route.pill.y - PILL_H / 2} width={w} height={PILL_H} rx="10" fill="#ffffff" stroke={lit ? LIAM.green : LIAM.border} />
+                <text x={route.pill.x} y={route.pill.y + 4} textAnchor="middle" fill={LIAM.ink} fontSize="12" fontFamily="Poppins, sans-serif">
                   {pred.label}
                 </text>
               </g>
@@ -319,7 +344,11 @@ export default function KnowledgeGraphCard() {
         <p className="bx-kg-legend">Arrows follow each predicate. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event. Key edges carry a short predicate label.</p>
 
         <div className="bx-kg-detail" aria-live="polite">
-          {activeId ? (
+          {searching && !matches.size ? (
+            <p>No class matches that search.</p>
+          ) : activeId && !triples.length ? (
+            <p>{classLabel(activeId)} has no declared predicates. Source database: {CLASS_SOURCE_DATABASE[activeId]}.</p>
+          ) : activeId ? (
             triples.map((pred) => (
               <p key={pred.id}>
                 {classLabel(pred.from)} {'->'} {pred.label} {'->'} {classLabel(pred.to)}. Source database: {PREDICATE_SOURCE_DATABASE[pred.id] || CLASS_SOURCE_DATABASE[pred.from]}.

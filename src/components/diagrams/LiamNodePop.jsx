@@ -21,17 +21,20 @@ export default function LiamNodePop({ children, className = '' }) {
     const host = hostRef.current
     if (!host) return undefined
 
+    let current = null
     const clear = () => {
-      host.querySelectorAll('.nd.is-selected').forEach((el) => el.classList.remove('is-selected'))
+      if (current && !current.classList.contains('bx-conn-card')) current.classList.remove('is-selected')
+      current = null
       setPop(null)
     }
 
     const select = (node) => {
       if (!node || !node.classList.contains('nd') || node.classList.contains('nd-tag')) return
-      const already = node.classList.contains('is-selected')
+      const already = current === node
       clear()
       if (already) return
-      node.classList.add('is-selected')
+      current = node
+      if (!node.classList.contains('bx-conn-card')) node.classList.add('is-selected')
       const note = noteFrom(node)
       if (!note) return
       const hostBox = host.getBoundingClientRect()
@@ -56,6 +59,8 @@ export default function LiamNodePop({ children, className = '' }) {
       if (event.key !== 'Enter' && event.key !== ' ') return
       const node = event.target.closest?.('.nd')
       if (!node || !host.contains(node) || node.classList.contains('nd-tag')) return
+      // Native buttons already fire click on Enter and Space.
+      if (node.tagName === 'BUTTON') return
       event.preventDefault()
       select(node)
     }

@@ -1,0 +1,59 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { COPY } from '../src/data/architecture.js'
+import { ONTOLOGY_CLASSES, ONTOLOGY_PREDICATES, ONTOLOGY_COUNTS } from '../src/data/ontologyLive.js'
+import { CATALOG_GROUPS, CATALOG_SCALE } from '../src/data/catalogLive.js'
+
+const LOCKED = ['openmetadata', 'knowledge', 'graphragazure', 'orchestration']
+const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8')
+
+test('the ontology layer has only the four locked cards, in order', () => {
+  assert.deepEqual(COPY.tiles.slice(0, 4).map((tile) => tile.id), LOCKED)
+  assert.deepEqual(
+    COPY.tiles.slice(0, 4).map((tile) => tile.title),
+    ['OpenMetadata', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration'],
+  )
+  const projects = read('src/components/Projects.jsx')
+  const order = projects.match(/const ONTOLOGY_TILE_IDS = \[([^\]]*)\]/)[1].match(/[a-z]+/g)
+  assert.deepEqual(order, LOCKED)
+})
+
+test('Chat UI and local GraphRAG are removed and Transfer Learning stays hidden', () => {
+  for (const tile of COPY.tiles) {
+    assert.ok(!['chatui', 'graphrag'].includes(tile.id), tile.id)
+    assert.doesNotMatch(`${tile.id} ${tile.title}`, /transfer/i)
+  }
+  for (const rel of ['src/components/Projects.jsx', 'src/components/CardSearch.jsx', 'src/components/diagrams/ArchitectureDiagram.jsx', 'src/components/diagrams/cardFigures.js', 'src/styles/bento.css']) {
+    const text = read(rel)
+    assert.doesNotMatch(text, /chatui|chat-ui|bx-chat|KgExplorerModal/, rel)
+    assert.doesNotMatch(text, /\bgraphrag\b/, rel)
+  }
+})
+
+test('every React hook used in Projects.jsx is imported', () => {
+  const projects = read('src/components/Projects.jsx')
+  const imported = projects.match(/import \{([^}]*)\} from 'react'/)[1].split(',').map((name) => name.trim())
+  for (const hook of new Set(projects.match(/\buse(?:Effect|LayoutEffect|Ref|State|Memo|Callback|Id|Context|Reducer)\b/g))) {
+    assert.ok(imported.includes(hook), `${hook} is not imported`)
+  }
+})
+
+test('ontology classes and predicates are complete', () => {
+  const ids = new Set(ONTOLOGY_CLASSES.map((item) => item.id))
+  assert.equal(ids.size, ONTOLOGY_COUNTS.classes)
+  assert.equal(ONTOLOGY_PREDICATES.length, ONTOLOGY_COUNTS.predicates)
+  for (const edge of ONTOLOGY_PREDICATES) {
+    assert.ok(ids.has(edge.from), `missing source: ${edge.id}`)
+    assert.ok(ids.has(edge.to), `missing destination: ${edge.id}`)
+  }
+})
+
+test('catalog connections carry a breakdown and a handoff', () => {
+  assert.ok(CATALOG_SCALE.length > 0)
+  const connections = CATALOG_GROUPS.flatMap((group) => group.connections)
+  assert.equal(new Set(connections.map((item) => item.id)).size, connections.length)
+  for (const item of connections) {
+    assert.ok(item.breakdown.length && item.handoff && item.logo, item.id)
+  }
+})

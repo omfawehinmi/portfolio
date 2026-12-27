@@ -13,7 +13,7 @@ import {
 // Card F Azure GraphRAG. Liam ERD Style A chrome from architectureSvg.js.
 // Locked path: private S3 -> Container Apps Jobs (chunk + one-time BGE) ->
 // Neo4j on Container Apps (minReplicas 0, graph + embeddings) + Snowflake
-// Cortex Search linked by node_id. Models route through API Management
+// Cortex Search linked by node id. Models route through API Management
 // Consumption. No Azure AI Search.
 // Layouts: wide (1200+), medium (600-1199), narrow (under 600).
 // Large variants are used when Show more is open.
@@ -21,7 +21,7 @@ import {
 const flab = (x, y, t, o = {}) =>
   `<text x="${x}" y="${y}" text-anchor="${o.a || 'start'}" dominant-baseline="middle" font-family="Poppins, sans-serif" font-size="12" font-weight="500" letter-spacing="0.4" fill="#5b6472">${String(t).toUpperCase()}</text>`
 
-const farrow = (_id, d) => liamPublicArrow(d, true)
+const farrow = (_id, d, accent = false) => liamPublicArrow(d, accent)
 const fline = (d) => liamPublicLine(d)
 
 function fnode(_id, x, y, w, h, title, subs, hero, o = {}) {
@@ -44,10 +44,10 @@ function fwrap(id, W, H, body, alt, cls) {
 }
 
 const ARCH_ALT =
-  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node_id. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
+  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node id. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
 
 const FLOW_ALT =
-  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node_id. API Management routes the model, and GraphRAG answers from those linked rows.'
+  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node id. API Management routes the model, and GraphRAG answers from those linked rows.'
 
 export const AZURE_FLOW_STEPS = [
   { n: 1, type: 'trigger', label: ['Files land in', 'private S3'] },
@@ -65,8 +65,9 @@ const ARCH_LANES = [
     nodes: [{
       t: 'Private S3 bucket',
       s: ['source documents'],
-      hero: true,
+      hero: false,
       header: 'Source',
+      platform: 'aws',
       noteTitle: 'Private S3 bucket',
       noteText: 'Files land here first. The jobs read those documents.',
     }],
@@ -76,8 +77,9 @@ const ARCH_LANES = [
     nodes: [{
       t: 'Container Apps Jobs',
       s: ['chunk documents', 'one-time BGE'],
-      hero: true,
+      hero: false,
       header: 'Jobs',
+      platform: 'azure',
       noteTitle: 'Container Apps Jobs',
       noteText: 'The jobs chunk the documents and build one-time BGE embeddings.',
     }],
@@ -99,7 +101,7 @@ const ARCH_LANES = [
     nodes: [{
       t: 'Cortex Search',
       s: ['linked by node id'],
-      hero: true,
+      hero: false,
       header: 'Search',
       platform: 'snowflake',
       noteTitle: 'Cortex Search',
@@ -111,8 +113,9 @@ const ARCH_LANES = [
     nodes: [{
       t: ['API Management', 'Consumption'],
       s: ['AI gateway for models'],
-      hero: true,
+      hero: false,
       header: 'Gateway',
+      platform: 'azure',
       noteTitle: 'API Management',
       noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the linked rows.',
     }],
@@ -132,7 +135,7 @@ function snowBar(W, y, bh) {
 function drawLane(id, lane, x, y, cw, gh, large) {
   let o = fgroup(x, y, cw, gh, lane.label)
   let a = ''
-  const nh = large ? 104 : 96
+  const nh = large ? 108 : 104
   if (lane.nodes.length === 1) {
     o += fnode(id, x + 8, y + 32, cw - 16, nh, lane.nodes[0].t, lane.nodes[0].s, lane.nodes[0].hero, lane.nodes[0])
   } else {
@@ -158,7 +161,7 @@ function archWide(id, large, width) {
   const gap = 22
   const cw = (W - 2 * pad - 4 * gap) / 5
   const top = 6
-  const gh = large ? 168 : 156
+  const gh = large ? 156 : 148
   let o = ''
   let a = ''
   ARCH_LANES.forEach((lane, i) => {
@@ -166,10 +169,10 @@ function archWide(id, large, width) {
     const drawn = drawLane(id, lane, x, top, cw, gh, large)
     o += drawn.o
     a += drawn.a
-    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${x + cw + 2},${top + gh / 2} H${x + cw + gap - 3}`)
+    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${x + cw + 2},${top + gh / 2} H${x + cw + gap - 3}`, !!ARCH_LANES[i + 1].nodes[0].hero)
   })
   const by = top + gh + 14
-  const bh = large ? 64 : 58
+  const bh = large ? 72 : 68
   o += snowBar(W, by, bh)
   return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
@@ -180,7 +183,7 @@ function archMedium(id, large, width) {
   const pad = 8
   const gap = 16
   const top = 6
-  const gh = large ? 168 : 156
+  const gh = large ? 156 : 148
   const cw3 = (W - 2 * pad - 2 * gap) / 3
   let o = ''
   let a = ''
@@ -189,7 +192,7 @@ function archMedium(id, large, width) {
     const drawn = drawLane(id, lane, x, top, cw3, gh, large)
     o += drawn.o
     a += drawn.a
-    if (i < 2) a += farrow(id, `M${x + cw3 + 2},${top + gh / 2} H${x + cw3 + gap - 3}`)
+    if (i < 2) a += farrow(id, `M${x + cw3 + 2},${top + gh / 2} H${x + cw3 + gap - 3}`, !!ARCH_LANES[i + 1].nodes[0].hero)
   })
   const row2 = top + gh + 28
   const cw2 = (W - 2 * pad - gap) / 2
@@ -205,7 +208,7 @@ function archMedium(id, large, width) {
     if (i === 0) a += farrow(id, `M${x + cw2 + 2},${row2 + gh / 2} H${x + cw2 + gap - 3}`)
   })
   const by = row2 + gh + 14
-  const bh = large ? 64 : 58
+  const bh = large ? 72 : 68
   o += snowBar(W, by, bh)
   return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
@@ -218,21 +221,21 @@ function archStacked(id, W, large) {
   let a = ''
   let y = 4
   ARCH_LANES.forEach((lane, i) => {
-    const h = large ? 152 : 140
+    const h = large ? 150 : 144
     const drawn = drawLane(id, lane, pad, y, iw, h, large)
     o += drawn.o
     a += drawn.a
-    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${W / 2},${y + h + 2} V${y + h + 16}`)
+    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${W / 2},${y + h + 2} V${y + h + 16}`, !!ARCH_LANES[i + 1].nodes[0].hero)
     y += h + 20
   })
-  const bh = large ? 64 : 58
+  const bh = large ? 72 : 68
   o += snowBar(W, y, bh)
   return fwrap(id, W, y + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
 }
 
 function stepCard(id, x, y, w, h, step) {
   return liamPublicNode(x, y, w, h, step.label, [], {
-    hero: step.type === 'outcome' || step.type === 'trigger',
+    hero: step.type === 'outcome',
     header: `${step.n} · ${step.type}`,
     noteTitle: step.label.join(' '),
     noteText: `Step ${step.n} is the ${step.type} in the Azure GraphRAG process flow.`,
@@ -254,7 +257,7 @@ function flowWide(id, large, width) {
   AZURE_FLOW_STEPS.forEach((step, i) => {
     const x = pad + i * (cw + gap)
     o += stepCard(id, x, top + 8, cw, boxH, step)
-    if (i < n - 1) a += farrow(id, `M${x + cw + 2},${top + 8 + boxH / 2} H${x + cw + gap - 3}`)
+    if (i < n - 1) a += farrow(id, `M${x + cw + 2},${top + 8 + boxH / 2} H${x + cw + gap - 3}`, AZURE_FLOW_STEPS[i + 1].type === 'outcome')
   })
   return fwrap(id, W, top + boxH + 24, a + o, FLOW_ALT, large ? 'bx-azure-flow bx-f-diagram--large' : 'bx-azure-flow')
 }
@@ -274,14 +277,15 @@ function flowMedium(id, large, width) {
     row.forEach((step, i) => {
       const x = pad + i * (cw + gap)
       o += stepCard(id, x, y + 14, cw, large ? 92 : 86, step)
-      if (i < row.length - 1) a += farrow(id, `M${x + cw + 2},${y + 58} H${x + cw + gap - 3}`)
+      if (i < row.length - 1) a += farrow(id, `M${x + cw + 2},${y + 58} H${x + cw + gap - 3}`, row[i + 1].type === 'outcome')
     })
     if (ri < rows.length - 1) {
       const lastX = pad + (row.length - 1) * (cw + gap) + cw / 2
       const nextX = pad + cw / 2
-      a += fline(`M${lastX},${y + rowH - 8} V${y + rowH + 8}`)
-      a += fline(`M${nextX},${y + rowH + 8} H${lastX}`)
-      a += farrow(id, `M${nextX},${y + rowH + 8} V${y + rowH + 22}`)
+      const bottom = y + 14 + (large ? 92 : 86)
+      const next = y + rowH + 28 + 14
+      const mid = (bottom + next) / 2
+      a += farrow(id, `M${lastX},${bottom + 2} V${mid} H${nextX} V${next - 3}`)
     }
     y += rowH + 28
   })
@@ -299,7 +303,7 @@ function flowStacked(id, W, large) {
     o += stepCard(id, pad, y, iw, large ? 96 : 90, step)
     y += large ? 96 : 90
     if (i < AZURE_FLOW_STEPS.length - 1) {
-      a += farrow(id, `M${W / 2},${y + 2} V${y + 18}`)
+      a += farrow(id, `M${W / 2},${y + 2} V${y + 18}`, AZURE_FLOW_STEPS[i + 1].type === 'outcome')
       y += 22
     }
   })

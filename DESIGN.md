@@ -63,6 +63,17 @@ Keep each card's own layout. A process flow stays a process flow, and an ERD sta
 
 Future diagram cards must reuse the `architectureSvg.js` primitives and must not drift from this chrome.
 
+## Ontology layer
+
+The ontology layer shows exactly four cards, in this order:
+
+1. OpenMetadata (`openmetadata`): catalog scale, a walkthrough, and the connections grid grouped by service type.
+2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database.
+3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Cortex Search, and API Management.
+4. Agent Orchestration (`orchestration`): the GitHub, Snowflake, and agent runtime diagram.
+
+The local GraphRAG and Chat UI cards are removed. Transfer Learning stays hidden.
+
 ## Agent Orchestration diagram
 
 The Agent Orchestration card uses the Liam ERD Style A primitives from `src/components/diagrams/architectureSvg.js`.

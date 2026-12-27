@@ -10,7 +10,7 @@ export const COPY = {
     kicker: 'Ontology on top, data infrastructure underneath',
     title: 'Built for life, not just the office',
     intro:
-      'The ontology layer comes first: a business glossary in OpenMetadata, a Neo4j knowledge graph, GraphRAG over that graph, and a chat UI to ask it questions. Underneath sits the data infrastructure: workflows and pipelines that land source feeds, model them, and publish a semantic layer the ontology can trust. Snowflake still holds the household warehouse, with six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Cortex Search still serves approved retrieval, and MCP still gates agent access. The tiles below show how those pipelines ship, how feeds land, how models and schedules run, how access and cost are controlled, and how agents connect through that ontology.',
+      'The ontology layer comes first: the OpenMetadata catalog, a Neo4j knowledge graph, Azure GraphRAG over that graph, and the agent orchestration that runs on top. Underneath sits the data infrastructure: workflows and pipelines that land source feeds, model them, and publish a semantic layer the ontology can trust. Snowflake still holds the household warehouse, with six production databases for finance, YouTube, AI agents, shared operations, health records and add-only audit logs. Cortex Search still serves approved retrieval, and MCP still gates agent access. The tiles below show how those pipelines ship, how feeds land, how models and schedules run, how access and cost are controlled, and how agents connect through that ontology.',
   },
   lead: {
     title: 'Household Data Infrastructure, Semantic Layer, and MCP',
@@ -47,7 +47,6 @@ export const COPY = {
       id: 'openmetadata',
       n: '11',
       title: 'OpenMetadata',
-      svg: 'openmetadata',
       lead:
         'This card shows the live catalog scale, then the connections grouped the way the OpenMetadata Connections page groups them. Select a connection to see its schema and asset counts, the schedule the catalog recorded, and how lineage hands off to the ontology schema.',
       body:
@@ -57,7 +56,6 @@ export const COPY = {
       id: 'knowledge',
       n: '12',
       title: 'Knowledge Graph',
-      svg: 'knowledge',
       stats: [
         { n: '30', label: 'classes' },
         { n: '23', label: 'predicates' },
@@ -69,36 +67,6 @@ export const COPY = {
         'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
     },
     {
-      id: 'orchestration',
-      n: '17',
-      title: 'Agent orchestration',
-      svg: 'orchestration',
-      lead:
-        'GitHub holds the open SKILL.md skills and runs pull request and Actions orchestration. Snowflake keeps the desk label index, role guardrails, and daily gold-layer transcripts. The agent runtimes load the same skills and hard role limits.',
-      body:
-        'Each domain skill is an open SKILL.md file in the GitHub repository, with the steps, allowed roles, and hard limits a runtime needs. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps the desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. Role to action guardrails record what a role may do and what it must not. Unified daily gold-layer transcripts keep agent work in one Snowflake record. Cursor runs Projects and parallel agents. Grok Bot routes desk work as Household COO. OpenAI Codex, Google Antigravity, and Cortex Code load the same skill pack. Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.',
-    },
-    {
-      id: 'graphrag',
-      n: '13',
-      title: 'GraphRAG',
-      svg: 'graphrag',
-      lead:
-        'GraphRAG answers natural-language questions over my local Neo4j graph. A question goes in, templated Cypher retrieves a one hop subgraph, and the model answers only from those rows, with a four step retrieval trace. The model switch is built to choose between local Qwen, Grok and OpenAI, and local Qwen runs the answers today.',
-      body:
-        'A natural-language question goes into GraphRAG, which runs locally against my Neo4j graph. Templated Cypher finds the terms the question names, and retrieval expands them by one hop to gather a subgraph of nodes and edges. The result rows from that subgraph are passed to the model, which answers only from those rows, so the answer stays tied to what the graph holds. The retrieval trace records four timed steps: the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name. The model switch is built to choose between local Qwen, Grok and OpenAI, and local Qwen runs the answers today. Choosing a provider that is not set up stops with an error instead of quietly switching to another model. Every query is read-only: a write guard rejects changes to the graph, and only approved labels are queried.',
-    },
-    {
-      id: 'chatui',
-      n: '14',
-      title: 'Chat UI',
-      svg: 'chatui',
-      lead:
-        'The Chat UI is the Knowledge Graph Explorer, opened as an on-page pop-up. I type a question into the Ask the graph box, press Run trace, and read four trace cards from the retrieved subgraph to the model answer. I pick the model in the switch. It runs locally today, with local Qwen answering.',
-      body:
-        'The Chat UI gives the GraphRAG workflow a place to be used. The card opens the Knowledge Graph Explorer as an on-page pop-up, with no links out from the portfolio. In the Ask the graph box I type a natural-language question and press Run trace. While the trace runs, the Explorer shows its progress through the four steps. When it finishes, four trace cards show the retrieved subgraph, the Cypher with its parameters, the result rows, and the model answer with the model name, each with its timing. The model switch lets me pick the model before a run. It runs locally today, with local Qwen answering, and picking Grok or OpenAI, which are not set up, stops with a message instead of quietly switching models. Because every query is read-only, using the Chat UI never changes the graph.',
-    },
-    {
       id: 'graphragazure',
       n: '15',
       title: 'Azure GraphRAG',
@@ -106,6 +74,16 @@ export const COPY = {
         'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Snowflake Cortex Search links those rows by node id. API Management Consumption is the AI gateway for models.',
       body:
         'The process flow starts when files land in a private S3 bucket. Azure Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j runs on Azure Container Apps with minReplicas 0 and holds both the knowledge graph and the embeddings. Snowflake Cortex Search is linked to that graph by node id. A question then goes through Azure API Management on the Consumption tier, which is the AI gateway for model calls. GraphRAG answers from the linked rows. The architecture figure uses the same left-to-right path as the household data architecture card: source, jobs, graph, search, and gateway. Snowflake remains the data infrastructure underneath.',
+    },
+    {
+      id: 'orchestration',
+      n: '17',
+      title: 'Agent Orchestration',
+      svg: 'orchestration',
+      lead:
+        'GitHub holds the open SKILL.md skills and runs pull request and Actions orchestration. Snowflake keeps the desk label index, role guardrails, and daily gold-layer transcripts. The agent runtimes load the same skills and hard role limits.',
+      body:
+        'Each domain skill is an open SKILL.md file in the GitHub repository, with the steps, allowed roles, and hard limits a runtime needs. Shared operating rules load first, then the desk map names which skills that desk owns or uses. Snowflake keeps the desk label index in step with the repo. One lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines. Role to action guardrails record what a role may do and what it must not. Unified daily gold-layer transcripts keep agent work in one Snowflake record. Cursor runs Projects and parallel agents. Grok Bot routes desk work as Household COO. OpenAI Codex, Google Antigravity, and Cortex Code load the same skill pack. Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.',
     },
     {
       id: 'workflow',

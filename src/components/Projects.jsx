@@ -5,26 +5,21 @@ import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
-import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
 import OmConnections from './OmConnections.jsx'
 import KnowledgeGraphCard from './KnowledgeGraphCard.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
-// Locked ontology order: Azure GraphRAG, OpenMetadata, Knowledge Graph, Agent Orchestration.
-// Agent Orchestration is reserved after Knowledge Graph and renders when that card is on this branch.
-// Card F is the sibling tile with the two-lane reference architecture figure.
-const ONTOLOGY_TILE_IDS = ['graphragazure', 'openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui']
+// Locked ontology order (DESIGN.md): OpenMetadata, Knowledge Graph, Azure GraphRAG, Agent Orchestration.
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphragazure', 'orchestration']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
-  { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'openmetadata', label: 'OpenMetadata' },
   { id: 'knowledge', label: 'Knowledge Graph' },
-  { id: 'orchestration', label: 'Agent orchestration' },
-  { id: 'graphrag', label: 'GraphRAG' },
-  { id: 'chatui', label: 'Chat UI' },
+  { id: 'graphragazure', label: 'Azure GraphRAG' },
+  { id: 'orchestration', label: 'Agent Orchestration' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -52,8 +47,6 @@ const KICKERS = {
   openmetadata: 'Connections · glossary · catalog',
   knowledge: 'Ontology · Neo4j · 30 classes',
   orchestration: 'GitHub · Snowflake · agent runtimes',
-  graphrag: 'Questions · retrieval · trace',
-  chatui: 'Ask · trace · model switch',
   graphragazure: 'S3 · jobs · graph · gateway',
 }
 
@@ -72,8 +65,6 @@ const OPEN_ALIASES = {
   openmetadata: 'openmetadata',
   knowledge: 'knowledge',
   orchestration: 'orchestration',
-  graphrag: 'graphrag',
-  chatui: 'chatui',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -380,13 +371,12 @@ function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query =
   )
 }
 
-function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
+function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   const [ship, setShip] = useState(DIAG.workflow.platforms[0].id)
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
   const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
-  const isChat = tile.id === 'chatui'
   const isAzureCard = tile.id === 'graphragazure'
   const [cardFOpen, setCardFOpen] = useState(false)
   const databases = (tile.databases || []).filter((db) =>
@@ -397,7 +387,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
       id={`project-${tile.id}`}
       className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
-      {...(isChat || isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
+      {...(isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
       <div className="bx-head">
         <div>
@@ -437,24 +427,6 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             more={tile.lead ? tile.body : ''}
             moreId={`project-${tile.id}-more`}
             onOpenChange={isAzureCard ? setCardFOpen : null}
-            action={
-              isChat ? (
-                <button
-                  type="button"
-                  className="bx-moretoggle bx-chat-cta"
-                  data-testid="chat-ui-open"
-                  aria-haspopup="dialog"
-                  aria-controls="kg-explorer-modal"
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    onOpenChat(event.currentTarget)
-                  }}
-                >
-                  Open the chat
-                </button>
-              ) : null
-            }
           />
           {tile.stats ? <StatStrip stats={tile.stats} /> : null}
           {tile.id === 'domains' && databases.length ? (
@@ -482,7 +454,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
           ) : tile.id === 'openmetadata' ? (
             <OmConnections query={query} />
           ) : tile.id === 'knowledge' ? (
-            <KnowledgeGraphCard />
+            <KnowledgeGraphCard query={query} />
           ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
@@ -641,7 +613,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
     return (
       <div className="bx-panel-body">
         <p>{tile.body}</p>
-        <KnowledgeGraphCard />
+        <KnowledgeGraphCard query={query} />
       </div>
     )
   if (tile.id === 'workflow')
@@ -672,31 +644,6 @@ export default function Projects({ openId, onOpen }) {
   const railIds = railItems.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
   const expandedId = open.kind === 'tile' ? open.tile.id : null
-  const [chatOpen, setChatOpen] = useState(false)
-  const chatTriggerRef = useRef(null)
-
-  const openChat = (trigger) => {
-    chatTriggerRef.current = trigger
-    setChatOpen(true)
-    if (window.location.hash !== '#kg-explorer') {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#kg-explorer`)
-    }
-  }
-  const closeChat = () => {
-    setChatOpen(false)
-    if (window.location.hash === '#kg-explorer') {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
-    }
-  }
-
-  useEffect(() => {
-    const syncHash = () => {
-      if (window.location.hash === '#kg-explorer') setChatOpen(true)
-    }
-    syncHash()
-    window.addEventListener('hashchange', syncHash)
-    return () => window.removeEventListener('hashchange', syncHash)
-  }, [])
 
   useEffect(() => {
     if (!expandedId) return
@@ -735,7 +682,6 @@ export default function Projects({ openId, onOpen }) {
                 onOpen={onOpen}
                 tall={tall}
                 expanded={expandedId === tile.id && tile.id !== 'graphragazure'}
-                onOpenChat={openChat}
               />
             ))}
             <div className="bx-layer-head">
@@ -752,7 +698,6 @@ export default function Projects({ openId, onOpen }) {
           </div>
         </div>
       </div>
-      <KgExplorerModal open={chatOpen} onClose={closeChat} returnFocusRef={chatTriggerRef} />
     </section>
   )
 }

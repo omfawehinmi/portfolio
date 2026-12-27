@@ -58,7 +58,7 @@ export default function OmConnections({ query = '' }) {
 
   return (
     <LiamNodePop className="bx-omwalk">
-      <div ref={hostRef}>
+      <div ref={hostRef} onClick={(event) => event.stopPropagation()}>
       <p className="bx-om-scale__label">Scope and Scale</p>
       <p className="bx-omwalk__lead">Live catalog counts from the December 27, 2026 read. These are aggregate totals only.</p>
       <ul className="bx-stats bx-om-scale">

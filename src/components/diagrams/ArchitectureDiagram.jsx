@@ -16,8 +16,7 @@ import {
   dSec,
   dWorkflow,
 } from './architectureSvg.js'
-import { cardCSvg, cardDSvg, cardLayout } from './cardFigures.js'
-import { cardASvg, cardBSvg } from './ontologyCards.js'
+import { cardLayout } from './cardFigures.js'
 import { cardOrchSvg } from './orchestrationCard.js'
 
 const builders = {
@@ -35,10 +34,6 @@ const builders = {
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
-  openmetadata: (_tall, inst) => cardASvg(inst, cardLayout()),
-  knowledge: (_tall, inst) => cardBSvg(inst, cardLayout()),
-  graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
-  chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
   orchestration: (_tall, inst) => cardOrchSvg(inst, cardLayout()),
 }
 
@@ -71,7 +66,7 @@ export default function ArchitectureDiagram({
       render()
     }
     const onResize = () => {
-      if (kind === 'graphrag' || kind === 'chatui' || kind === 'openmetadata' || kind === 'knowledge' || kind === 'orchestration') render()
+      if (kind === 'orchestration') render()
     }
     window.addEventListener('resize', onResize)
     return () => {
