@@ -74,7 +74,10 @@ const defs=()=>`<defs><filter id="${ID}sh" x="-50%" y="-50%" width="200%" height
  <marker id="${ID}c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.green}"/></marker>
  <marker id="${ID}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.ink}"/></marker></defs>`;
 // kinds: default Liam gray, 'c' green accent path, 'w' write path (ink, dashed), 'd' dashed grey
-const arrow=(d,k)=>{const col=k==='c'?LIAM.green:k==='w'?LIAM.ink:LIAM.conn;return `<path class="edge" d="${d}" fill="none" stroke="${col}" stroke-width="${COMPACT?1.15:1.35}"${k==='w'||k==='d'?' stroke-dasharray="4 3.5"':''} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${ID}${k==='c'?'c':k==='w'?'w':'a'})"/>`};
+// edge-flow is a short pulse on top of the resting connector. CSS hides it for reduced motion.
+const flowPath=(d,col)=>`<path class="edge-flow" d="${d}" fill="none" stroke="${col}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>`;
+const flowLine=(x1,y1,x2,y2,col)=>`<line class="edge-flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${col}" stroke-width="2" stroke-linecap="round" pointer-events="none" aria-hidden="true"/>`;
+const arrow=(d,k)=>{const col=k==='c'?LIAM.green:k==='w'?LIAM.ink:LIAM.conn;return `<path class="edge" d="${d}" fill="none" stroke="${col}" stroke-width="${COMPACT?1.15:1.35}"${k==='w'||k==='d'?' stroke-dasharray="4 3.5"':''} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${ID}${k==='c'?'c':k==='w'?'w':'a'})"/>`+flowPath(d,col)};
 // Transparent canvas - card color shows through; no bordered diagram panel.
 const panel=(W,H)=>`<rect x="0" y="0" width="${W}" height="${H}" fill="${C.panel}" stroke="none"/>`;
 const group=(x,y,w,h,t,o={})=>{const z=o.z?Z[o.z]:null;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${COMPACT?6:8}" fill="${o.fill||'none'}" stroke="${z?z.s:o.grey?C.line:C.line}" stroke-width="1.15" stroke-dasharray="${o.solid?'0':'3.5 3.5'}"/>`+(t?lab(x+10,y+12,t,z?z.k:o.grey?C.sub:C.accInk):'')};
@@ -295,8 +298,8 @@ export function dErd(D, inst=""){
  o+=tag(xs[1]+w/2,y+hs[1]+24,'indexes')+tag(xs[2]+w/2,y+hs[2]+24,'reads');
  const ky=y2;
  o+=T(16,ky+10,'Relationships',{sz:10,w:600,a:'start'});
- o+=`<line class="edge" x1="16" y1="${ky+28}" x2="48" y2="${ky+28}" stroke="${C.conn}" stroke-width="1.35" stroke-linecap="round"/>`+T(56,ky+28,'primary path',{sz:9.2,c:C.sub,a:'start'});
- o+=`<line class="edge" x1="16" y1="${ky+48}" x2="48" y2="${ky+48}" stroke="${C.conn}" stroke-width="1.35" stroke-dasharray="4 3.5" stroke-linecap="round"/>`+T(56,ky+48,'derived or read',{sz:9.2,c:C.sub,a:'start'});
+ o+=`<line class="edge" x1="16" y1="${ky+28}" x2="48" y2="${ky+28}" stroke="${C.conn}" stroke-width="1.35" stroke-linecap="round"/>`+flowLine(16,ky+28,48,ky+28,C.conn)+T(56,ky+28,'primary path',{sz:9.2,c:C.sub,a:'start'});
+ o+=`<line class="edge" x1="16" y1="${ky+48}" x2="48" y2="${ky+48}" stroke="${C.conn}" stroke-width="1.35" stroke-dasharray="4 3.5" stroke-linecap="round"/>`+flowLine(16,ky+48,48,ky+48,C.conn)+T(56,ky+48,'derived or read',{sz:9.2,c:C.sub,a:'start'});
  o+=T(16,ky+70,'Real object names, no row data',{sz:9.2,c:C.sub,a:'start'});
  const notePad=14,noteW=W-32;const nl=wrapW(D.erd.searchNote,noteW-2*notePad,9.6,400,1);
  const noteH=notePad*2+Math.max(1,nl.length)*14;const noteY=Math.max(y2+s1.h,ky+92)+20;
@@ -542,7 +545,7 @@ export function dDatabase(D, dbId, inst=""){
     else { x1=ag.x+ag.w/2; x2=bg.x+bg.w/2; }
     // Orthogonal-ish cubic like Style A (no Issuing arrowheads, Liam gray connectors)
     const mx=(x1+x2)/2;
-    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`;
+    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`,LIAM.conn);
   });
 
   laid.forEach((t,ti)=>{
@@ -802,7 +805,7 @@ export function dMychart(D,tall, inst=""){
     steps.slice(r1).forEach((s,i)=>{o+=place(s,x2[i],y2,w2,h2).g+badge(x2[i],y2,r1+i+1)});
     for(let i=0;i<r1-1;i++){const mid=y1+h1/2;a+=arrow(`M${x1[i]+w1},${mid} H${x1[i+1]}`,'c')}
     const turnX=x1[r1-1]+w1/2, midY=y1+h1+10, destX=x2[0]+w2/2;
-    a+=`<path d="M${turnX},${y1+h1} V${midY} H${destX}" fill="none" stroke="${C.accInk}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    a+=`<path class="edge" d="M${turnX},${y1+h1} V${midY} H${destX}" fill="none" stroke="${C.accInk}" stroke-width="1.1" stroke-linejoin="round"/>`+flowPath(`M${turnX},${y1+h1} V${midY} H${destX}`,C.accInk);
     a+=arrow(`M${destX},${midY} V${y2}`,'c');
     for(let i=0;i<r2-1;i++){const mid=y2+h2/2;a+=arrow(`M${x2[i]+w2},${mid} H${x2[i+1]}`,'c')}
     const footY=y2+h2+24;
@@ -942,7 +945,7 @@ export function liamPublicArrow(d, accent) {
 }
 
 export function liamPublicLine(d) {
-  return `<path class="edge" d="${d}" fill="none" stroke="${LIAM.conn}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`
+  return `<path class="edge" d="${d}" fill="none" stroke="${LIAM.conn}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>${flowPath(d, LIAM.conn)}`
 }
 
 export function liamPublicBadge(x, y, w, h, plat) {

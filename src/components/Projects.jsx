@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+
 import { COPY, DIAG } from '../data/architecture.js'
 import ArchitectureDiagram from './diagrams/ArchitectureDiagram.jsx'
 import McpMatrix from './McpMatrix.jsx'
@@ -650,6 +651,15 @@ export default function Projects({ openId, onOpen }) {
     const el = document.getElementById(`project-${expandedId}`)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [expandedId])
+
+  // Pause the shared diagram clock while the tab is hidden.
+  useEffect(() => {
+    const root = document.getElementById('projects')
+    if (!root) return undefined
+    const onVisibility = () => root.classList.toggle('is-flow-hidden', document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
 
   // Escape collapses the in-place expanded tile (tiles no longer open a dialog).
   useEffect(() => {

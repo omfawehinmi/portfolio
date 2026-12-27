@@ -828,6 +828,54 @@ p.bx-subhead {
   transition: opacity 0.16s ease;
 }
 
+/* One clock on the projects section keeps every diagram pulse in step. */
+@property --bx-flow-offset {
+  syntax: '<length>';
+  inherits: true;
+  initial-value: 0px;
+}
+
+#projects {
+  animation: bx-flow-clock 3.2s linear infinite;
+}
+
+/* Shared connector pulse. The resting Style A stroke stays in place. */
+#projects .edge-flow {
+  stroke-dasharray: 8 36;
+  stroke-dashoffset: var(--bx-flow-offset);
+  opacity: 0.88;
+}
+
+#projects .bx-kg-arrow {
+  animation: bx-kg-signal 3.2s ease-in-out infinite;
+}
+
+#projects.is-flow-hidden,
+#projects.is-flow-hidden .bx-kg-arrow {
+  animation-play-state: paused;
+}
+
+.bx-svg svg.bx-arch:has(.nd:hover:not(.nd-tag)) .edge-flow,
+.bx-svg svg.bx-arch:has(.nd.is-selected:not(.nd-tag)) .edge-flow {
+  opacity: 0.28;
+}
+
+@keyframes bx-flow-clock {
+  to {
+    --bx-flow-offset: -44px;
+  }
+}
+
+@keyframes bx-kg-signal {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* Node purpose popover - Liam card: white, 1px gray border, 8px corners */
 .bx-svg-wrap {
   position: relative;
@@ -894,6 +942,15 @@ p.bx-subhead {
   .bx-svg svg.bx-arch .nd,
   .bx-svg svg.bx-arch .edge {
     transition: none;
+  }
+
+  #projects,
+  #projects .bx-kg-arrow {
+    animation: none;
+  }
+
+  #projects .edge-flow {
+    display: none;
   }
 }
 

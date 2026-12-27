@@ -314,17 +314,29 @@ export default function KnowledgeGraphCard({ query = '' }) {
             const dim = activeId && !lit
             const bridge = pred.id === 'tested_in_pipeline'
             return (
-              <path
-                key={pred.id}
-                className="edge"
-                d={route.d}
-                fill="none"
-                stroke={lit || bridge ? LIAM.green : LIAM.conn}
-                strokeWidth={lit ? 2.4 : 1.4}
-                strokeDasharray={bridge ? '5 4' : undefined}
-                markerEnd={lit || bridge ? 'url(#kg-arrow-hero)' : 'url(#kg-arrow)'}
-                opacity={dim ? 0.18 : 1}
-              />
+              <g key={pred.id}>
+                <path
+                  className="edge"
+                  d={route.d}
+                  fill="none"
+                  stroke={lit || bridge ? LIAM.green : LIAM.conn}
+                  strokeWidth={lit ? 2.4 : 1.4}
+                  strokeDasharray={bridge ? '5 4' : undefined}
+                  markerEnd={lit || bridge ? 'url(#kg-arrow-hero)' : 'url(#kg-arrow)'}
+                  opacity={dim ? 0.18 : 1}
+                />
+                <path
+                  className="edge-flow"
+                  d={route.d}
+                  fill="none"
+                  stroke={lit || bridge ? LIAM.green : LIAM.conn}
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  pointerEvents="none"
+                  aria-hidden="true"
+                  opacity={dim ? 0.18 : 0.9}
+                />
+              </g>
             )
           })}
           {ONTOLOGY_CLASSES.filter((item) => graph.positions[item.id]).map((item) => {

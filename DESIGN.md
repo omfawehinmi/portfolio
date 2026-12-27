@@ -60,6 +60,7 @@ Every diagram and architecture card on the portfolio uses the Liam ERD Style A v
 - Icon badges use the same `PLATFORM` chrome. The base size matches the Data Infrastructure architecture charts. When a node has room, the badge can scale up so the mark stays large and readable.
 - Groups use dashed zone containers.
 - Nodes use the shared `.nd` interactive click popover.
+- Diagram connectors keep their resting Style A stroke. A short pulse travels each connector, and every diagram on the page shares one clock. The pulse uses the same connector color. `prefers-reduced-motion: reduce` hides the pulse and leaves the static diagram.
 
 Keep each card's own layout. A process flow stays a process flow, and an ERD stays an ERD. Do not force Web and Applications builds into a process-flow format.
 

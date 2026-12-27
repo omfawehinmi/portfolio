@@ -92,6 +92,24 @@ test('agent orchestration is a hub and spoke with GitHub and Snowflake together'
   assert.match(design, /spokes from the hub/)
 })
 
+test('diagram connectors share one reduced-motion-safe flow pulse', () => {
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  const kg = read('src/components/KnowledgeGraphCard.jsx')
+  const css = read('src/styles/bento.css')
+  const projects = read('src/components/Projects.jsx')
+  const design = read('DESIGN.md')
+  assert.match(svg, /class="edge-flow"/)
+  assert.match(svg, /flowPath\(d,col\)/)
+  assert.match(kg, /className="edge-flow"/)
+  assert.match(css, /@property --bx-flow-offset/)
+  assert.match(css, /@keyframes bx-flow-clock/)
+  assert.match(css, /stroke-dashoffset:\s*var\(--bx-flow-offset\)/)
+  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*#projects \.edge-flow[\s\S]*display:\s*none/)
+  assert.match(projects, /is-flow-hidden/)
+  assert.match(design, /every diagram on the page shares one clock/)
+  assert.match(design, /prefers-reduced-motion: reduce/)
+})
+
 test('diagram node icons sit bottom-right and can scale up when a node has room', () => {
   const svg = read('src/components/diagrams/architectureSvg.js')
   assert.match(svg, /const BADGE=14/)
