@@ -1,6 +1,6 @@
 export const SEARCH_LABELS = {
   lead: 'Search nodes',
-  openmetadata: 'Search glossary nodes',
+  openmetadata: 'Search connections',
   knowledge: 'Search graph nodes',
   orchestration: 'Search orchestration',
   graphrag: 'Search workflow nodes',

@@ -8,6 +8,7 @@ import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
+import OmConnections from './OmConnections.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
 // Card F is the sibling tile with the two-lane reference architecture figure.
@@ -15,12 +16,12 @@ const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'orchestration', 'graphr
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
-  { id: 'openmetadata', label: 'OpenMetadata · glossary' },
+  { id: 'openmetadata', label: 'OpenMetadata' },
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'orchestration', label: 'Agent orchestration' },
   { id: 'graphrag', label: 'GraphRAG' },
   { id: 'chatui', label: 'Chat UI' },
-  { id: 'graphragazure', label: 'GraphRAG on Azure' },
+  { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -45,12 +46,12 @@ const KICKERS = {
   security: 'Roles · warehouses · cost',
   infra: 'Network · identity · secrets',
   grokbot: 'Agents per MCP server',
-  openmetadata: 'Glossary · catalog · lineage',
-  knowledge: 'Ontology · Neo4j · GraphRAG',
+  openmetadata: 'Connections · glossary · catalog',
+  knowledge: 'Ontology · Neo4j · 30 classes',
   orchestration: 'GitHub · Snowflake · agent runtimes',
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
-  graphragazure: 'Azure · gateway · harness',
+  graphragazure: 'Household graph · Azure path',
 }
 
 const OPEN_ALIASES = {
@@ -452,6 +453,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
               ) : null
             }
           />
+          {tile.stats ? <StatStrip stats={tile.stats} /> : null}
           {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
               {databases.map((db) => (
@@ -474,6 +476,8 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
             <GraphRagAzureDiagram large={cardFOpen} />
+          ) : tile.id === 'openmetadata' ? (
+            <OmConnections query={query} />
           ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
@@ -621,6 +625,13 @@ function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
 
 function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} query={query} />
+  if (tile.id === 'openmetadata')
+    return (
+      <div className="bx-panel-body">
+        <p>{tile.body}</p>
+        <OmConnections query={query} />
+      </div>
+    )
   if (tile.id === 'workflow')
     return (
       <div className="bx-panel-body">

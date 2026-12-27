@@ -1,5 +1,6 @@
 // Card A, Card B, and Card F figures. Sibling "Liam" style.
 // Layouts: wide (1200+), medium (600-1199), narrow (under 600).
+import { ONTOLOGY_CLASSES, ONTOLOGY_CLUSTERS, ONTOLOGY_COUNTS, ONTOLOGY_PREDICATES } from '../../data/ontologyLive.js'
 
 const L = { green: '#12b76a', border: '#e2e5eb', ink: '#1a1f2c', conn: '#98a2b3', schema: '#5b6472', accInk: '#0f7a4c', tint: '#e8f8ef' }
 const F = 'Poppins, sans-serif'
@@ -144,112 +145,308 @@ function aHonestStacked(id, W, copy) {
   )
 }
 
-function graphSketch(x, y, w, h) {
-  const cx = x + w / 2
-  const cy = y + h / 2
-  const P = [
-    [cx - w * 0.32, cy - h * 0.22],
-    [cx + w * 0.05, cy - h * 0.32],
-    [cx + w * 0.33, cy - h * 0.05],
-    [cx - w * 0.12, cy + h * 0.12],
-    [cx + w * 0.2, cy + h * 0.32],
-    [cx - w * 0.36, cy + h * 0.28],
-  ]
-  const E = [
-    [0, 1, 1],
-    [1, 2, 1],
-    [0, 3, 0],
-    [3, 4, 0],
-    [2, 4, 0],
-    [3, 5, 0],
-    [1, 3, 0],
-  ]
-  let g = ''
-  E.forEach((e) => {
-    const a = P[e[0]]
-    const b = P[e[1]]
-    g += `<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}" stroke="${e[2] ? L.green : L.conn}" stroke-width="${e[2] ? 2.2 : 1.3}"/>`
-  })
-  P.forEach((p, i) => {
-    g += `<circle cx="${p[0]}" cy="${p[1]}" r="11" fill="${i < 3 ? '#e8f8ef' : '#ffffff'}" stroke="${i < 3 ? L.green : L.border}" stroke-width="1.4"/>`
-  })
-  return g
-}
-
-function bWide(id, copy) {
-  const W = 1060
-  const pad = 10
-  const gap = 44
-  const cw = (W - 2 * pad - 2 * gap) / 3
-  const top = 6
-  const gh = 206
-  const H = top + gh + 6
-  const xs = [pad, pad + cw + gap, pad + 2 * (cw + gap)]
-  let o = ''
-  let a = ''
-  o += group(xs[0], top, cw, gh, 'Snowflake ontology views')
-  o += node(id, xs[0] + 12, top + 30, cw - 24, 54, 'Node view', copy.bNodeSub, false)
-  o += node(id, xs[0] + 12, top + 94, cw - 24, 54, 'Edge view', copy.bEdgeSub, false)
-  o += T(xs[0] + cw / 2, top + 176, copy.bNote, { sz: 11.5, c: L.schema })
-  o += group(xs[1], top, cw, gh, 'Neo4j property graph')
-  o += node(id, xs[1] + 12, top + 30, cw - 24, 46, 'Sync into Neo4j, runs locally', [], true)
-  o += `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${xs[1] + 12}" y="${top + 86}" width="${cw - 24}" height="104" rx="8" fill="#ffffff" stroke="${L.border}"/></g>`
-  o += graphSketch(xs[1] + 12, top + 86, (cw - 24) * 0.55, 104)
-  o += T(xs[1] + 12 + (cw - 24) * 0.76, top + 124, 'Classes', { sz: 12, w: 600 }) + T(xs[1] + 12 + (cw - 24) * 0.76, top + 140, 'become nodes', { sz: 11.5, c: L.schema })
-  o += T(xs[1] + 12 + (cw - 24) * 0.76, top + 162, 'Predicates', { sz: 12, w: 600 }) + T(xs[1] + 12 + (cw - 24) * 0.76, top + 178, 'become edges', { sz: 11.5, c: L.schema })
-  o += '</g>'
-  o += group(xs[2], top, cw, gh, 'Graph consumers')
-  o += node(id, xs[2] + 12, top + 30, cw - 24, 64, 'Multi-hop questions', ['agents traverse edges', 'across several hops'], true)
-  o += node(id, xs[2] + 12, top + 106, cw - 24, 64, 'GraphRAG', ['meant to ground retrieval', 'in business meaning'], false)
-  const my = top + gh / 2
-  a += arrow(id, `M${xs[0] + cw + 4},${my} H${xs[1] - 6}`)
-  a += arrow(id, `M${xs[1] + cw + 4},${my} H${xs[2] - 6}`)
-  return wrap(id, W, H, a + o, copy.bAlt, 'bx-kg-diagram')
-}
-
-function bStacked(id, W, copy) {
-  const pad = 8
-  const iw = W - 2 * pad
-  let o = ''
-  let a = ''
-  let y = 4
-  let gh = 28 + 58 + 10 + 58 + 10 + 2
-  o += group(pad, y, iw, gh, 'Snowflake ontology views')
-  const hw = (iw - 24 - 10) / 2
-  o += node(id, pad + 12, y + 28, hw, 58, ['Node', 'view'], copy.bNodeStack, false)
-  o += node(id, pad + 12 + hw + 10, y + 28, hw, 58, ['Edge', 'view'], copy.bEdgeStack, false)
-  o += node(id, pad + 12, y + 96, iw - 24, 58, 'Ontology tables', copy.bTables, false)
-  y += gh
-  a += arrow(id, `M${W / 2},${y + 2} V${y + 21}`)
-  y += 24
-  gh = 28 + 50 + 10 + 120 + 12
-  o += group(pad, y, iw, gh, 'Neo4j property graph')
-  o += node(id, pad + 12, y + 28, iw - 24, 50, 'Sync into Neo4j, runs locally', [], true)
-  o += `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${pad + 12}" y="${y + 88}" width="${iw - 24}" height="120" rx="8" fill="#ffffff" stroke="${L.border}"/></g>`
-  o += graphSketch(pad + 12, y + 88, (iw - 24) * 0.55, 120)
-  const tx = pad + 12 + (iw - 24) * 0.76
-  o += T(tx, y + 120, 'Classes', { sz: 12, w: 600 }) + T(tx, y + 136, 'become nodes', { sz: 11.5, c: L.schema })
-  o += T(tx, y + 166, 'Predicates', { sz: 12, w: 600 }) + T(tx, y + 182, 'become edges', { sz: 11.5, c: L.schema })
-  o += '</g>'
-  y += gh
-  a += arrow(id, `M${W / 2},${y + 2} V${y + 21}`)
-  y += 24
-  gh = 28 + 64 + 10 + 64 + 12
-  o += group(pad, y, iw, gh, 'Graph consumers')
-  o += node(id, pad + 12, y + 28, iw - 24, 64, 'Multi-hop questions', ['agents traverse edges across several hops'], true)
-  o += node(id, pad + 12, y + 102, iw - 24, 64, 'GraphRAG', ['meant to ground retrieval in business meaning'], false)
-  y += gh + 4
-  return wrap(id, W, y, a + o, copy.bAlt, 'bx-kg-diagram')
-}
-
 export function cardASvg(inst, layout) {
   const copy = cardCopy()
   const id = `as${inst || ''}`
   return layout === 'wide' ? aHonestWide(id, copy) : aHonestStacked(id, layout === 'medium' ? 520 : 330, copy)
 }
 
+const OM_WALK_ALT =
+  'Walkthrough diagram: household source feeds land in Snowflake, OpenMetadata catalogs each connection, the business glossary names every ontology class and predicate, and agents look terms up through governed read only access.'
+
+const OM_WALK_STEPS = [
+  { t: 'Source feeds land', s: 'warehouse tables fill' },
+  { t: 'Catalog connections', s: 'one card per service', hero: true },
+  { t: 'Glossary names terms', s: `${ONTOLOGY_COUNTS.classes} classes, ${ONTOLOGY_COUNTS.predicates} predicates` },
+  { t: 'Agents read only', s: 'writes denied' },
+]
+
+export function cardOmWalkSvg(inst, layout) {
+  const id = `omw${inst || ''}`
+  if (layout === 'wide') {
+    const W = 1060
+    const pad = 8
+    const gap = 16
+    const cw = (W - 2 * pad - 3 * gap) / 4
+    const top = 6
+    const gh = 118
+    let o = ''
+    let a = ''
+    OM_WALK_STEPS.forEach((step, i) => {
+      const x = pad + i * (cw + gap)
+      o += group(x, top, cw, gh, `Step ${i + 1}`)
+      o += node(id, x + 10, top + 30, cw - 20, 72, step.t, [step.s], !!step.hero)
+      if (i < OM_WALK_STEPS.length - 1) a += arrow(id, `M${x + cw + 3},${top + gh / 2} H${x + cw + gap - 4}`)
+    })
+    return wrap(id, W, top + gh + 6, a + o, OM_WALK_ALT, 'bx-om-diagram')
+  }
+  const W = layout === 'medium' ? 520 : 330
+  const pad = 8
+  const iw = W - 16
+  let o = ''
+  let a = ''
+  let y = 4
+  OM_WALK_STEPS.forEach((step, i) => {
+    o += group(pad, y, iw, 78, `Step ${i + 1}`)
+    o += node(id, pad + 10, y + 22, iw - 20, 48, step.t, [step.s], !!step.hero)
+    if (i < OM_WALK_STEPS.length - 1) a += arrow(id, `M${W / 2},${y + 80} V${y + 92}`)
+    y += 96
+  })
+  return wrap(id, W, y, a + o, OM_WALK_ALT, 'bx-om-diagram')
+}
+
+const KG_ALT = `Diagram: the household ontology of ${ONTOLOGY_COUNTS.classes} classes and ${ONTOLOGY_COUNTS.predicates} predicates moves from Snowflake ontology tables into a local Neo4j graph, then into GraphRAG. The node graph draws every class as a node and every predicate as a green edge, grouped by Ledger, Moonshots, Workforce, Health, Control, and Audit.`
+
+const HERO_CLASSES = new Set(['LedgerAccount', 'MoonshotVideo', 'DeskAgent', 'HealthPatient', 'ControlTestResult'])
+
+const CLUSTER_LAYOUT = {
+  wide: {
+    ledger: [
+      ['LedgerInstitution', 'LedgerAccount', 'LedgerTransaction', 'LedgerCategory'],
+      ['LedgerLoan', 'RecurringStream', 'LedgerMerchant', 'LedgerHolding'],
+      ['LedgerEntity', 'LedgerDocument', 'LedgerObligation', 'LedgerEmail'],
+    ],
+    moonshots: [
+      ['MoonshotChannel', 'MoonshotVideo'],
+      ['TranscriptSegment', 'VideoTopic'],
+      ['TranscriptEmbedding', 'VideoEmbedding'],
+    ],
+    workforce: [
+      ['DeskAgent', 'DeskMessage'],
+      ['DeskChatMessage', 'ChatgptConversation'],
+      ['ChatgptMessage'],
+    ],
+    health: [
+      ['HealthPatient', 'HealthEncounter'],
+      ['HealthCondition', 'HealthObservation'],
+      ['HealthCoverage'],
+    ],
+    control: [['ControlTestResult']],
+    audit: [['AuditPipelineEvent']],
+  },
+  compact: {
+    ledger: [
+      ['LedgerAccount', 'LedgerInstitution'],
+      ['LedgerTransaction', 'LedgerCategory'],
+      ['LedgerMerchant', 'RecurringStream'],
+      ['LedgerHolding', 'LedgerLoan'],
+      ['LedgerEntity', 'LedgerDocument'],
+      ['LedgerObligation', 'LedgerEmail'],
+    ],
+    moonshots: [
+      ['MoonshotChannel', 'MoonshotVideo'],
+      ['TranscriptSegment', 'VideoTopic'],
+      ['TranscriptEmbedding', 'VideoEmbedding'],
+    ],
+    workforce: [
+      ['DeskAgent', 'DeskMessage'],
+      ['DeskChatMessage', 'ChatgptConversation'],
+      ['ChatgptMessage'],
+    ],
+    health: [
+      ['HealthPatient', 'HealthEncounter'],
+      ['HealthCondition', 'HealthObservation'],
+      ['HealthCoverage'],
+    ],
+    control: [['ControlTestResult']],
+    audit: [['AuditPipelineEvent']],
+  },
+}
+
+function classById(id) {
+  return ONTOLOGY_CLASSES.find((item) => item.id === id)
+}
+
+function placeGrid(rows, x, y, cw, nodeH, gapX, gapY) {
+  const positions = {}
+  const nodes = []
+  rows.forEach((row, ri) => {
+    const cols = row.length
+    const nodeW = (cw - 24 - gapX * (cols - 1)) / cols
+    const unique = [...new Set(row)]
+    const span = unique.length === 1 && row.length > 1
+    unique.forEach((id, ci) => {
+      const item = classById(id)
+      const w = span ? cw - 24 : nodeW
+      const nx = span ? x + 12 : x + 12 + ci * (nodeW + gapX)
+      const ny = y + 30 + ri * (nodeH + gapY)
+      positions[id] = { x: nx + w / 2, y: ny + nodeH / 2, w, h: nodeH, nx, ny, label: item.label, hero: HERO_CLASSES.has(id) }
+      nodes.push(id)
+    })
+  })
+  return { positions, nodes, rows: rows.length }
+}
+
+function blockedCol(a, b, nodes) {
+  const top = Math.min(a.y, b.y)
+  const bot = Math.max(a.y, b.y)
+  return nodes.some((n) => n !== a && n !== b && Math.abs(n.x - a.x) < 8 && n.y > top + 4 && n.y < bot - 4)
+}
+
+function routeEdge(id, a, b, nodes) {
+  const sameRow = Math.abs(a.y - b.y) < 6
+  const sameCol = Math.abs(a.x - b.x) < 6
+  if (sameRow) {
+    const dir = b.x >= a.x ? 1 : -1
+    return arrow(id, `M${a.x + dir * (a.w / 2 + 1)},${a.y} H${b.x - dir * (b.w / 2 + 2)}`)
+  }
+  if (sameCol && !blockedCol(a, b, nodes)) {
+    const dir = b.y >= a.y ? 1 : -1
+    return arrow(id, `M${a.x},${a.y + dir * (a.h / 2 + 1)} V${b.y - dir * (b.h / 2 + 2)}`)
+  }
+  if (sameCol) {
+    const side = Math.max(a.nx + a.w, b.nx + b.w) + 10
+    return arrow(id, `M${a.nx + a.w + 1},${a.y} H${side} V${b.y} H${b.nx + b.w + 2}`)
+  }
+  const dir = b.x >= a.x ? 1 : -1
+  const midX = (a.x + b.x) / 2
+  const xExit = a.x + dir * (a.w / 2 + 1)
+  const xEnter = b.x - dir * (b.w / 2 + 2)
+  const yEnter = b.y > a.y ? b.ny - 2 : b.ny + b.h + 2
+  if (b.w > a.w * 1.5) {
+    const blocked = nodes.some((n) => n !== a && n !== b && Math.abs(n.x - a.x) < a.w && n.y > Math.min(a.y, b.y) && n.y < Math.max(a.y, b.y))
+    if (!blocked) return arrow(id, `M${a.x},${b.y > a.y ? a.ny + a.h + 1 : a.ny - 1} V${yEnter}`)
+    const side = Math.min(a.nx + a.w + 12, b.nx + b.w - 16)
+    return arrow(id, `M${a.nx + a.w + 1},${a.y} H${side} V${b.ny + b.h / 2} H${b.nx + b.w + 2}`)
+  }
+  const crosses = nodes.some((n) => n !== a && n !== b && Math.abs(n.y - a.y) < 8 && n.x + n.w > Math.min(a.x, b.x) && n.x < Math.max(a.x, b.x))
+  if (crosses) {
+    const gutter = b.y < a.y ? a.ny - 10 : a.ny + a.h + 10
+    return arrow(id, `M${a.x},${b.y < a.y ? a.ny - 1 : a.ny + a.h + 1} V${gutter} H${b.x} V${yEnter}`)
+  }
+  return arrow(id, `M${xExit},${a.y} H${midX} V${b.y} H${xEnter}`)
+}
+
+function kgNode(id, p) {
+  return node(id, p.nx, p.ny, p.w, p.h, p.label, [], p.hero)
+}
+
+function kgWalkWide(id) {
+  const W = 1060
+  const pad = 10
+  const gap = 44
+  const cw = (W - 2 * pad - 2 * gap) / 3
+  const top = 6
+  const gh = 168
+  const xs = [pad, pad + cw + gap, pad + 2 * (cw + gap)]
+  let o = ''
+  let a = ''
+  o += group(xs[0], top, cw, gh, 'Snowflake ontology')
+  o += node(id, xs[0] + 12, top + 30, cw - 24, 54, 'Node rows', [`${ONTOLOGY_COUNTS.classes} classes`], false)
+  a += arrow(id, `M${xs[0] + cw / 2},${top + 84} V${top + 96}`)
+  o += node(id, xs[0] + 12, top + 98, cw - 24, 54, 'Edge rows', [`${ONTOLOGY_COUNTS.predicates} predicates`], true)
+  o += group(xs[1], top, cw, gh, 'Neo4j property graph')
+  o += node(id, xs[1] + 12, top + 30, cw - 24, 54, 'Sync into Neo4j', ['runs locally'], true)
+  a += arrow(id, `M${xs[1] + cw / 2},${top + 84} V${top + 96}`)
+  o += node(id, xs[1] + 12, top + 98, cw - 24, 54, 'Classes become nodes', ['predicates become edges'], false)
+  o += group(xs[2], top, cw, gh, 'Graph consumers')
+  o += node(id, xs[2] + 12, top + 30, cw - 24, 54, 'Multi-hop questions', ['agents follow edges'], true)
+  a += arrow(id, `M${xs[2] + cw / 2},${top + 84} V${top + 96}`)
+  o += node(id, xs[2] + 12, top + 98, cw - 24, 54, 'GraphRAG', ['answers from graph rows'], false)
+  const my = top + gh / 2
+  a += arrow(id, `M${xs[0] + cw + 4},${my} H${xs[1] - 6}`)
+  a += arrow(id, `M${xs[1] + cw + 4},${my} H${xs[2] - 6}`)
+  return { o: a + o, bottom: top + gh, W }
+}
+
+function kgWalkStacked(id, W) {
+  const pad = 8
+  const iw = W - 16
+  let o = ''
+  let a = ''
+  let y = 4
+  const rows = [
+    { label: 'Snowflake ontology', t: 'Node and edge rows', s: `${ONTOLOGY_COUNTS.classes} classes, ${ONTOLOGY_COUNTS.predicates} predicates`, hero: true },
+    { label: 'Neo4j property graph', t: 'Sync into Neo4j, runs locally', s: 'classes become nodes', hero: true },
+    { label: 'Graph consumers', t: 'GraphRAG', s: 'answers from graph rows', hero: false },
+  ]
+  rows.forEach((row, i) => {
+    o += group(pad, y, iw, 86, row.label)
+    o += node(id, pad + 10, y + 26, iw - 20, 50, row.t, [row.s], row.hero)
+    if (i < rows.length - 1) a += arrow(id, `M${W / 2},${y + 88} V${y + 100}`)
+    y += 104
+  })
+  return { o: a + o, bottom: y, W }
+}
+
+function drawCluster(id, key, label, x, y, cw, nodeH, gapX, gapY, positions, compact) {
+  const rows = CLUSTER_LAYOUT[compact ? 'compact' : 'wide'][key]
+  const placed = placeGrid(rows, x, y, cw, nodeH, gapX, gapY)
+  Object.assign(positions, placed.positions)
+  const gh = 30 + placed.rows * nodeH + (placed.rows - 1) * gapY + 12
+  let nodes = ''
+  placed.nodes.forEach((nid) => {
+    nodes += kgNode(id, placed.positions[nid])
+  })
+  return { group: group(x, y, cw, gh, label), nodes, gh, positions: placed.positions }
+}
+
+function kgEdges(id, positions) {
+  const nodes = Object.values(positions)
+  let g = ''
+  ONTOLOGY_PREDICATES.forEach((pred) => {
+    const a = positions[pred.from]
+    const b = positions[pred.to]
+    if (!a || !b) return
+    if (pred.from === pred.to) {
+      g += arrow(id, `M${a.nx + a.w - 8},${a.ny} C${a.nx + a.w + 22},${a.ny - 18} ${a.nx + a.w + 22},${a.ny + a.h + 18} ${a.nx + a.w - 8},${a.ny + a.h}`)
+      return
+    }
+    g += routeEdge(id, a, b, nodes)
+  })
+  return g
+}
+
+function kgGraphWide(id) {
+  const walk = kgWalkWide(id)
+  const W = walk.W
+  const pad = 10
+  const gap = 16
+  let y = walk.bottom + 18
+  const positions = {}
+  let body = walk.o
+  const ledger = drawCluster(id, 'ledger', 'Ledger', pad, y, W - 2 * pad, 44, 36, 28, positions, false)
+  y += ledger.gh + gap
+  const cw3 = (W - 2 * pad - 2 * gap) / 3
+  const moon = drawCluster(id, 'moonshots', 'Moonshots', pad, y, cw3, 44, 28, 28, positions, false)
+  const work = drawCluster(id, 'workforce', 'Workforce', pad + cw3 + gap, y, cw3, 44, 36, 28, positions, false)
+  const health = drawCluster(id, 'health', 'Health', pad + 2 * (cw3 + gap), y, cw3, 44, 28, 28, positions, false)
+  const rowH = Math.max(moon.gh, work.gh, health.gh)
+  y += rowH + gap
+  const half = (W - 2 * pad - gap) / 2
+  const control = drawCluster(id, 'control', 'Control', pad, y, half, 44, 16, 22, positions, false)
+  const audit = drawCluster(id, 'audit', 'Audit', pad + half + gap, y, half, 44, 16, 22, positions, false)
+  y += Math.max(control.gh, audit.gh)
+  const clusters = [ledger, moon, work, health, control, audit]
+  body += clusters.map((item) => item.group).join('') + kgEdges(id, positions) + clusters.map((item) => item.nodes).join('')
+  return wrap(id, W, y + 8, body, KG_ALT, 'bx-kg-diagram')
+}
+
+function kgGraphStacked(id, W) {
+  const walk = kgWalkStacked(id, W)
+  const pad = 8
+  const gap = 14
+  let y = walk.bottom + 8
+  const positions = {}
+  let body = walk.o
+  const clusters = []
+  ;['ledger', 'moonshots', 'workforce', 'health'].forEach((key) => {
+    const cluster = ONTOLOGY_CLUSTERS.find((item) => item.id === key)
+    const drawn = drawCluster(id, key, cluster.label, pad, y, W - 2 * pad, 42, 28, 26, positions, true)
+    clusters.push(drawn)
+    y += drawn.gh + gap
+  })
+  const half = (W - 2 * pad - gap) / 2
+  const control = drawCluster(id, 'control', 'Control', pad, y, half, 42, 10, 18, positions, true)
+  const audit = drawCluster(id, 'audit', 'Audit', pad + half + gap, y, half, 42, 10, 18, positions, true)
+  clusters.push(control, audit)
+  y += Math.max(control.gh, audit.gh)
+  body += clusters.map((item) => item.group).join('') + kgEdges(id, positions) + clusters.map((item) => item.nodes).join('')
+  return wrap(id, W, y + 8, body, KG_ALT, 'bx-kg-diagram')
+}
+
 export function cardBSvg(inst, layout) {
-  const copy = cardCopy()
   const id = `bs${inst || ''}`
-  return layout === 'wide' ? bWide(id, copy) : bStacked(id, layout === 'medium' ? 520 : 330, copy)
+  if (layout === 'wide') return kgGraphWide(id)
+  return kgGraphStacked(id, layout === 'medium' ? 520 : 330)
 }

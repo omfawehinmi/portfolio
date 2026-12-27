@@ -1861,3 +1861,137 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   white-space: nowrap;
   border: 0;
 }
+
+.bx-omwalk {
+  margin-top: 0.75rem;
+}
+
+.bx-omwalk svg.bx-arch--liam,
+.bx-azure-walk {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bx-walksteps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 0.75rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bx-walksteps li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  min-height: 44px;
+  padding: 0.65rem 0.7rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.75rem;
+  background: var(--container-color);
+}
+
+.bx-walksteps__n {
+  color: #0f7a4c;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+
+.bx-walksteps strong {
+  color: var(--title-color);
+  font-size: 0.88rem;
+}
+
+.bx-walksteps span:last-child,
+.bx-omwalk__lead,
+.bx-conn-detail p,
+.bx-conn-card__copy span {
+  color: var(--text-color);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.bx-conn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.bx-conn-card {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 72px;
+  padding: 0.7rem 0.8rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.85rem;
+  background: #fff;
+  box-shadow: 0 1px 4px rgba(30, 50, 100, 0.07);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bx-conn-card.is-selected,
+.bx-conn-card:hover,
+.bx-conn-card:focus-visible {
+  border-color: #12b76a;
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.bx-conn-card__icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--body-color);
+  flex: 0 0 44px;
+}
+
+.bx-conn-card__icon img {
+  width: 26px;
+  height: 26px;
+}
+
+.bx-conn-card__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bx-conn-card__copy strong {
+  color: var(--title-color);
+  font-size: 0.92rem;
+}
+
+.bx-conn-detail {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.85rem;
+  background: var(--body-color);
+}
+
+.bx-conn-detail h5 {
+  margin: 0 0 0.35rem;
+  color: var(--title-color);
+  font-size: 1rem;
+}
+
+.bx-conn-detail__dbs {
+  margin: 0.6rem 0;
+}
+
+.bx-azure-walk {
+  margin-bottom: 0.6rem;
+}
+
+@media (max-width: 767px) {
+  .bx-walksteps,
+  .bx-conn-grid {
+    grid-template-columns: 1fr;
+  }
+}

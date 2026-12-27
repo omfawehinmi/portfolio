@@ -46,18 +46,32 @@ export const COPY = {
     {
       id: 'openmetadata',
       n: '11',
-      title: 'OpenMetadata & Business Glossary',
+      title: 'OpenMetadata',
       svg: 'openmetadata',
+      stats: [
+        { n: '3', label: 'catalog connections' },
+        { n: '6', label: 'production databases' },
+        { n: '30', label: 'ontology classes' },
+      ],
+      lead:
+        'This card walks the catalog path. Household feeds land in Snowflake. OpenMetadata connects to the warehouse and the Airflow scheduler, holds one glossary for 30 classes and 23 predicates, and lets agents look terms up without writing changes.',
       body:
-        'OpenMetadata 2.1 is the governed metadata layer AI agents can trust. The example ontology classes and predicates form a business glossary across the synthetic catalog, and agents read it through governed read-only MCP access that can look up terms and definitions but never write changes. OpenMetadata 2.1 holds the governed metadata foundation. One business glossary holds terms for every class and relationship in the example ontology. Classes such as Example Studio, Example Show and Example Topic name the kinds of things in the data, and predicates such as hosts and tagged name how they relate. The glossary is organized across the synthetic catalog. Domains group related terms by business area, so the vocabulary is organized the way the catalog is. Agents reach the glossary through governed read-only MCP access. They can look up terms and definitions, and writes are denied, so an agent can read the metadata but never change it. With one governed glossary, a term has one definition that people and agents can look up, instead of separate meanings spread across queries and reports.',
+        'The walkthrough starts when source feeds land in the household warehouse. OpenMetadata then reads each catalog connection. The production Snowflake connection covers six databases and fifteen semantic views, and dbt lineage attaches to that same service with fifty-nine models. A separate Snowflake Dev connection covers seven development databases so production counts stay clean. The Airflow connection covers twenty-two DAG files. After the connections, the business glossary names every ontology class and predicate, grouped by Ledger, Health, Workforce, Moonshots, Control, and Audit. Agents reach that glossary through governed read-only MCP access. Select a connection card to see the aggregate metrics for that service.',
     },
     {
       id: 'knowledge',
       n: '12',
       title: 'Knowledge Graph',
       svg: 'knowledge',
+      stats: [
+        { n: '30', label: 'classes' },
+        { n: '23', label: 'predicates' },
+        { n: '6', label: 'source databases' },
+      ],
+      lead:
+        'This card walks the graph path. Snowflake ontology tables hold 30 classes and 23 predicates. Those triples project into a local Neo4j graph, and GraphRAG reads that graph.',
       body:
-        'The example ontology tables are projected into a Neo4j property graph that runs locally and maps business terms and how they relate. Agents traverse those relationships across several hops to answer multi-hop questions, grounding GraphRAG retrieval in governed business meaning instead of loose text matches. The example ontology tables hold classes of business terms, such as Example Studio, Example Show and Example Topic, and predicates, such as hosts and tagged, that record how those terms relate. Those tables are synced into a Neo4j property graph that runs locally, where each term becomes a node and each predicate becomes an edge between nodes. Because the relationships are stored as edges, a question can move from one term to the next across several hops instead of stopping at a single table join. Multi-hop traversals return the connected terms along those paths, which helps answer questions that depend on how terms relate rather than on one record alone. The graph is built for this kind of connected question, and it is also meant to ground GraphRAG retrieval in governed business meaning instead of loose text matches.',
+        'The walkthrough starts in the Control ontology schema, where node rows and edge rows record the household vocabulary. There are 30 classes, from ledger accounts and documents to Moonshots videos, workforce chats, health records, control tests, and audit pipeline events. There are 23 predicates, such as posted to, tagged topic, and tested in pipeline. A sync copies those triples into a Neo4j property graph that runs locally. Each class becomes a node and each predicate becomes an edge, grouped here by Ledger, Moonshots, Workforce, Health, Control, and Audit. Because the relationships are stored as edges, a question can move across several hops. GraphRAG uses that same graph as the governed source for retrieval.',
     },
     {
       id: 'orchestration',
@@ -92,7 +106,7 @@ export const COPY = {
     {
       id: 'graphragazure',
       n: '15',
-      title: 'GraphRAG architecture on Azure',
+      title: 'Azure GraphRAG',
       lead:
         'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Snowflake Cortex Search links those rows by node id. API Management Consumption is the AI gateway for models.',
       body:
