@@ -47,6 +47,20 @@ Spacing uses `--mb-0-25` through `--mb-3`. The sticky header height is `--header
 - Identifiers such as `held_at` belong in `<code>`, not in running text.
 - Pages must not overflow, clip, or overlap at 1440px, 768px, and 390px.
 
+## Agent Orchestration diagram
+
+The Agent Orchestration card uses the Liam ERD Style A primitives from `src/components/diagrams/architectureSvg.js`.
+
+- White node cards with the shared soft shadow
+- Node borders `#e2e5eb`
+- Header bars `#f3f5f8`
+- Muted connectors `#98a2b3`
+- `#12b76a` only on hero nodes and hero arrows
+- Real platform icons from the shared `PLATFORM` badges
+- GitHub as the left side rail on the wide layout
+- Shared `.nd` hover, selection, and purpose popovers
+- Natural layout: GitHub, then Snowflake, then the parallel agent runtimes
+
 ## Knowledge Graph explorer
 
 The explorer is a local catalog page. Tokens are scoped to `.kg-shell`. Portfolio pages keep the tokens above.

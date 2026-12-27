@@ -183,6 +183,18 @@ export const NODE_NOTES = {
     [/^YouTube research/, 'YouTube tools', 'Catalog lookups, transcript and video search, and sync and embedding jobs.'],
     [/^Two Cortex agents/, 'Cortex agents', 'AGENT_HOUSEHOLD_FINANCE and AGENT_LEDGER_OPS are defined in SQL and are separate from the Grok bot staff.'],
   ],
+  orchestration: [
+    [/^Open SKILL\.md skills/, 'Open SKILL.md skills', 'Each domain skill is an open SKILL.md file in the GitHub repository. Shared operating rules load first, then the desk map names which skills that desk owns or uses.'],
+    [/^Pull requests and Actions/, 'Pull requests and Actions', 'Pull requests and GitHub Actions carry the review and ship path. The repository remains the source of truth.'],
+    [/^Desk label index/, 'Desk label index', 'One Snowflake lookup returns the desk profile, standing rules, mapped skills, roles, allowed and denied actions, and routines.'],
+    [/^Role to action guardrails/, 'Role to action guardrails', 'Role to action guardrails record what a role may do and what it must not.'],
+    [/^Daily gold-layer transcripts/, 'Daily gold-layer transcripts', 'Unified daily gold-layer transcripts keep agent work in one Snowflake record.'],
+    [/^Cursor/, 'Cursor', 'Cursor runs Projects and parallel agents, loading the same skills and hard role limits.'],
+    [/^Grok Bot/, 'Grok Bot', 'Grok Bot routes desk work as Household COO, loading the same skills and hard role limits.'],
+    [/^OpenAI Codex/, 'OpenAI Codex', 'OpenAI Codex loads the same skill pack and obeys the same hard role limits.'],
+    [/^Google Antigravity/, 'Google Antigravity', 'Google Antigravity loads the same skill pack and obeys the same hard role limits.'],
+    [/^Cortex Code/, 'Cortex Code', 'Cortex Code loads the same skill pack and obeys the same hard role limits.'],
+  ],
 
 }
 
