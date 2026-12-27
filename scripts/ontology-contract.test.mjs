@@ -47,8 +47,11 @@ test('the section intro opens with the ontology layer, and section copy has no c
   const layerCopy = projects.match(/<p className="bx-layer-copy">([\s\S]*?)<\/p>/)[1]
   assert.doesNotMatch(layerCopy, /:/)
   const css = read('src/styles/bento.css')
+  assert.match(css, /\.bx-intro \{[^}]*max-width:\s*46rem/)
+  assert.match(css, /\.bx-intro \{[^}]*margin-inline:\s*auto/)
   assert.match(css, /\.bx-intro \{[^}]*text-align:\s*left/)
   assert.match(css, /\.bx-layer-copy \{[^}]*text-align:\s*left/)
+  assert.match(read('DESIGN.md'), /centered block with a readable max width/)
 })
 
 test('knowledge graph domain pills can filter the class graph', () => {

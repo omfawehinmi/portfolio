@@ -66,6 +66,10 @@ Keep each card's own layout. A process flow stays a process flow, and an ERD sta
 
 Future diagram cards must reuse the `architectureSvg.js` primitives and must not drift from this chrome.
 
+## Opening paragraph
+
+The paragraph under Built for life, not just the office is a centered block with a readable max width. The text inside stays left-aligned. The block is not flush to the far left edge, and the text is not center-aligned.
+
 ## Ontology layer
 
 The ontology layer shows exactly four cards, in this order:
