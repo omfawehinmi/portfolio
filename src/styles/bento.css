@@ -162,8 +162,9 @@ body:has(dialog.project-dialog[open]) .bx-rail {
 
 .bx-intro {
   max-width: 46rem;
-  margin: 0 auto 0.25rem;
-  text-align: center;
+  margin-inline: auto;
+  margin-block: 0 0.25rem;
+  text-align: left;
   color: var(--text-color);
   line-height: 1.6;
 }
@@ -656,8 +657,6 @@ p.bx-subhead {
   .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-orchestration,
-  .bx-t-graphrag,
-  .bx-t-chatui,
   .bx-t-graphragazure {
     grid-column: span 12;
   }
@@ -830,6 +829,61 @@ p.bx-subhead {
   transition: opacity 0.16s ease;
 }
 
+/* One clock on the projects section keeps every diagram pulse in step. */
+@property --bx-flow-offset {
+  syntax: '<number>';
+  inherits: true;
+  initial-value: 0;
+}
+
+#projects {
+  animation: bx-flow-clock 2.8s linear infinite;
+}
+
+/* Traveling highlight on the connector itself. The resting Style A stroke stays in place. */
+#projects .edge-flow {
+  stroke: #12b76a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 18 82;
+  stroke-dashoffset: var(--bx-flow-offset);
+  opacity: 0.95;
+}
+
+#projects .edge-flow.is-dim {
+  opacity: 0.18;
+}
+
+#projects .bx-kg-arrow {
+  animation: bx-kg-signal 2.8s ease-in-out infinite;
+}
+
+#projects.is-flow-hidden,
+#projects.is-flow-hidden .bx-kg-arrow {
+  animation-play-state: paused;
+}
+
+.bx-svg svg.bx-arch:has(.nd:hover:not(.nd-tag)) .edge-flow,
+.bx-svg svg.bx-arch:has(.nd.is-selected:not(.nd-tag)) .edge-flow {
+  opacity: 0.28;
+}
+
+@keyframes bx-flow-clock {
+  to {
+    --bx-flow-offset: -100;
+  }
+}
+
+@keyframes bx-kg-signal {
+  0%,
+  100% {
+    opacity: 0.45;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
 /* Node purpose popover - Liam card: white, 1px gray border, 8px corners */
 .bx-svg-wrap {
   position: relative;
@@ -858,21 +912,53 @@ p.bx-subhead {
 }
 
 .bx-node-pop strong {
-  font-size: 0.8rem;
+  font-size: max(0.8rem, 12px);
   font-weight: 600;
   color: #1a1f2c;
 }
 
 .bx-node-pop span {
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 12px);
   line-height: 1.4;
   color: #4b5563;
+}
+
+.bx-liam-pop .nd {
+  cursor: pointer;
+}
+
+.bx-liam-pop svg.bx-arch .nd:hover:not(.nd-tag) .nd-face,
+.bx-liam-pop svg.bx-arch .nd:focus-visible:not(.nd-tag) .nd-face {
+  stroke: #86d4ad;
+}
+
+.bx-liam-pop svg.bx-arch .nd.is-selected:not(.nd-tag) .nd-face {
+  stroke: #12b76a;
+  stroke-width: 2px;
+}
+
+.bx-liam-pop svg.bx-arch .nd:focus {
+  outline: none;
+}
+
+.bx-liam-pop svg.bx-arch .nd:focus-visible:not(.nd-tag) .nd-face {
+  stroke: #12b76a;
+  stroke-width: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .bx-svg svg.bx-arch .nd,
   .bx-svg svg.bx-arch .edge {
     transition: none;
+  }
+
+  #projects,
+  #projects .bx-kg-arrow {
+    animation: none;
+  }
+
+  #projects .edge-flow {
+    display: none;
   }
 }
 
@@ -1782,7 +1868,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-layer-copy {
   margin: 0;
   max-width: 42rem;
-  text-align: center;
+  text-align: left;
   color: var(--text-color);
   font-size: 0.92rem;
   line-height: 1.5;
@@ -1799,19 +1885,6 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   min-height: 44px;
 }
 
-.bx-chat-cta {
-  min-width: 95px;
-  min-height: 44px;
-  color: var(--link-color, #146f93);
-}
-
-.bx-chat-cta:hover,
-.bx-chat-cta:focus-visible {
-  color: var(--link-color-hover, #125f80);
-}
-
-.bx-t-graphrag .bx-fig svg,
-.bx-t-chatui .bx-fig svg,
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
 .bx-t-orchestration .bx-fig svg,
@@ -1820,19 +1893,34 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-t-graphragazure .bx-h2 {
-  font-size: max(1.15rem, 10.3px);
+  font-size: max(1.15rem, 12px);
 }
 .bx-t-graphragazure .project-tile__outcome {
-  font-size: max(0.92rem, 10.3px);
+  font-size: max(0.92rem, 12px);
 }
 .bx-t-graphragazure .bx-moretoggle {
-  font-size: max(0.82rem, 10.3px);
+  font-size: max(0.82rem, 12px);
 }
 .bx-t-graphragazure .bx-fig figcaption {
-  font-size: max(0.8rem, 10.3px);
+  font-size: max(0.8rem, 12px);
 }
 .bx-t-graphragazure {
   cursor: default;
+  /* Full ontology-layer width so the process-flow diagram keeps the whole row. */
+  grid-column: 1 / -1;
+}
+
+/* Each ontology card keeps the full row in the locked order. */
+.bx-grid > .bx-t-openmetadata,
+.bx-grid > .bx-t-knowledge,
+.bx-grid > .bx-t-orchestration {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .bx-grid > .bx-t-graphragazure {
+    grid-column: span 12;
+  }
 }
 
 .bx-azure-arch,
@@ -1844,6 +1932,58 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-azure-fig {
   margin: 0 0 0.85rem;
+}
+
+.bx-azure-infra-bar {
+  display: block;
+  margin: 0.15rem 0 0;
+  overflow: hidden;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  color: inherit;
+  text-decoration: none;
+}
+
+.bx-azure-infra-bar:hover,
+.bx-azure-infra-bar:focus-visible {
+  border-color: #98a2b3;
+  outline: 2px solid var(--title-color);
+  outline-offset: 2px;
+}
+
+.bx-azure-infra-bar__head {
+  display: block;
+  padding: 0.45rem 0.85rem;
+  background: #f3f5f8;
+  color: #5b6472;
+  font-size: max(0.75rem, 12px);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bx-azure-infra-bar__body {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem 1rem;
+  padding: 0.7rem 0.85rem 0.8rem;
+}
+
+.bx-azure-infra-bar__copy {
+  color: var(--text-color);
+  font-size: max(0.82rem, 12px);
+  line-height: 1.4;
+}
+
+.bx-azure-infra-bar__go {
+  color: var(--link-color, #146f93);
+  font-size: max(0.82rem, 12px);
+  font-weight: 600;
+  white-space: nowrap;
 }
 
 .bx-azure-fig figcaption {
@@ -1860,4 +2000,307 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+.bx-omwalk {
+  margin-top: 0.75rem;
+}
+
+.bx-omwalk svg.bx-arch--liam {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bx-omwalk__lead,
+.bx-conn-detail p,
+.bx-conn-card__copy span {
+  color: var(--text-color);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.bx-conn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.bx-conn-card {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  min-height: 56px;
+  padding: 0.4rem 0.75rem;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
+  text-align: left;
+  cursor: pointer;
+}
+
+.bx-conn-card.is-selected,
+.bx-conn-card:hover,
+.bx-conn-card:focus-visible {
+  border-color: #12b76a;
+  outline: 2px solid #12b76a;
+  outline-offset: 2px;
+}
+
+.bx-conn-card__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  background: #f3f5f8;
+  flex: 0 0 36px;
+}
+
+.bx-conn-card__icon img {
+  width: 22px;
+  height: 22px;
+}
+
+.bx-conn-card__copy {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.bx-conn-card__copy strong {
+  color: var(--title-color);
+  font-size: 0.92rem;
+}
+
+.bx-conn-card__meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex: 0 0 auto;
+  min-width: 4.5rem;
+  color: var(--text-color);
+  text-align: right;
+}
+
+.bx-conn-card__meta strong {
+  color: var(--title-color);
+  font-size: 0.92rem;
+}
+
+.bx-conn-card__meta span {
+  font-size: max(0.8rem, 12px);
+  line-height: 1.3;
+}
+
+.bx-conn-detail {
+  margin-top: 0.85rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.85rem;
+  background: var(--body-color);
+}
+
+.bx-conn-detail h5 {
+  margin: 0 0 0.35rem;
+  color: var(--title-color);
+  font-size: 1rem;
+}
+
+.bx-conn-detail__dbs {
+  margin: 0.6rem 0;
+  padding-left: 1.1rem;
+  color: var(--text-color);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.bx-om-scale__label,
+.bx-conn-group h4 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin: 0.85rem 0 0.4rem;
+  color: var(--title-color);
+  font-size: 0.95rem;
+}
+
+.bx-conn-group h4 span {
+  color: #5b6472;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.bx-om-scale {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bx-om-scale span,
+.bx-conn-detail p,
+.bx-omwalk__lead,
+.bx-conn-card__copy span,
+.bx-kg-hubnote,
+.bx-kg-legend,
+.bx-kg-detail p {
+  font-size: max(0.8rem, 12px);
+}
+
+.bx-kg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.bx-kg-hub {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px dashed #e2e5eb;
+  border-radius: 0.85rem;
+}
+
+.bx-kg-hub figcaption,
+.bx-kg-hubcore {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bx-kg-spokes,
+.bx-kg-project {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.bx-kg-spokes span,
+.bx-kg-spokes button,
+.bx-kg-project span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
+  color: var(--title-color);
+  font-size: 12px;
+}
+
+.bx-kg-spokes button {
+  appearance: none;
+  cursor: pointer;
+  font-family: inherit;
+  border-left-width: 3px;
+}
+
+.bx-kg-spokes button.is-selected,
+.bx-kg-spokes button:hover,
+.bx-kg-spokes button:focus-visible {
+  border-color: #12b76a;
+  outline: 2px solid #12b76a;
+  outline-offset: 2px;
+}
+
+.bx-kg-spokes button.is-dim {
+  opacity: 0.42;
+}
+
+.bx-kg-logo {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  object-fit: contain;
+}
+
+.bx-kg-hubcore {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px solid #12b76a;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgba(16, 24, 40, 0.14);
+}
+
+.bx-kg-arrow {
+  margin: 0.25rem 0 0;
+  color: #98a2b3;
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.bx-kg-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bx-kg-svgnode {
+  cursor: pointer;
+}
+
+.bx-kg-detail {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.85rem;
+  background: var(--body-color);
+}
+
+.bx-kg-detail p,
+.bx-kg-legend,
+.bx-kg-hubnote {
+  margin: 0.25rem 0 0;
+  color: var(--text-color);
+  line-height: 1.45;
+}
+
+.bx-kg-keys {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.75rem;
+  margin-top: 0.55rem;
+}
+
+.bx-kg-keys span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--text-color);
+  font-size: 12px;
+}
+
+.bx-kg-keys i {
+  width: 10px;
+  height: 10px;
+  border: 1px solid #e2e5eb;
+  border-radius: 3px;
+}
+
+@media (max-width: 767px) {
+  .bx-conn-card {
+    flex-wrap: wrap;
+  }
+
+  .bx-conn-card__meta {
+    margin-left: auto;
+  }
+
+  .bx-om-scale {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }

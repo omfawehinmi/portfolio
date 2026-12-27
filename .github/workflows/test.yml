@@ -33,6 +33,7 @@ jobs:
           npm ci
           npm ci --prefix kg-api
           npm run lint
+          npm test
           npm run test:kg
           npm run build
       - name: Install Playwright

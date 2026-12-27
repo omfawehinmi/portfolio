@@ -1,0 +1,204 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import fs from 'node:fs'
+import { COPY } from '../src/data/architecture.js'
+import { ONTOLOGY_CLASSES, ONTOLOGY_PREDICATES, ONTOLOGY_COUNTS } from '../src/data/ontologyLive.js'
+import { CATALOG_GROUPS, CATALOG_SCALE } from '../src/data/catalogLive.js'
+
+const LOCKED = ['openmetadata', 'knowledge', 'graphragazure', 'orchestration']
+const read = (rel) => fs.readFileSync(new URL(`../${rel}`, import.meta.url), 'utf8')
+
+test('the ontology layer has only the four locked cards, in order', () => {
+  assert.deepEqual(COPY.tiles.slice(0, 4).map((tile) => tile.id), LOCKED)
+  assert.deepEqual(
+    COPY.tiles.slice(0, 4).map((tile) => tile.title),
+    ['OpenMetadata & Business Glossary', 'Knowledge Graph', 'Azure GraphRAG', 'Agent Orchestration'],
+  )
+  const projects = read('src/components/Projects.jsx')
+  const order = projects.match(/const ONTOLOGY_TILE_IDS = \[([^\]]*)\]/)[1].match(/[a-z]+/g)
+  assert.deepEqual(order, LOCKED)
+})
+
+test('Chat UI and local GraphRAG are removed and Transfer Learning stays hidden', () => {
+  for (const tile of COPY.tiles) {
+    assert.ok(!['chatui', 'graphrag'].includes(tile.id), tile.id)
+    assert.doesNotMatch(`${tile.id} ${tile.title}`, /transfer/i)
+  }
+  for (const rel of ['src/components/Projects.jsx', 'src/components/CardSearch.jsx', 'src/components/diagrams/ArchitectureDiagram.jsx', 'src/components/diagrams/cardFigures.js', 'src/styles/bento.css']) {
+    const text = read(rel)
+    assert.doesNotMatch(text, /chatui|chat-ui|bx-chat|KgExplorerModal/, rel)
+    assert.doesNotMatch(text, /\bgraphrag\b/, rel)
+  }
+})
+
+test('every React hook used in Projects.jsx is imported', () => {
+  const projects = read('src/components/Projects.jsx')
+  const imported = projects.match(/import \{([^}]*)\} from 'react'/)[1].split(',').map((name) => name.trim())
+  for (const hook of new Set(projects.match(/\buse(?:Effect|LayoutEffect|Ref|State|Memo|Callback|Id|Context|Reducer)\b/g))) {
+    assert.ok(imported.includes(hook), `${hook} is not imported`)
+  }
+})
+
+test('the section intro opens with the ontology layer, and section copy has no colons', () => {
+  assert.match(COPY.section.intro, /^This is a comprehensive ontology infrastructure and centralized data repository spanning personal life, finances, and projects/)
+  assert.match(COPY.section.intro, /A central repository for your data is crucial to scalability, interoperability, and reproducibility of workspaces across different platforms as AI evolves/)
+  assert.doesNotMatch(COPY.section.intro, /:/)
+  const projects = read('src/components/Projects.jsx')
+  const layerCopy = projects.match(/<p className="bx-layer-copy">([\s\S]*?)<\/p>/)[1]
+  assert.doesNotMatch(layerCopy, /:/)
+  const css = read('src/styles/bento.css')
+  assert.match(css, /\.bx-intro \{[^}]*max-width:\s*46rem/)
+  assert.match(css, /\.bx-intro \{[^}]*margin-inline:\s*auto/)
+  assert.match(css, /\.bx-intro \{[^}]*text-align:\s*left/)
+  assert.match(css, /\.bx-layer-copy \{[^}]*text-align:\s*left/)
+  assert.match(read('DESIGN.md'), /centered block with a readable max width/)
+})
+
+test('knowledge graph domain pills can filter the class graph', () => {
+  const card = read('src/components/KnowledgeGraphCard.jsx')
+  assert.match(card, /role="tablist"/)
+  assert.match(card, /HOUSEHOLD_LEDGER/)
+  assert.match(card, /setDomain/)
+  assert.match(card, /onMouseEnter=\{\(\) => setActiveId\(item\.id\)\}/)
+})
+
+test('knowledge graph classes carry bottom-right icons and distinct type colors', () => {
+  const card = read('src/components/KnowledgeGraphCard.jsx')
+  const marks = read('src/data/kgClassMarks.js')
+  const design = read('DESIGN.md')
+  assert.match(card, /badgeSize/)
+  assert.match(card, /nd-plat/)
+  assert.match(card, /KG_CLASS_MARKS/)
+  assert.match(card, /data-role=\{role\}/)
+  assert.match(card, /classSubtitle/)
+  assert.match(marks, /Subject/)
+  assert.match(marks, /LedgerInstitution/)
+  assert.match(marks, /predicate:/)
+  assert.match(marks, /KG_TONES/)
+  assert.doesNotMatch(card, /DEGREE\[item\.id\]/)
+  assert.match(design, /bottom-right icon that scales up when the node has room/)
+  assert.match(design, /Predicate pills use a warm sand fill/)
+  for (const item of ONTOLOGY_CLASSES) {
+    assert.match(marks, new RegExp(`${item.id}:`))
+  }
+})
+
+test('agent orchestration is a hub and spoke with GitHub and Snowflake together', () => {
+  const card = read('src/components/diagrams/orchestrationCard.js')
+  const design = read('DESIGN.md')
+  assert.match(card, /GitHub and Snowflake hub/)
+  assert.match(card, /AGENTS\.md/)
+  assert.match(card, /drawSpokes/)
+  assert.match(card, /RUNTIMES/)
+  assert.doesNotMatch(card, /GitHub side rail/)
+  assert.match(design, /top center hub/)
+  assert.match(design, /spokes from the hub/)
+})
+
+test('diagram connectors share one reduced-motion-safe flow pulse', () => {
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  const kg = read('src/components/KnowledgeGraphCard.jsx')
+  const css = read('src/styles/bento.css')
+  const projects = read('src/components/Projects.jsx')
+  const design = read('DESIGN.md')
+  assert.match(svg, /class="edge-flow"/)
+  assert.match(svg, /pathLength="100"/)
+  assert.match(svg, /flowPath\(d\)/)
+  assert.match(kg, /pathLength="100"/)
+  assert.match(css, /@property --bx-flow-offset/)
+  assert.match(css, /@keyframes bx-flow-clock/)
+  assert.match(css, /stroke-dasharray:\s*18 82/)
+  assert.match(css, /stroke-dashoffset:\s*var\(--bx-flow-offset\)/)
+  assert.match(design, /travels along each connector path/)
+  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*#projects \.edge-flow[\s\S]*display:\s*none/)
+  assert.match(projects, /is-flow-hidden/)
+  assert.match(design, /every diagram on the page shares one clock/)
+  assert.match(design, /prefers-reduced-motion: reduce/)
+})
+
+test('diagram node icons sit bottom-right and can scale up when a node has room', () => {
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  assert.match(svg, /const BADGE=14/)
+  assert.match(svg, /const badgeSize=/)
+  assert.match(svg, /python:\{bg:/)
+  assert.match(svg, /s3:\{bg:/)
+  assert.doesNotMatch(svg, /Sit the badge in the header bar/)
+  assert.match(svg, /g \+= platformBadge\(x, y, w, h, o\.platform\)/)
+  const flow = read('src/components/diagrams/GraphRagAzureDiagram.jsx')
+  assert.match(flow, /platform: 's3'/)
+  assert.match(flow, /platform: 'python'/)
+  assert.match(flow, /platform: step\.platform/)
+  assert.match(flow, /href="#project-lead"/)
+  assert.match(flow, /bx-azure-infra-bar/)
+  assert.match(flow, /The warehouse, pipelines, and semantic layer sit underneath this Azure GraphRAG path/)
+  assert.match(flow, /Open the Household Data Infrastructure card ↓/)
+  assert.doesNotMatch(flow, /<figcaption>Architecture<\/figcaption>/)
+  assert.doesNotMatch(flow, /snowflake-underlay/)
+  assert.doesNotMatch(flow, /Household data architecture underneath/)
+  assert.match(flow, /Neo4j hybrid/)
+  assert.match(flow, /\['Neo4j hybrid', 'search'\]/)
+  assert.match(flow, /vector \+ full-text/)
+  assert.match(flow, /platform: 'neo4j'/)
+  assert.doesNotMatch(flow, /Cortex Search/)
+  assert.doesNotMatch(flow, /links node id/)
+  const azureCopy = COPY.tiles.find((tile) => tile.id === 'graphragazure')
+  assert.doesNotMatch(`${azureCopy.lead} ${azureCopy.body}`, /Cortex Search/)
+  assert.match(azureCopy.body, /vector and full-text search fused by RRF/)
+  assert.match(azureCopy.body, /1 to 3 hop Cypher traversal/)
+  assert.match(azureCopy.body, /BGE re-ranker sidecar/)
+  assert.doesNotMatch(azureCopy.body, /Snowflake remains/)
+  assert.doesNotMatch(flow, /sit underneath this Azure GraphRAG path:/)
+  const design = read('DESIGN.md')
+  assert.match(design, /bottom-right corner/)
+  assert.match(design, /never sit in the header or at the top/)
+  assert.match(design, /Bottom-right is the default standard on every diagram card/)
+  assert.match(design, /When a node has room, the badge can scale up/)
+})
+
+test('ontology classes and predicates are complete', () => {
+  const ids = new Set(ONTOLOGY_CLASSES.map((item) => item.id))
+  assert.equal(ids.size, ONTOLOGY_COUNTS.classes)
+  assert.equal(ONTOLOGY_PREDICATES.length, ONTOLOGY_COUNTS.predicates)
+  for (const edge of ONTOLOGY_PREDICATES) {
+    assert.ok(ids.has(edge.from), `missing source: ${edge.id}`)
+    assert.ok(ids.has(edge.to), `missing destination: ${edge.id}`)
+  }
+})
+
+test('catalog connections carry a breakdown and a handoff', () => {
+  assert.ok(CATALOG_SCALE.length > 0)
+  const connections = CATALOG_GROUPS.flatMap((group) => group.connections)
+  assert.equal(new Set(connections.map((item) => item.id)).size, connections.length)
+  for (const item of connections) {
+    assert.ok(item.breakdown.length && item.handoff && item.logo, item.id)
+  }
+  const names = connections.map((item) => item.name)
+  for (const name of [
+    'Household Prod Snowflake',
+    'Household Dev Snowflake',
+    'Household Local Neo4j',
+    'Household Platform Airflow',
+    'Household Local Ontology Runtime',
+    'Household Local Portfolio 5180',
+    'Household Local Knowledge Graph Explorer 5173',
+    'Household Local MyOrgLab 5190',
+    'Household Local SOF Financial Services 3002',
+    'Power BI HR Local',
+    'Household Website S3',
+    'Household Prod Snowflake MCP',
+    'Household Local kg-api',
+    'Household Local Azure Option A',
+    'Household Local Snowflake MCP',
+    'Household Local Transfer Learning',
+    'OpenMetadata Service',
+  ]) {
+    assert.ok(names.includes(name), name)
+  }
+  assert.equal(CATALOG_SCALE.find((stat) => stat.label === 'connected services')?.n, '17')
+  assert.deepEqual(
+    CATALOG_GROUPS.map((group) => group.id),
+    ['databases', 'pipelines', 'dashboards', 'storage', 'apis', 'models', 'metadata', 'governance'],
+  )
+  const liveServices = CATALOG_GROUPS.filter((group) => group.id !== 'governance').flatMap((group) => group.connections)
+  assert.equal(liveServices.length, 17)
+})

@@ -16,8 +16,7 @@ import {
   dSec,
   dWorkflow,
 } from './architectureSvg.js'
-import { cardCSvg, cardDSvg, cardLayout } from './cardFigures.js'
-import { cardASvg, cardBSvg } from './ontologyCards.js'
+import { cardLayout } from './cardFigures.js'
 import { cardOrchSvg } from './orchestrationCard.js'
 
 const builders = {
@@ -35,11 +34,7 @@ const builders = {
   infra: (_tall, inst) => dInfra(DIAG, inst),
   grokbot: (_tall, inst) => dGrokbot(DIAG, inst),
   rearch: (_tall, inst) => dRearch(inst),
-  openmetadata: (_tall, inst) => cardASvg(inst, cardLayout()),
-  knowledge: (_tall, inst) => cardBSvg(inst, cardLayout()),
-  graphrag: (_tall, inst) => cardCSvg(inst, cardLayout()),
-  chatui: (_tall, inst) => cardDSvg(inst, cardLayout()),
-  orchestration: (_tall, inst) => cardOrchSvg(inst, cardLayout()),
+  orchestration: (_tall, inst, _variant, width) => cardOrchSvg(inst, cardLayout(width), width),
 }
 
 export default function ArchitectureDiagram({
@@ -63,7 +58,9 @@ export default function ArchitectureDiagram({
     }
     let cancelled = false
     const render = () => {
-      if (!cancelled) setMarkup(build(tall, inst, variant ?? dbId))
+      if (cancelled) return
+      const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
+      setMarkup(build(tall, inst, variant ?? dbId, width))
     }
     if (document.fonts && document.fonts.ready) {
       document.fonts.ready.then(render)
@@ -71,12 +68,15 @@ export default function ArchitectureDiagram({
       render()
     }
     const onResize = () => {
-      if (kind === 'graphrag' || kind === 'chatui' || kind === 'openmetadata' || kind === 'knowledge' || kind === 'orchestration') render()
+      if (kind === 'orchestration') render()
     }
     window.addEventListener('resize', onResize)
+    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
+    if (observer && hostRef.current) observer.observe(hostRef.current)
     return () => {
       cancelled = true
       window.removeEventListener('resize', onResize)
+      if (observer) observer.disconnect()
     }
   }, [kind, tall, inst, dbId, variant])
 
@@ -186,7 +186,7 @@ export default function ArchitectureDiagram({
     return undefined
   }, [markup, query])
 
-  if (!markup) return null
+  if (!builders[kind]) return null
   return (
     <div className="bx-svg-wrap">
       <div className="bx-svg" ref={hostRef} tabIndex={0} dangerouslySetInnerHTML={{ __html: markup }} />

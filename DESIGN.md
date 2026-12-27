@@ -47,6 +47,40 @@ Spacing uses `--mb-0-25` through `--mb-3`. The sticky header height is `--header
 - Identifiers such as `held_at` belong in `<code>`, not in running text.
 - Pages must not overflow, clip, or overlap at 1440px, 768px, and 390px.
 
+## Diagram and architecture cards
+
+Every diagram and architecture card on the portfolio uses the Liam ERD Style A visual system from `src/components/diagrams/architectureSvg.js`. That includes the Household Data Infrastructure cards and the ontology cards.
+
+- Nodes are white `#ffffff` cards with soft drop shadows and `#e2e5eb` 1px borders.
+- Header bars use `#f3f5f8`.
+- Default connectors use muted `#98a2b3`.
+- The green accent `#12b76a` is only for hero nodes and hero arrows. It is not used as label text.
+- Platform nodes carry the real platform icon badge from `PLATFORM`.
+- Node icons sit in the bottom-right corner of the node. They never sit in the header or at the top. Bottom-right is the default standard on every diagram card.
+- Icon badges use the same `PLATFORM` chrome. The base size matches the Data Infrastructure architecture charts. When a node has room, the badge can scale up so the mark stays large and readable.
+- Groups use dashed zone containers.
+- Nodes use the shared `.nd` interactive click popover.
+- Diagram connectors keep their resting Style A stroke. A green highlight travels along each connector path between nodes, and every diagram on the page shares one clock. The resting connector color stays muted gray, or green on a hero arrow. `prefers-reduced-motion: reduce` hides the traveling highlight and leaves the static diagram.
+
+Keep each card's own layout. A process flow stays a process flow, and an ERD stays an ERD. Do not force Web and Applications builds into a process-flow format.
+
+Future diagram cards must reuse the `architectureSvg.js` primitives and must not drift from this chrome.
+
+## Opening paragraph
+
+The paragraph under Built for life, not just the office is a centered block with a readable max width. The text inside stays left-aligned. The block is not flush to the far left edge, and the text is not center-aligned.
+
+## Ontology layer
+
+The ontology layer shows exactly four cards, in this order:
+
+1. OpenMetadata & Business Glossary (`openmetadata`): catalog scale, a walkthrough, and the connections list grouped by service type.
+2. Knowledge Graph (`knowledge`): hub and spoke view and the class graph, grouped by database. Class nodes keep Style A white bodies, take a database header color, and carry a bottom-right icon that scales up when the node has room. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects.
+3. Azure GraphRAG (`graphragazure`): process flow and architecture for private S3, Container Apps Jobs, Neo4j, Neo4j hybrid search, and API Management. A Style A bar under the architecture introduces the Household Data Infrastructure underneath and scrolls to that card with a down arrow.
+4. Agent Orchestration (`orchestration`): a hub and spoke diagram with GitHub and Snowflake together at the top and the parallel agent runtimes on the row below.
+
+The local GraphRAG and Chat UI cards are removed. Transfer Learning stays hidden. Portfolio cards carry no date tags.
+
 ## Agent Orchestration diagram
 
 The Agent Orchestration card uses the Liam ERD Style A primitives from `src/components/diagrams/architectureSvg.js`.
@@ -56,10 +90,22 @@ The Agent Orchestration card uses the Liam ERD Style A primitives from `src/comp
 - Header bars `#f3f5f8`
 - Muted connectors `#98a2b3`
 - `#12b76a` only on hero nodes and hero arrows
-- Real platform icons from the shared `PLATFORM` badges
-- GitHub as the left side rail on the wide layout
+- Real platform icons from the shared `PLATFORM` badges, bottom-right, scaling up when the node has room
+- GitHub and Snowflake grouped together as the top center hub
+- Hub nodes cover skills, AGENTS.md markdowns, shared operating rules, pull requests and Actions, the desk label index, role guardrails, and gold-layer transcripts
+- Parallel agent runtimes line up on the second row, with spokes from the hub
 - Shared `.nd` hover, selection, and purpose popovers
-- Natural layout: GitHub, then Snowflake, then the parallel agent runtimes
+- Natural layout: hub and spoke, not a left-to-right stack of three cramped columns
+
+## Knowledge Graph card
+
+The Knowledge Graph class graph stays on Liam ERD Style A chrome and adds glanceable type color.
+
+- Class nodes stay white with the shared shadow. Header bars take a database tint: Ledger slate teal, Moonshots coral, Workforce violet, Health sage, Control amber, Audit slate indigo.
+- Predicate pills use a warm sand fill so they read as predicates, not as class cards.
+- Each class carries a meaningful icon in the shared badge chrome, bottom-right, scaling up when the node has room.
+- Green `#12b76a` stays reserved for selection, hover, and the cross-database bridge.
+- Domain pills keep the same database colors and icons.
 
 ## Knowledge Graph explorer
 

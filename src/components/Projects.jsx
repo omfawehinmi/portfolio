@@ -1,26 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
+
 import { COPY, DIAG } from '../data/architecture.js'
 import ArchitectureDiagram from './diagrams/ArchitectureDiagram.jsx'
 import McpMatrix from './McpMatrix.jsx'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 import Icon from './ui/Icon.jsx'
 import SectionHeader from './ui/SectionHeader.jsx'
-import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
+import OmConnections from './OmConnections.jsx'
+import KnowledgeGraphCard from './KnowledgeGraphCard.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
-// Card F is the sibling tile with the two-lane reference architecture figure.
-const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui', 'graphragazure']
+// Locked ontology order (DESIGN.md): OpenMetadata, Knowledge Graph, Azure GraphRAG, Agent Orchestration.
+const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphragazure', 'orchestration']
 
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
-  { id: 'openmetadata', label: 'OpenMetadata · glossary' },
+  { id: 'openmetadata', label: 'OpenMetadata' },
   { id: 'knowledge', label: 'Knowledge Graph' },
-  { id: 'orchestration', label: 'Agent orchestration' },
-  { id: 'graphrag', label: 'GraphRAG' },
-  { id: 'chatui', label: 'Chat UI' },
-  { id: 'graphragazure', label: 'GraphRAG on Azure' },
+  { id: 'graphragazure', label: 'Azure GraphRAG' },
+  { id: 'orchestration', label: 'Agent Orchestration' },
   { id: 'lead', label: 'Data Infrastructure' },
   { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
@@ -45,12 +45,10 @@ const KICKERS = {
   security: 'Roles · warehouses · cost',
   infra: 'Network · identity · secrets',
   grokbot: 'Agents per MCP server',
-  openmetadata: 'Glossary · catalog · lineage',
-  knowledge: 'Ontology · Neo4j · GraphRAG',
+  openmetadata: 'Connections · glossary · catalog',
+  knowledge: 'Ontology · Neo4j · 30 classes',
   orchestration: 'GitHub · Snowflake · agent runtimes',
-  graphrag: 'Questions · retrieval · trace',
-  chatui: 'Ask · trace · model switch',
-  graphragazure: 'Azure · gateway · harness',
+  graphragazure: 'S3 · jobs · graph · gateway',
 }
 
 const OPEN_ALIASES = {
@@ -68,8 +66,6 @@ const OPEN_ALIASES = {
   openmetadata: 'openmetadata',
   knowledge: 'knowledge',
   orchestration: 'orchestration',
-  graphrag: 'graphrag',
-  chatui: 'chatui',
   stack: 'mcp',
   mychart: 'domains',
 }
@@ -376,13 +372,12 @@ function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query =
   )
 }
 
-function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
+function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   const [ship, setShip] = useState(DIAG.workflow.platforms[0].id)
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
   const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
   const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
-  const isChat = tile.id === 'chatui'
   const isAzureCard = tile.id === 'graphragazure'
   const [cardFOpen, setCardFOpen] = useState(false)
   const databases = (tile.databases || []).filter((db) =>
@@ -393,12 +388,12 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
       id={`project-${tile.id}`}
       className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
-      {...(isChat || isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
+      {...(isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
       <div className="bx-head">
         <div>
           <p className="bx-kicker">{KICKERS[tile.id]}</p>
-          <h4 className="bx-h2">{tile.title}</h4>
+          <h3 className="bx-h2">{tile.title}</h3>
         </div>
         {isAzureCard ? null : (
           <ExpandToggle
@@ -433,25 +428,8 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             more={tile.lead ? tile.body : ''}
             moreId={`project-${tile.id}-more`}
             onOpenChange={isAzureCard ? setCardFOpen : null}
-            action={
-              isChat ? (
-                <button
-                  type="button"
-                  className="bx-moretoggle bx-chat-cta"
-                  data-testid="chat-ui-open"
-                  aria-haspopup="dialog"
-                  aria-controls="kg-explorer-modal"
-                  onClick={(event) => {
-                    event.preventDefault()
-                    event.stopPropagation()
-                    onOpenChat(event.currentTarget)
-                  }}
-                >
-                  Open the chat
-                </button>
-              ) : null
-            }
           />
+          {tile.stats ? <StatStrip stats={tile.stats} /> : null}
           {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
               {databases.map((db) => (
@@ -474,6 +452,10 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
             <GraphRagAzureDiagram large={cardFOpen} />
+          ) : tile.id === 'openmetadata' ? (
+            <OmConnections query={query} />
+          ) : tile.id === 'knowledge' ? (
+            <KnowledgeGraphCard query={query} />
           ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
@@ -621,6 +603,20 @@ function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
 
 function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   if (tile.id === 'domains') return <DomainsPanel tile={tile} tall={tall} dbId={dbId} setDbId={onDb} query={query} />
+  if (tile.id === 'openmetadata')
+    return (
+      <div className="bx-panel-body">
+        <p>{tile.body}</p>
+        <OmConnections query={query} />
+      </div>
+    )
+  if (tile.id === 'knowledge')
+    return (
+      <div className="bx-panel-body">
+        <p>{tile.body}</p>
+        <KnowledgeGraphCard query={query} />
+      </div>
+    )
   if (tile.id === 'workflow')
     return (
       <div className="bx-panel-body">
@@ -643,42 +639,27 @@ export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
   const railVisible = useRailVisible()
   const open = resolveOpen(openId)
-  const railIds = PROJECT_RAIL.map((item) => item.id)
-  const activeRail = useProjectRailActive(railVisible ? railIds : [])
-  const expandedId = open.kind === 'tile' ? open.tile.id : null
-  const [chatOpen, setChatOpen] = useState(false)
-  const chatTriggerRef = useRef(null)
   const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
   const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
-
-  const openChat = (trigger) => {
-    chatTriggerRef.current = trigger
-    setChatOpen(true)
-    if (window.location.hash !== '#kg-explorer') {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}#kg-explorer`)
-    }
-  }
-  const closeChat = () => {
-    setChatOpen(false)
-    if (window.location.hash === '#kg-explorer') {
-      window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`)
-    }
-  }
-
-  useEffect(() => {
-    const syncHash = () => {
-      if (window.location.hash === '#kg-explorer') setChatOpen(true)
-    }
-    syncHash()
-    window.addEventListener('hashchange', syncHash)
-    return () => window.removeEventListener('hashchange', syncHash)
-  }, [])
+  const railItems = PROJECT_RAIL.filter((item) => item.id === 'lead' || COPY.tiles.some((tile) => tile.id === item.id))
+  const railIds = railItems.map((item) => item.id)
+  const activeRail = useProjectRailActive(railVisible ? railIds : [])
+  const expandedId = open.kind === 'tile' ? open.tile.id : null
 
   useEffect(() => {
     if (!expandedId) return
     const el = document.getElementById(`project-${expandedId}`)
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }, [expandedId])
+
+  // Pause the shared diagram clock while the tab is hidden.
+  useEffect(() => {
+    const root = document.getElementById('projects')
+    if (!root) return undefined
+    const onVisibility = () => root.classList.toggle('is-flow-hidden', document.hidden)
+    document.addEventListener('visibilitychange', onVisibility)
+    return () => document.removeEventListener('visibilitychange', onVisibility)
+  }, [])
 
   // Escape collapses the in-place expanded tile (tiles no longer open a dialog).
   useEffect(() => {
@@ -698,7 +679,7 @@ export default function Projects({ openId, onOpen }) {
 
       {/* Rail padding applies only to this shell - title stays flush above content. */}
       <div className="bx-with-rail">
-        {railVisible ? <ProjectsJumpRail items={PROJECT_RAIL} activeId={activeRail} /> : null}
+        {railVisible ? <ProjectsJumpRail items={railItems} activeId={activeRail} /> : null}
 
         <div className="container bx">
           <p className="bx-intro">{COPY.section.intro}</p>
@@ -711,7 +692,6 @@ export default function Projects({ openId, onOpen }) {
                 onOpen={onOpen}
                 tall={tall}
                 expanded={expandedId === tile.id && tile.id !== 'graphragazure'}
-                onOpenChat={openChat}
               />
             ))}
             <div className="bx-layer-head">
@@ -728,7 +708,6 @@ export default function Projects({ openId, onOpen }) {
           </div>
         </div>
       </div>
-      <KgExplorerModal open={chatOpen} onClose={closeChat} returnFocusRef={chatTriggerRef} />
     </section>
   )
 }

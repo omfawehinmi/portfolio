@@ -23,18 +23,15 @@ test('the project popup uses a native dialog with a div fallback, Esc, and focus
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*dialog\.project-dialog[\s\S]*transition:\s*none/)
 })
 
-test('skill panels and the phone More fold interpolate height, with an instant fallback', () => {
+test('skill panels interpolate height, with an instant fallback, and cards keep a Show more fold', () => {
   const css = read('src/styles.css')
   assert.match(css, /interpolate-size:\s*allow-keywords/)
   assert.match(css, /\.skills__open \.skills__list[\s\S]*height:\s*auto/)
   assert.match(css, /prefers-reduced-motion: reduce[\s\S]*\.skills__list[\s\S]*transition:\s*none/)
-  assert.match(css, /\.project-tile__outcome[\s\S]*height:\s*1lh/)
-  assert.match(css, /\.project-tile__outcome\.is-open[\s\S]*height:\s*auto/)
-  assert.match(css, /prefers-reduced-motion: reduce[\s\S]*\.project-tile__outcome[\s\S]*transition:\s*none/)
   const projects = read('src/components/Projects.jsx')
-  assert.match(projects, /project-tile__more/)
-  assert.match(projects, /\{moreOpen \? 'Less' : 'More'\}/)
-  assert.match(projects, /project\.outcome/)
+  assert.match(projects, /bx-moretoggle/)
+  assert.match(projects, /\{open \? 'Show less' : 'Show more'\}/)
+  assert.match(projects, /project\?\.outcome/)
 })
 
 test('the document opts into OS text scale and does not fix the root in pixels', () => {

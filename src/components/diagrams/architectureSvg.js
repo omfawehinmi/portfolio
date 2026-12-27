@@ -74,7 +74,10 @@ const defs=()=>`<defs><filter id="${ID}sh" x="-50%" y="-50%" width="200%" height
  <marker id="${ID}c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.green}"/></marker>
  <marker id="${ID}w" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M1.5,1.5 L8.5,5 L1.5,8.5 Z" fill="${LIAM.ink}"/></marker></defs>`;
 // kinds: default Liam gray, 'c' green accent path, 'w' write path (ink, dashed), 'd' dashed grey
-const arrow=(d,k)=>{const col=k==='c'?LIAM.green:k==='w'?LIAM.ink:LIAM.conn;return `<path class="edge" d="${d}" fill="none" stroke="${col}" stroke-width="${COMPACT?1.15:1.35}"${k==='w'||k==='d'?' stroke-dasharray="4 3.5"':''} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${ID}${k==='c'?'c':k==='w'?'w':'a'})"/>`};
+// edge-flow is a highlight that travels the connector. pathLength keeps that travel even on short edges. CSS hides it for reduced motion.
+const flowPath=(d)=>`<path class="edge-flow" d="${d}" pathLength="100" fill="none" stroke="#12b76a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" pointer-events="none" aria-hidden="true"/>`;
+const flowLine=(x1,y1,x2,y2)=>`<line class="edge-flow" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" pathLength="100" stroke="#12b76a" stroke-width="3" stroke-linecap="round" pointer-events="none" aria-hidden="true"/>`;
+const arrow=(d,k)=>{const col=k==='c'?LIAM.green:k==='w'?LIAM.ink:LIAM.conn;return `<path class="edge" d="${d}" fill="none" stroke="${col}" stroke-width="${COMPACT?1.15:1.35}"${k==='w'||k==='d'?' stroke-dasharray="4 3.5"':''} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${ID}${k==='c'?'c':k==='w'?'w':'a'})"/>`+flowPath(d)};
 // Transparent canvas - card color shows through; no bordered diagram panel.
 const panel=(W,H)=>`<rect x="0" y="0" width="${W}" height="${H}" fill="${C.panel}" stroke="none"/>`;
 const group=(x,y,w,h,t,o={})=>{const z=o.z?Z[o.z]:null;return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${COMPACT?6:8}" fill="${o.fill||'none'}" stroke="${z?z.s:o.grey?C.line:C.line}" stroke-width="1.15" stroke-dasharray="${o.solid?'0':'3.5 3.5'}"/>`+(t?lab(x+10,y+12,t,z?z.k:o.grey?C.sub:C.accInk):'')};
@@ -115,24 +118,43 @@ export const PLATFORM={
   cursor:{bg:'#F4F4F5', stroke:'#111111', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q3Vyc29yPC90aXRsZT48cGF0aCBmaWxsPSIjMTExMTExIiBkPSJNMTEuNTAzLjEzMSAxLjg5MSA1LjY3OGEuODQuODQgMCAwIDAtLjQyLjcyNnYxMS4xODhjMCAuMy4xNjIuNTc1LjQyLjcyNGw5LjYwOSA1LjU1YTEgMSAwIDAgMCAuOTk4IDBsOS42MS01LjU1YS44NC44NCAwIDAgMCAuNDItLjcyNFY2LjQwNGEuODQuODQgMCAwIDAtLjQyLS43MjZMMTIuNDk3LjEzMWExLjAxIDEuMDEgMCAwIDAtLjk5NiAwTTIuNjU3IDYuMzM4aDE4LjU1Yy4yNjMgMCAuNDMuMjg3LjI5Ny41MTVMMTIuMjMgMjIuOTE4Yy0uMDYyLjEwNy0uMjI5LjA2NC0uMjI5LS4wNlYxMi4zMzVhLjU5LjU5IDAgMCAwLS4yOTUtLjUxbC05LjExLTUuMjU3Yy0uMTA5LS4wNjMtLjA2NC0uMjMuMDYxLS4yMyIvPjwvc3ZnPg=='},
   openai:{bg:'#E8F7F1', stroke:'#10A37F', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBmaWxsPSIjMTBBMzdGIiBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg=='},
   google:{bg:'#E8F0FE', stroke:'#4285F4', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlPC90aXRsZT48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMTIuNDggMTAuOTJ2My4yOGg3Ljg0Yy0uMjQgMS44NC0uODUzIDMuMTg3LTEuNzg3IDQuMTMzLTEuMTQ3IDEuMTQ3LTIuOTMzIDIuNC02LjA1MyAyLjQtNC44MjcgMC04LjYtMy44OTMtOC42LTguNzJzMy43NzMtOC43MiA4LjYtOC43MmMyLjYgMCA0LjUwNyAxLjAyNyA1LjkwNyAyLjM0N2wyLjMwNy0yLjMwN0MxOC43NDcgMS40NCAxNi4xMzMgMCAxMi40OCAwIDUuODY3IDAgLjMwNyA1LjM4Ny4zMDcgMTJzNS41NiAxMiAxMi4xNzMgMTJjMy41NzMgMCA2LjI2Ny0xLjE3MyA4LjM3My0zLjM2IDIuMTYtMi4xNiAyLjg0LTUuMjEzIDIuODQtNy42NjcgMC0uNzYtLjA1My0xLjQ2Ny0uMTczLTIuMDUzSDEyLjQ4eiIvPjwvc3ZnPg=='},
+  // Neo4j, Azure, AWS, and Python marks from Devicon (MIT); OpenMetadata monogram from open-metadata/OpenMetadata (Apache 2.0).
+  neo4j:{bg:'#E8F6FB', stroke:'#018BFF', src:'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cGF0aCBkPSJNNjMuMzMzIDMyLjU2N2MtNS4yLjg2Ni05LjU2NiAzLTEyLjgzMyA2LjI2Ni0zLjg2NyAzLjg2Ny01LjgzMyA4LjUtNi41IDE1LjM2Ny0uMyAzLjEzMy0uNDY3IDE1LjQ2Ny0uMiAxNS40NjcuMDY3IDAgLjctLjIzNCAxLjQtLjUzNCAxLjYzMy0uNyA1LjE2Ny0uNyA3LS4wMzNsMS40LjUuMTY3LTguMDMzYy4xNjYtOC41NjcuMzY2LTkuODY3IDEuOTY2LTEzLjA2NyAxLjEtMi4xMzMgMy43NjctNC42MzMgNi4wMzQtNS42NjcgMi42LTEuMiA2LjQtMS42NjYgOS4zMzMtMS4yIDYuMjY3IDEuMDM0IDEwIDQuNDM0IDExLjU2NyAxMC41LjYzMyAyLjQzNC42NjYgMy43LjY2NiAxNy4xdjE0LjQzNEg5My40TDkzLjIzMyA2Ny45Yy0uMS0xNC45LS4xNjYtMTUuOS0uODY2LTE4LjU2Ny0xLjktNy40LTYuNS0xMi43NjYtMTIuOTM0LTE1LjItMy40MzMtMS4zLTYuNy0xLjgtMTEuMi0xLjc2Ni0yLjIzMy4wMzMtNC40MzMuMTMzLTQuOS4yeiIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yMi43MzMgNTcuMmMtMi44NjYgMS40MzMtNC40IDQtNC40IDcuNDY3IDAgMS4xLjIgMi41LjQ2NyAzLjEzMy42MzMgMS41NjcgMi40MzMgMy40NjcgNCA0LjMgMS45IDEgNS41IDEgNy4zNjcuMDMzbDEuMzY2LS43IDQuMjY3IDIuOSA0LjI2NyAyLjkzNFY4MS43TDM1LjggODQuNjMzbC00LjMgMi45MzQtMS4xLS42NjdjLTEuNi0uOTMzLTQuNy0xLjEzMy02LjYtLjQtMiAuNzY3LTQuMDY3IDIuNi00LjgzMyA0LjMzMy0uODM0IDEuNzY3LS44MzQgNS4yMzQgMCA3IC43IDEuNTY3IDIuMzMzIDMuMyAzLjggNC4wNjcuNi4zIDIuMDMzLjYgMy4yMzMuNyAyLjguMiA1LjE2Ny0uNzMzIDYuODY3LTIuNzMzIDEuMzY2LTEuNiAyLjI2Ni00LjQgMi4wMzMtNi4zMzRsLS4xNjctMS4zNjYgNC4zLTIuOSA0LjMtMi45IDEuNTM0LjdjMi4zMzMgMSA1LjguNzY2IDgtLjU2NyAyLjQtMS41IDMuNi0zLjYzMyAzLjczMy02LjYzMy4xLTIuMSAwLTIuNTY3LS44MzMtNC4yLTIuMTY3LTQuMTM0LTctNS43LTExLjEzNC0zLjYzNGwtMS4yMzMuNi00LjIzMy0yLjktNC4yMzQtMi45LS4xLTIuMzMzYy0uMDY2LTIuOC0uODY2LTQuNi0yLjgzMy02LjIzMy0yLjUtMi4xMzQtNi4yMzMtMi41NjctOS4yNjctMS4wNjd6IiBmaWxsPSIjMDE4QkZGIi8+PC9zdmc+'},
+  azure:{bg:'#EAF4FC', stroke:'#0078D4', src:'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48ZGVmcz48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWEiIHgxPSI2MC45MTkiIHkxPSI5LjYwMiIgeDI9IjE4LjY2NyIgeTI9IjEzNC40MjMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLWNvbG9yPSIjMTE0QThCIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDY2OUJDIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWIiIHgxPSI3NC4xMTciIHkxPSI2Ny43NzIiIHgyPSI2NC4zNDQiIHkyPSI3MS4wNzYiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBzdG9wLW9wYWNpdHk9Ii4zIi8+PHN0b3Agb2Zmc2V0PSIuMDcxIiBzdG9wLW9wYWNpdHk9Ii4yIi8+PHN0b3Agb2Zmc2V0PSIuMzIxIiBzdG9wLW9wYWNpdHk9Ii4xIi8+PHN0b3Agb2Zmc2V0PSIuNjIzIiBzdG9wLW9wYWNpdHk9Ii4wNSIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1vcGFjaXR5PSIwIi8+PC9saW5lYXJHcmFkaWVudD48bGluZWFyR3JhZGllbnQgaWQ9ImF6dXJlLW9yaWdpbmFsLWMiIHgxPSI2OC43NDIiIHkxPSI1Ljk2MSIgeDI9IjExNS4xMjIiIHkyPSIxMjkuNTI1IiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHN0b3Agc3RvcC1jb2xvcj0iIzNDQ0JGNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzI4OTJERiIvPjwvbGluZWFyR3JhZGllbnQ+PC9kZWZzPjxwYXRoIGQ9Ik00Ni4wOS4wMDJoNDAuNjg1TDQ0LjU0MSAxMjUuMTM3YTYuNDg1IDYuNDg1IDAgMDEtNi4xNDYgNC40MTNINi43MzNhNi40ODIgNi40ODIgMCAwMS01LjI2Mi0yLjY5OSA2LjQ3NCA2LjQ3NCAwIDAxLS44NzYtNS44NDhMMzkuOTQ0IDQuNDE0QTYuNDg4IDYuNDg4IDAgMDE0Ni4wOSAweiIgZmlsbD0idXJsKCNhenVyZS1vcmlnaW5hbC1hKSIgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoLjU4NyA0LjQ2OCkgc2NhbGUoLjkxOTA0KSIvPjxwYXRoIGQ9Ik05Ny4yOCA4MS42MDdIMzcuOTg3YTIuNzQzIDIuNzQzIDAgMDAtMS44NzQgNC43NTFsMzguMSAzNS41NjJhNS45OTEgNS45OTEgMCAwMDQuMDg3IDEuNjFoMzMuNTc0eiIgZmlsbD0iIzAwNzhkNCIvPjxwYXRoIGQ9Ik00Ni4wOS4wMDJBNi40MzQgNi40MzQgMCAwMDM5LjkzIDQuNUwuNjQ0IDEyMC44OTdhNi40NjkgNi40NjkgMCAwMDYuMTA2IDguNjUzaDMyLjQ4YTYuOTQyIDYuOTQyIDAgMDA1LjMyOC00LjUzMWw3LjgzNC0yMy4wODkgMjcuOTg1IDI2LjEwMWE2LjYxOCA2LjYxOCAwIDAwNC4xNjUgMS41MTloMzYuMzk2bC0xNS45NjMtNDUuNjE2LTQ2LjUzMy4wMTFMODYuOTIyLjAwMnoiIGZpbGw9InVybCgjYXp1cmUtb3JpZ2luYWwtYikiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC41ODcgNC40NjgpIHNjYWxlKC45MTkwNCkiLz48cGF0aCBkPSJNOTguMDU1IDQuNDA4QTYuNDc2IDYuNDc2IDAgMDA5MS45MTcuMDAySDQ2LjU3NWE2LjQ3OCA2LjQ3OCAwIDAxNi4xMzcgNC40MDZsMzkuMzUgMTE2LjU5NGE2LjQ3NiA2LjQ3NiAwIDAxLTYuMTM3IDguNTVoNDUuMzQ0YTYuNDggNi40OCAwIDAwNi4xMzYtOC41NXoiIGZpbGw9InVybCgjYXp1cmUtb3JpZ2luYWwtYykiIHRyYW5zZm9ybT0idHJhbnNsYXRlKC41ODcgNC40NjgpIHNjYWxlKC45MTkwNCkiLz48L3N2Zz4='},
+  aws:{bg:'#FFF6E8', stroke:'#FF9900', src:'data:image/svg+xml;base64,PHN2ZyB2aWV3Qm94PSIwIDAgMTI4IDEyOCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KCTxwYXRoIGZpbGw9IiMyNTJmM2UiIGQ9Ik0zNi4zNzkgNTMuNjRjMCAxLjU2LjE2OCAyLjgyNS40NjUgMy43NS4zMzYuOTI2Ljc1OCAxLjkzOCAxLjM0NyAzLjAzMi4yMDcuMzM2LjI5My42NzIuMjkzLjk2OSAwIC40MTgtLjI1NC44NC0uOCAxLjI2MWwtMi42NTMgMS43N2MtLjM3OS4yNS0uNzU4LjM3OS0xLjA5My4zNzktLjQyMiAwLS44NDQtLjIxMS0xLjI2Ni0uNTlhMTMuMjggMTMuMjggMCAwIDEtMS41MTYtMS45OCAzNC4xNTMgMzQuMTUzIDAgMCAxLTEuMzA0LTIuNDg1Yy0zLjI4MiAzLjg3NS03LjQxIDUuODEzLTEyLjM4IDUuODEzLTMuNTM1IDAtNi4zNTUtMS4wMTItOC40MjEtMy4wMzItMi4wNjMtMi4wMjMtMy4xMTQtNC43MTgtMy4xMTQtOC4wODYgMC0zLjU3OCAxLjI2Mi02LjQ4NCAzLjgzMy04LjY3MSAyLjU2Ni0yLjE5MiA1Ljk3Ni0zLjI4NiAxMC4zMTYtMy4yODYgMS40MyAwIDIuOTAyLjEyNSA0LjQ2LjMzNiAxLjU2LjIxMSAzLjE2MS41NDcgNC44NDUuOTI2di0zLjA3NGMwLTMuMi0uNjc2LTUuNDMtMS45OC02LjczNEMyNi4wNjEgMzIuNjMzIDIzLjc4OCAzMiAyMC41NDYgMzJjLTEuNDczIDAtMi45ODguMTY4LTQuNTQ3LjU0N2EzMy40MTYgMzMuNDE2IDAgMCAwLTQuNTQ3IDEuNDMzYy0uNjc2LjI5My0xLjE4LjQ2MS0xLjQ3My41NDctLjI5Ni4wODItLjUwNy4xMjUtLjY3NS4xMjUtLjU5IDAtLjg4My0uNDIyLS44ODMtMS4zMDR2LTIuMDYzYzAtLjY3Ni4wODItMS4xOC4yOTMtMS40NzYuMjEtLjI5My41OS0uNTg2IDEuMTgtLjg4MyAxLjQ3Mi0uNzU4IDMuMjQyLTEuMzkgNS4zMDQtMS44OTUgMi4wNjMtLjU0NyA0LjI1NC0uOCA2LjU3LS44IDUuMDA4IDAgOC42NzIgMS4xMzYgMTEuMDMyIDMuNDEgMi4zMTYgMi4yNzMgMy40OTIgNS43MjYgMy40OTIgMTAuMzU5djEzLjY0Wm0tMTcuMDk0IDYuNDAzYzEuMzg3IDAgMi44Mi0uMjU0IDQuMzM2LS43NTggMS41MTYtLjUwOCAyLjg2My0xLjQzMyA0LTIuNjk1LjY3Mi0uOCAxLjE4LTEuNjg0IDEuNDMtMi42OTUuMjU0LTEuMDEyLjQyMi0yLjIzLjQyMi0zLjY2NXYtMS43NjVhMzQuNDAxIDM0LjQwMSAwIDAgMC0zLjg3MS0uNzE5IDMxLjgxNiAzMS44MTYgMCAwIDAtMy45NjEtLjI1Yy0yLjgyIDAtNC44ODMuNTQ3LTYuMjc0IDEuNjg0LTEuMzg3IDEuMTM2LTIuMDYyIDIuNzM0LTIuMDYyIDQuODQgMCAxLjk4LjUwNCAzLjQ1MyAxLjU1OCA0LjQ2NCAxLjAxMiAxLjA1MSAyLjQ4NSAxLjU1OSA0LjQyMiAxLjU1OVptMzMuODA5IDQuNTQ3Yy0uNzU4IDAtMS4yNjItLjEyNS0xLjU5OC0uNDIyLS4zNC0uMjU0LS42MzMtLjg0LS44ODctMS42NEw0MC43MTUgMjkuOThjLS4yNS0uODQzLS4zOC0xLjM5LS4zOC0xLjY4NyAwLS42NzIuMzM3LTEuMDUgMS4wMTMtMS4wNWg0LjEyNWMuOCAwIDEuMzQ3LjEyNCAxLjY0NC40MjEuMzM2LjI1LjU5Ljg0Ljg0IDEuNjRsNy4wNzQgMjcuODc2IDYuNTctMjcuODc1Yy4yMDgtLjg0LjQ2Mi0xLjM5Ljc5Ny0xLjY0LjM0LS4yNTUuOTMtLjQyMyAxLjY4OC0uNDIzaDMuMzY3Yy44IDAgMS4zNDguMTI1IDEuNjg0LjQyMi4zMzYuMjUuNjMzLjg0LjggMS42NGw2LjY1MyAyOC4yMTIgNy4yODUtMjguMjExYy4yNS0uODQuNTQ3LTEuMzkuODQtMS42NC4zMzYtLjI1NS44ODctLjQyMyAxLjY0NC0uNDIzaDMuOTE0Yy42NzYgMCAxLjA1NS4zMzYgMS4wNTUgMS4wNTEgMCAuMjEtLjA0My40MjItLjA4Ni42NzYtLjA0My4yNTQtLjEyNS41OS0uMjkzIDEuMDVMODAuODAxIDYyLjU3Yy0uMjU0Ljg0LS41NDcgMS4zODctLjg4NyAxLjY0LS4zMzYuMjU1LS44ODMuNDIzLTEuNTk4LjQyM2gtMy42MmMtLjgwMSAwLTEuMzQ4LS4xMy0xLjY4NC0uNDIyLS4zNC0uMjk3LS42MzMtLjg0NC0uODAxLTEuNjg0bC02LjUyNy0yNy4xNi02LjQ4NSAyNy4xMTdjLS4yMS44NDQtLjQ2IDEuMzkxLS44IDEuNjg0LS4zMzcuMjk3LS45MjYuNDIyLTEuNjg0LjQyMlptNTQuMTA1IDEuMTM3Yy0yLjE4NyAwLTQuMzc5LS4yNTQtNi40ODQtLjc1OC0yLjEwNi0uNTA0LTMuNzQ2LTEuMDU1LTQuODQtMS42ODQtLjY3Ni0uMzc5LTEuMTM3LS44LTEuMzA1LTEuMThhMi45MTkgMi45MTkgMCAwIDEtLjI1NC0xLjE4di0yLjE0OGMwLS44ODIuMzM2LTEuMzA0Ljk3LTEuMzA0LjI1IDAgLjUwMy4wNDMuNzU3LjEyOS4yNS4wODIuNjI5LjI1IDEuMDUuNDE4YTIzLjEwMiAyMy4xMDIgMCAwIDAgNC42MzQgMS40NzZjMS42ODMuMzM2IDMuMzI0LjUwNCA1LjAxMS41MDQgMi42NTMgMCA0LjcxNS0uNDY1IDYuMTQ1LTEuMzkgMS40MzMtLjkyNiAyLjE5MS0yLjI3NCAyLjE5MS00IDAtMS4xOC0uMzc5LTIuMTQ1LTEuMTM2LTIuOTQ2LS43NTgtLjgtMi4xOTItMS41MTYtNC4yNTQtMi4xOTFsLTYuMTA2LTEuODk1Yy0zLjA3NC0uOTY5LTUuMzQ4LTIuMzk4LTYuNzM0LTQuMjkzLTEuMzktMS44NTUtMi4xMDYtMy45MTgtMi4xMDYtNi4xMDUgMC0xLjc3LjM4LTMuMzI4IDEuMTM3LTQuNjc2YTEwLjgyOSAxMC44MjkgMCAwIDEgMy4wMzEtMy40NTNjMS4yNjItLjk2NSAyLjY5Ni0xLjY4NCA0LjM4LTIuMTg4IDEuNjgzLS41MDQgMy40NTItLjcxNSA1LjMwNC0uNzE1LjkyNiAwIDEuODk0LjA0MyAyLjgyLjE2OC45NjkuMTI1IDEuODUyLjI5MyAyLjczOC40NjEuODQuMjExIDEuNjQxLjQyMiAyLjM5OS42NzYuNzU4LjI1NCAxLjM0OC41MDQgMS43Ny43NTguNTkuMzM2IDEuMDExLjY3MiAxLjI2MSAxLjA1LjI1NC4zNC4zNzkuODAyLjM3OSAxLjM5MXYxLjk4YzAgLjg4NC0uMzM2IDEuMzQ4LS45NjkgMS4zNDgtLjMzNiAwLS44ODMtLjE3MS0xLjU5Ny0uNTA3LTIuNDAzLTEuMDk0LTUuMDk4LTEuNjQxLTguMDg2LTEuNjQxLTIuMzk5IDAtNC4yOTMuMzc5LTUuNTk4IDEuMTgtMS4zMDkuNzk3LTEuOTggMi4wMi0xLjk4IDMuNzQ2IDAgMS4xOC40MjEgMi4xOTEgMS4yNjEgMi45ODguODQ0LjggMi40MDMgMS42MDIgNC42MzMgMi4zMTZsNS45OCAxLjg5NWMzLjAzMi45NjkgNS4yMiAyLjMxNiA2LjUyNCA0LjA0MyAxLjMwNSAxLjcyNyAxLjkzOCAzLjcwNyAxLjkzOCA1Ljg5NSAwIDEuODEyLS4zOCAzLjQ1My0xLjA5NCA0Ljg4Mi0uNzU4IDEuNDM0LTEuNzcgMi42OTYtMy4wNzQgMy43MDctMS4zMDUgMS4wNTEtMi44NjQgMS44MDktNC42NzIgMi4zNi0xLjg5NS41ODYtMy44NzUuODgzLTYuMDI0Ljg4M1ptMCAwIi8+Cgk8cGF0aCBmaWxsPSIjZjkwIiBkPSJNMTE4IDczLjM0OGMtNC40MzIuMDYzLTkuNjY0IDEuMDUyLTEzLjYyMSAzLjgzMi0xLjIyMy44ODMtMS4wMTIgMi4wNjIuMzM2IDEuODk0IDQuNTA4LS41NDcgMTQuNDQtMS43MjYgMTYuMjEuNTQ3IDEuNzcgMi4yMy0xLjk3NiAxMS42Mi0zLjY2MyAxNS43OS0uNTA0IDEuMjYuNTkgMS43NjkgMS43MjYuOCA3LjQxLTYuMjMxIDkuMzQ4LTE5LjI0MiA3LjgzMi0yMS4xMzctLjc1Ny0uOTI1LTQuMzg4LTEuNzktOC44Mi0xLjcyNnpNMS42MyA3NS44NTljLS45MjcuMTE2LTEuMzQ3IDEuMjM2LS4zNjggMi4xMjEgMTYuNTA4IDE0LjkwMiAzOC4zNTkgMjMuODcyIDYyLjYxMyAyMy44NzIgMTcuMzA1IDAgMzcuNDMtNS40MyA1MS4yODEtMTUuNjYgMi4yNzMtMS42ODguMjk3LTQuMjU0LTIuMDItMy4yMDQtMTUuNTM0IDYuNTctMzIuNDIxIDkuNzctNDcuNzg4IDkuNzctMjIuNzc4IDAtNDQuOC02LjI3My02Mi42NTMtMTYuNjMzLS4zOS0uMjMxLS43NTUtLjMwNC0xLjA2NC0uMjY2eiIvPgo8L3N2Zz4='},
+  python:{bg:'#EAF3FB', stroke:'#3776AB', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48bGluZWFyR3JhZGllbnQgaWQ9InB5dGhvbi1vcmlnaW5hbC1hIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjcwLjI1MiIgeTE9IjEyMzcuNDc2IiB4Mj0iMTcwLjY1OSIgeTI9IjExNTEuMDg5IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC41NjMgMCAwIC0uNTY4IC0yOS4yMTUgNzA3LjgxNykiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVBOUZENCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzMwNjk5OCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJweXRob24tb3JpZ2luYWwtYiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIyMDkuNDc0IiB5MT0iMTA5OC44MTEiIHgyPSIxNzMuNjIiIHkyPSIxMTQ5LjUzNyIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCguNTYzIDAgMCAtLjU2OCAtMjkuMjE1IDcwNy44MTcpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkQ0M0IiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkU4NzMiLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGZpbGw9InVybCgjcHl0aG9uLW9yaWdpbmFsLWEpIiBkPSJNNjMuMzkxIDEuOTg4Yy00LjIyMi4wMi04LjI1Mi4zNzktMTEuOCAxLjAwNy0xMC40NSAxLjg0Ni0xMi4zNDYgNS43MS0xMi4zNDYgMTIuODM3djkuNDExaDI0LjY5M3YzLjEzN0gyOS45NzdjLTcuMTc2IDAtMTMuNDYgNC4zMTMtMTUuNDI2IDEyLjUyMS0yLjI2OCA5LjQwNS0yLjM2OCAxNS4yNzUgMCAyNS4wOTYgMS43NTUgNy4zMTEgNS45NDcgMTIuNTE5IDEzLjEyNCAxMi41MTloOC40OTFWNjcuMjM0YzAtOC4xNTEgNy4wNTEtMTUuMzQgMTUuNDI2LTE1LjM0aDI0LjY2NWM2Ljg2NiAwIDEyLjM0Ni01LjY1NCAxMi4zNDYtMTIuNTQ4VjE1LjgzM2MwLTYuNjkzLTUuNjQ2LTExLjcyLTEyLjM0Ni0xMi44MzctNC4yNDQtLjcwNi04LjY0NS0xLjAyNy0xMi44NjYtMS4wMDh6TTUwLjAzNyA5LjU1N2MyLjU1IDAgNC42MzQgMi4xMTcgNC42MzQgNC43MjEgMCAyLjU5My0yLjA4MyA0LjY5LTQuNjM0IDQuNjktMi41NiAwLTQuNjMzLTIuMDk3LTQuNjMzLTQuNjktLjAwMS0yLjYwNCAyLjA3My00LjcyMSA0LjYzMy00LjcyMXoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTAuMjYpIi8+PHBhdGggZmlsbD0idXJsKCNweXRob24tb3JpZ2luYWwtYikiIGQ9Ik05MS42ODIgMjguMzh2MTAuOTY2YzAgOC41LTcuMjA4IDE1LjY1NS0xNS40MjYgMTUuNjU1SDUxLjU5MWMtNi43NTYgMC0xMi4zNDYgNS43ODMtMTIuMzQ2IDEyLjU0OXYyMy41MTVjMCA2LjY5MSA1LjgxOCAxMC42MjggMTIuMzQ2IDEyLjU0NyA3LjgxNiAyLjI5NyAxNS4zMTIgMi43MTMgMjQuNjY1IDAgNi4yMTYtMS44MDEgMTIuMzQ2LTUuNDIzIDEyLjM0Ni0xMi41NDd2LTkuNDEySDYzLjkzOHYtMy4xMzhoMzcuMDEyYzcuMTc2IDAgOS44NTItNS4wMDUgMTIuMzQ4LTEyLjUxOSAyLjU3OC03LjczNSAyLjQ2Ny0xNS4xNzQgMC0yNS4wOTYtMS43NzQtNy4xNDUtNS4xNjEtMTIuNTIxLTEyLjM0OC0xMi41MjFoLTkuMjY4ek03Ny44MDkgODcuOTI3YzIuNTYxIDAgNC42MzQgMi4wOTcgNC42MzQgNC42OTIgMCAyLjYwMi0yLjA3NCA0LjcxOS00LjYzNCA0LjcxOS0yLjU1IDAtNC42MzMtMi4xMTctNC42MzMtNC43MTkgMC0yLjU5NSAyLjA4My00LjY5MiA0LjYzMy00LjY5MnoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTAuMjYpIi8+PHJhZGlhbEdyYWRpZW50IGlkPSJweXRob24tb3JpZ2luYWwtYyIgY3g9IjE4MjUuNjc4IiBjeT0iNDQ0LjQ1IiByPSIyNi43NDMiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMCAtLjI0IC0xLjA1NSAwIDUzMi45NzkgNTU3LjU3NikiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNCOEI4QjgiIHN0b3Atb3BhY2l0eT0iLjQ5OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdGN0Y3RiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48cGF0aCBvcGFjaXR5PSIuNDQ0IiBmaWxsPSJ1cmwoI3B5dGhvbi1vcmlnaW5hbC1jKSIgZD0iTTk3LjMwOSAxMTkuNTk3YzAgMy41NDMtMTQuODE2IDYuNDE2LTMzLjA5MSA2LjQxNi0xOC4yNzYgMC0zMy4wOTItMi44NzMtMzMuMDkyLTYuNDE2IDAtMy41NDQgMTQuODE1LTYuNDE3IDMzLjA5Mi02LjQxNyAxOC4yNzUgMCAzMy4wOTEgMi44NzIgMzMuMDkxIDYuNDE3eiIvPjwvc3ZnPgo='},
+  s3:{bg:'#FDECEA', stroke:'#E25444', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZmlsbD0iI0M0NEIzQyIgZD0iTTggMThjMC03LjIgMTAuNy0xMyAyNC0xM3MyNCA1LjggMjQgMTN2MjhjMCA3LjItMTAuNyAxMy0yNCAxM1M4IDUzLjIgOCA0NlYxOHoiLz4KICA8ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOCIgcng9IjI0IiByeT0iMTMiIGZpbGw9IiNGM0IyQTgiLz4KICA8ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOCIgcng9IjE1IiByeT0iNy41IiBmaWxsPSIjN0IxRDEzIi8+CiAgPHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTE4IDMyLjVoMjh2NUgxOHptMCA5aDI4djVIMTh6Ii8+Cjwvc3ZnPgo='},
+  openmetadata:{bg:'#F1F0FE', stroke:'#7147E8', src:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDkiIHZpZXdCb3g9IjAgMCA0MCA0OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzIzNjAxXzMxMDYyKSI+CjxtYXNrIGlkPSJtYXNrMF8yMzYwMV8zMTA2MiIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0OSI+CjxwYXRoIGQ9Ik00MCAwSDBWNDguMzAxOUg0MFYwWiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzIzNjAxXzMxMDYyKSI+CjxwYXRoIGQ9Ik0wLjAwMDYzMDE0IDkuODEyNUwwIDM4LjIzMzlDMC4wODU5NzIxIDQzLjgwMjQgOS4wMDc3IDQ4LjMwMzEgMjAgNDguMzAzMUMzMC45OTIzIDQ4LjMwMzEgMzkuOTEzNCA0My44MDI0IDM5Ljk5OTMgMzguMjMzOUw0MCA5LjgxMjVDMzkuOTE0IDE1LjM4MTEgMzAuOTkyMyAxOS44ODE4IDIwIDE5Ljg4MThDOS4wMDc3IDE5Ljg4MTggMC4wODY2MDIzIDE1LjM4MTEgMC4wMDA2MzAxNCA5LjgxMjVaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMjM2MDFfMzEwNjIpIi8+CjxwYXRoIGQ9Ik0yMCAyMC4zNzc0QzMxLjA0NTcgMjAuMzc3NCA0MCAxNS44MTU3IDQwIDEwLjE4ODZDNDAgNC41NjE2MiAzMS4wNDU3IDAgMjAgMEM4Ljk1NDM0IDAgMCA0LjU2MTYyIDAgMTAuMTg4NkMwIDE1LjgxNTcgOC45NTQzNCAyMC4zNzc0IDIwIDIwLjM3NzRaTTIwLjA3OTkgMTUuNDA1M0MyNS42MDI4IDE1LjQwNTMgMzAuMDggMTMuMTI0NSAzMC4wOCAxMC4zMTA5QzMwLjA4IDcuNDk3NDEgMjUuNjAyOCA1LjIxNjYgMjAuMDc5OSA1LjIxNjZDMTQuNTU3MSA1LjIxNjYgMTAuMDggNy40OTc0MSAxMC4wOCAxMC4zMTA5QzEwLjA4IDEzLjEyNDUgMTQuNTU3MSAxNS40MDUzIDIwLjA3OTkgMTUuNDA1M1oiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjOEQ2QUYxIi8+CjxwYXRoIGQ9Ik0xMy42ODQyIDM0LjQ5NjJWNDEuMDQ1OEMxMy42ODQyIDQxLjYyNTMgMTMuMDU4MiA0MS45ODg2IDEyLjU1NSA0MS43MDExTDcuMzAyMTggMzguNjk5NEM3LjA2NzAxIDM4LjU2NTEgNi45MjE4OCAzOC4zMTUgNi45MjE4OCAzOC4wNDQyVjIyLjc1NjlDNi45MjE4OCAyMi4xNjg0IDcuNTY1NDQgMjEuODA2NCA4LjA2ODQ2IDIyLjExMThMMTkuNjU2OCAyOS4xNTAyQzE5Ljg5NTEgMjkuMjk0OSAyMC4xOTM3IDI5LjI5NjUgMjAuNDMzNSAyOS4xNTQ0TDMyLjM0ODQgMjIuMDkxQzMyLjg1MTUgMjEuNzkyOCAzMy40ODggMjIuMTU1NCAzMy40ODggMjIuNzQwMlYzOC4zNDc1QzMzLjQ4OCAzOC42MjgyIDMzLjMzMjIgMzguODg1OCAzMy4wODM1IDM5LjAxNjFMMjcuODMwNiA0MS43Njc2QzI3LjMyODEgNDIuMDMwNyAyNi43MjU3IDQxLjY2NjMgMjYuNzI1NyA0MS4wOTlWMzQuNDYzNkMyNi43MjU3IDMzLjg4NTUgMjYuMTAyMiAzMy41MjIgMjUuNTk5MSAzMy44MDY5TDIwLjQyNTIgMzYuNzM2N0MyMC4xODk0IDM2Ljg3MDIgMTkuOTAwMiAzNi44NjcxIDE5LjY2NzQgMzYuNzI4NkwxNC44MjQ4IDMzLjg0NzZDMTQuMzIxNyAzMy41NDgyIDEzLjY4NDIgMzMuOTEwNyAxMy42ODQyIDM0LjQ5NjJaIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+CjwvZz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8yMzYwMV8zMTA2MiIgeDE9IjIwIiB5MT0iMTQuMTk3NSIgeDI9IjIwIiB5Mj0iNDguMzAzMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMzUxOThFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhENkFGMSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzIzNjAxXzMxMDYyIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQ4LjMwMTkiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+'},
 };
 const BADGE=14;
+const BADGE_MAX=22;
+/** Base badge is 14. Roomy nodes scale the same chrome up, still bottom-right. */
+export const badgeSize=(w,h)=>{
+  const room=Math.min(Number(w)||0,Number(h)||0);
+  if(room>=96) return BADGE_MAX;
+  if(room>=80) return 20;
+  if(room>=64) return 18;
+  if(room>=50) return 16;
+  return BADGE;
+};
 export const platformBadge=(x,y,w,h,plat)=>{
-  if(Array.isArray(plat)) return plat.map((q,i)=>platformBadge(x-i*(BADGE+3),y,w,h,q)).reverse().join('');
+  const s=badgeSize(w,h);
+  if(Array.isArray(plat)) return plat.map((q,i)=>platformBadge(x-i*(s+3),y,w,h,q)).reverse().join('');
   if(!plat||!PLATFORM[plat]) return '';
-  const s=BADGE;
   const bx=x+w-s/2-4, by=y+h-s/2-4;
   const p=PLATFORM[plat];
   const icon=s*0.66;
   return `<g class="nd-plat" pointer-events="none" aria-hidden="true"><circle cx="${bx}" cy="${by}" r="${s/2}" fill="${p.bg}" stroke="${p.stroke}" stroke-width="0.9"/><image href="${p.src}" xlink:href="${p.src}" x="${bx-icon/2}" y="${by-icon/2}" width="${icon}" height="${icon}" preserveAspectRatio="xMidYMid meet"/></g>`;
 };
 /** Width a node reserves on its right edge so text never runs under its logo badges. */
-const badgeReserve=(plat)=>{const n=Array.isArray(plat)?plat.filter((q)=>PLATFORM[q]).length:(plat&&PLATFORM[plat]?1:0);return n?n*(BADGE+3)+4:0};
+const badgeReserve=(plat,w,h)=>{const n=Array.isArray(plat)?plat.filter((q)=>PLATFORM[q]).length:(plat&&PLATFORM[plat]?1:0);const s=w&&h?badgeSize(w,h):BADGE;return n?n*(s+3)+4:0};
 // node: soft Issuing-style block; interactive .nd group for hover/click enlarge.
-const node=(shape,x,y,w,lines,o={})=>{const [px,py]=insetFor(shape);const rsv=shape==='dia'?0:badgeReserve(o.platform);const maxW=w-2*px-rsv;const L=[];
- const lhMul=DENSITY<0.95?1.05:(COMPACT?1.1:1.25);
- lines.forEach(l=>{const sz=fs(l.sz||10),ww=l.w||500;wrapW(l.t,maxW,sz,ww,l.it,l.mono).forEach(s=>L.push({...l,t:s,sz,lh:sz*lhMul}))});
- const th=L.reduce((a,l)=>a+l.lh,0);const minH=o.h?Math.round(o.h*Math.min(1,DENSITY+0.08)):0;const h=Math.max(minH,th+2*py+(shape==='cyl'?(COMPACT?2:4):0));let ty=y+(h-th)/2+(shape==='cyl'?2:0),g='';
+const node=(shape,x,y,w,lines,o={})=>{const [px,py]=insetFor(shape);const lhMul=DENSITY<0.95?1.05:(COMPACT?1.1:1.25);
+ const layout=(rsv)=>{const L=[];const maxW=w-2*px-rsv;lines.forEach(l=>{const sz=fs(l.sz||10),ww=l.w||500;wrapW(l.t,maxW,sz,ww,l.it,l.mono).forEach(s=>L.push({...l,t:s,sz,lh:sz*lhMul}))});
+  const th=L.reduce((a,l)=>a+l.lh,0);const minH=o.h?Math.round(o.h*Math.min(1,DENSITY+0.08)):0;const h=Math.max(minH,th+2*py+(shape==='cyl'?(COMPACT?2:4):0));return {L,th,h,rsv}};
+ let laid=layout(shape==='dia'?0:badgeReserve(o.platform,w,o.h||48));
+ if(shape!=='dia'){const next=badgeReserve(o.platform,w,laid.h);if(next!==laid.rsv)laid=layout(next)}
+ const {L,th,h,rsv}=laid;let ty=y+(h-th)/2+(shape==='cyl'?2:0),g='';
  L.forEach(l=>{g+=T(x+(w-rsv)/2,ty+l.lh/2,l.t,{sz:l.sz,w:l.w||500,c:l.c||(l.sub?C.sub:C.ink),it:l.it,mono:l.mono});ty+=l.lh});
  const nid=o.id||`${shape}-${Math.round(x)}-${Math.round(y)}`;
  const plat=platformBadge(x,y,w,h,o.platform);
@@ -276,8 +298,8 @@ export function dErd(D, inst=""){
  o+=tag(xs[1]+w/2,y+hs[1]+24,'indexes')+tag(xs[2]+w/2,y+hs[2]+24,'reads');
  const ky=y2;
  o+=T(16,ky+10,'Relationships',{sz:10,w:600,a:'start'});
- o+=`<line class="edge" x1="16" y1="${ky+28}" x2="48" y2="${ky+28}" stroke="${C.conn}" stroke-width="1.35" stroke-linecap="round"/>`+T(56,ky+28,'primary path',{sz:9.2,c:C.sub,a:'start'});
- o+=`<line class="edge" x1="16" y1="${ky+48}" x2="48" y2="${ky+48}" stroke="${C.conn}" stroke-width="1.35" stroke-dasharray="4 3.5" stroke-linecap="round"/>`+T(56,ky+48,'derived or read',{sz:9.2,c:C.sub,a:'start'});
+ o+=`<line class="edge" x1="16" y1="${ky+28}" x2="48" y2="${ky+28}" stroke="${C.conn}" stroke-width="1.35" stroke-linecap="round"/>`+flowLine(16,ky+28,48,ky+28)+T(56,ky+28,'primary path',{sz:9.2,c:C.sub,a:'start'});
+ o+=`<line class="edge" x1="16" y1="${ky+48}" x2="48" y2="${ky+48}" stroke="${C.conn}" stroke-width="1.35" stroke-dasharray="4 3.5" stroke-linecap="round"/>`+flowLine(16,ky+48,48,ky+48)+T(56,ky+48,'derived or read',{sz:9.2,c:C.sub,a:'start'});
  o+=T(16,ky+70,'Real object names, no row data',{sz:9.2,c:C.sub,a:'start'});
  const notePad=14,noteW=W-32;const nl=wrapW(D.erd.searchNote,noteW-2*notePad,9.6,400,1);
  const noteH=notePad*2+Math.max(1,nl.length)*14;const noteY=Math.max(y2+s1.h,ky+92)+20;
@@ -523,7 +545,7 @@ export function dDatabase(D, dbId, inst=""){
     else { x1=ag.x+ag.w/2; x2=bg.x+bg.w/2; }
     // Orthogonal-ish cubic like Style A (no Issuing arrowheads, Liam gray connectors)
     const mx=(x1+x2)/2;
-    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`;
+    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
   });
 
   laid.forEach((t,ti)=>{
@@ -591,7 +613,9 @@ export function dAirflow(D, inst=""){
     const sub={schedule:`${d.at} ET · ${d.by}`,'parent DAG':`from ${d.by}`,'window step':`step in ${d.by}`}[d.trigger]??d.by;
     const wl=wrapW(`→ ${d.writes}`,cw-18,ssz,400),sl=[...wrapW(sub,cw-18,ssz,400),...wl];
     const pills=[d.trigger,d.runs,...(d.also?[d.also]:[])],rows=[[]];let rw=0;
-    pills.forEach((t)=>{const w=pillW(t);if(rows.at(-1).length&&rw+w>cw-18-BADGE-4){rows.push([]);rw=0}rows.at(-1).push(t);rw+=w+4});
+    const guessH=10+tl.length*tsz*lh+sl.length*ssz*lh+20;
+    const badge=badgeSize(cw,guessH);
+    pills.forEach((t)=>{const w=pillW(t);if(rows.at(-1).length&&rw+w>cw-18-badge-4){rows.push([]);rw=0}rows.at(-1).push(t);rw+=w+4});
     return {d,tl,sl,nw:wl.length,rows,h:10+tl.length*tsz*lh+sl.length*ssz*lh+20+(rows.length-1)*17}};
   const card=(x,y,c)=>{const d=c.d;const hero=d.trigger==='schedule';let g='',ty=y+7;
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
@@ -624,12 +648,18 @@ export function dAirflow(D, inst=""){
 
 /** Left-aligned card (Ship path style) with optional pill and platform badge; returns {g,h}. */
 const PILLS={gate:{c:'#b54708',f:'#fffaeb',s:'#fedf89'},ok:{c:'#0f7a4c',f:'#ecfdf3',s:'#abefc6'},plain:{c:LIAM.schema,f:'#fff',s:LIAM.border},red:{c:'#b42318',f:'#fef3f2',s:'#fecdca'},blue:{c:'#175cd3',f:'#eff8ff',s:'#b2ddff'}};
-const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;const rsv=badgeReserve(c.logo);
-  const tl=wrapW(c.t,w-18-rsv,tsz,600),sl=c.s?wrapW(c.s,w-18-rsv,ssz,400):[];
+const lcard=(x,y,w,c,o={})=>{const tsz=o.tsz||9.2,ssz=o.ssz||8,lh=1.25;
   const pills=c.pills||(c.gate?[{t:c.gate,k:'gate'}]:c.target?[{t:c.target,k:'ok'}]:[]);
-  const pl=[];let px=0,row=0;pills.forEach((p)=>{const pw=meas(p.t,7.4,600,0,1)/0.9+14;if(px&&px+pw>w-18-rsv){px=0;row++}pl.push({...p,pw,dx:px,row});px+=pw+4});
-  const rows=pills.length?row+1:0;
-  const h=Math.max(o.h||0,12+tl.length*tsz*lh+sl.length*ssz*lh+rows*17+(rows?2:0));let g='',ty=y+6;
+  const layout=(rsv)=>{
+    const tl=wrapW(c.t,w-18-rsv,tsz,600),sl=c.s?wrapW(c.s,w-18-rsv,ssz,400):[];
+    const pl=[];let px=0,row=0;pills.forEach((p)=>{const pw=meas(p.t,7.4,600,0,1)/0.9+14;if(px&&px+pw>w-18-rsv){px=0;row++}pl.push({...p,pw,dx:px,row});px+=pw+4});
+    const rows=pills.length?row+1:0;
+    const h=Math.max(o.h||0,12+tl.length*tsz*lh+sl.length*ssz*lh+rows*17+(rows?2:0));
+    return {tl,sl,pl,rows,h,rsv};
+  };
+  let laid=layout(badgeReserve(c.logo,w,o.h||48));
+  const next=badgeReserve(c.logo,w,laid.h);if(next!==laid.rsv)laid=layout(next);
+  const {tl,sl,pl,h,rsv}=laid;let g='',ty=y+6;
   tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
   sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
   pl.forEach((p)=>{const P=PILLS[p.k]||PILLS.ok;const px0=x+9+p.dx,py=ty+3+p.row*17;g+=`<rect x="${px0}" y="${py}" width="${p.pw}" height="14" rx="7" fill="${P.f}" stroke="${P.s}"/>`+T(px0+p.pw/2,py+7.4,p.t,{sz:7.4,w:600,c:P.c,mono:1})});
@@ -775,7 +805,7 @@ export function dMychart(D,tall, inst=""){
     steps.slice(r1).forEach((s,i)=>{o+=place(s,x2[i],y2,w2,h2).g+badge(x2[i],y2,r1+i+1)});
     for(let i=0;i<r1-1;i++){const mid=y1+h1/2;a+=arrow(`M${x1[i]+w1},${mid} H${x1[i+1]}`,'c')}
     const turnX=x1[r1-1]+w1/2, midY=y1+h1+10, destX=x2[0]+w2/2;
-    a+=`<path d="M${turnX},${y1+h1} V${midY} H${destX}" fill="none" stroke="${C.accInk}" stroke-width="1.1" stroke-linejoin="round"/>`;
+    a+=`<path class="edge" d="M${turnX},${y1+h1} V${midY} H${destX}" fill="none" stroke="${C.accInk}" stroke-width="1.1" stroke-linejoin="round"/>`+flowPath(`M${turnX},${y1+h1} V${midY} H${destX}`);
     a+=arrow(`M${destX},${midY} V${y2}`,'c');
     for(let i=0;i<r2-1;i++){const mid=y2+h2/2;a+=arrow(`M${x2[i]+w2},${mid} H${x2[i+1]}`,'c')}
     const footY=y2+h2+24;
@@ -880,3 +910,77 @@ export function dToolFlow(item, inst=""){
   a+=arrow('M214,76 H248','c')+arrow('M114,104 V126','c');
   o+=legend(14,198,['agent','data'],W-20);
   return svg(W,220,item?.label||'Tool',a+o)};
+
+/** Public-card Liam Style A primitives. Same chrome as the Data Infrastructure
+ * diagrams: white nodes, 1px #e2e5eb borders, soft shadows, #f3f5f8 header bars,
+ * muted #98a2b3 connectors, and #12b76a only on hero nodes and accent arrows.
+ * Labels stay at or above 12px for the public portfolio cards.
+ * Platform badges use the shared PLATFORM chrome, sit in the bottom-right
+ * corner, and scale up when the node has room. They never sit in the header. */
+const liamEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+
+export function liamPublicBegin(id) {
+  ID = String(id || 'lp')
+  setCompact(false)
+  setDensity(1)
+}
+
+export function liamPublicDefs() {
+  return defs()
+}
+
+export function liamPublicSvg(W, H, title, body, cls = '') {
+  return svg(W, H, title, body, cls).replace('role="img"', 'role="group"')
+}
+
+export function liamPublicGroup(x, y, w, h, label) {
+  const head = label
+    ? T(x + 10, y + 16, String(label).toUpperCase(), { sz: 12, w: 500, ls: 0.4, c: C.accInk, a: 'start' })
+    : ''
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${LIAM.border}" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>${head}`
+}
+
+export function liamPublicArrow(d, accent) {
+  return arrow(d, accent ? 'c' : undefined)
+}
+
+export function liamPublicLine(d) {
+  return `<path class="edge" d="${d}" fill="none" stroke="${LIAM.conn}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>${flowPath(d)}`
+}
+
+export function liamPublicBadge(x, y, w, h, plat) {
+  return platformBadge(x, y, w, h, plat)
+}
+
+export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
+  const hero = !!o.hero
+  const lines = Array.isArray(title) ? title : [title]
+  const sub = subs || []
+  const headerH = o.header ? 24 : 0
+  let g = `<g class="nd" tabindex="0" role="button" data-node="${liamEsc(o.id || lines.join(' ') || 'node')}" data-b="${x},${y},${w},${h},8,6" data-shape="box"`
+  if (o.noteTitle) g += ` data-note-title="${liamEsc(o.noteTitle)}" data-note-text="${liamEsc(o.noteText || '')}"`
+  g += `><g class="nd-face" fill="#ffffff" stroke="${hero ? LIAM.green : LIAM.border}" stroke-width="${hero ? 1.5 : 1}" filter="url(#${ID}${hero ? 'shH' : 'sh'})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></g>`
+  if (o.header) {
+    g += `<path d="M${x + 1},${y + headerH} V${y + 9} Q${x + 1},${y + 1} ${x + 9},${y + 1} H${x + w - 9} Q${x + w - 1},${y + 1} ${x + w - 1},${y + 9} V${y + headerH} Z" fill="${LIAM.header}"/>`
+    g += T(x + 10, y + 13, o.header, { sz: 12, w: 500, c: LIAM.schema, a: 'start' })
+  }
+  const bodyTop = y + headerH
+  const bodyH = h - headerH
+  const total = lines.length + sub.length
+  const rsv = badgeReserve(o.platform, w, h)
+  const tx = x + (w - rsv) / 2
+  let cy = bodyTop + bodyH / 2 - ((total - 1) * 16) / 2
+  lines.forEach((t) => {
+    g += T(tx, cy, t, { sz: 13, w: 600, c: LIAM.ink })
+    cy += 16
+  })
+  sub.forEach((t) => {
+    g += T(tx, cy, t, { sz: 12, c: LIAM.schema })
+    cy += 16
+  })
+  if (o.platform) {
+    // Bottom-right. Scale up when the node has room.
+    g += platformBadge(x, y, w, h, o.platform)
+  }
+  return `${g}</g>`
+}
