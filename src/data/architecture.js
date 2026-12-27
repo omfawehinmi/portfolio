@@ -71,9 +71,9 @@ export const COPY = {
       n: '15',
       title: 'Azure GraphRAG',
       lead:
-        'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Snowflake Cortex Search links those rows by node id. API Management Consumption is the AI gateway for models.',
+        'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Neo4j hybrid search retrieves with vector and full-text search. API Management Consumption is the AI gateway for models.',
       body:
-        'The process flow starts when files land in a private S3 bucket. Azure Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j runs on Azure Container Apps with minReplicas 0 and holds both the knowledge graph and the embeddings. Snowflake Cortex Search is linked to that graph by node id. A question then goes through Azure API Management on the Consumption tier, which is the AI gateway for model calls. GraphRAG answers from the linked rows. The architecture figure uses the same left-to-right path as the household data architecture card: source, jobs, graph, search, and gateway. Snowflake remains the data infrastructure underneath.',
+        'The process flow starts when files land in a private S3 bucket. Azure Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j runs on Azure Container Apps with minReplicas 0 and holds both the knowledge graph and the embeddings. Retrieval runs in Neo4j on Azure with vector and full-text search fused by RRF, then 1 to 3 hop Cypher traversal and a BGE re-ranker sidecar. A question then goes through Azure API Management on the Consumption tier, which is the AI gateway for model calls. GraphRAG answers from the graph. The architecture figure uses the same left-to-right path as the household data architecture card, with source, jobs, graph, search, and gateway.',
     },
     {
       id: 'orchestration',

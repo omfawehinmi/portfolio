@@ -12,9 +12,9 @@ import {
 
 // Card F Azure GraphRAG. Liam ERD Style A chrome from architectureSvg.js.
 // Locked path: private S3 -> Container Apps Jobs (chunk + one-time BGE) ->
-// Neo4j on Container Apps (minReplicas 0, graph + embeddings) + Snowflake
-// Cortex Search linked by node id. Models route through API Management
-// Consumption. No Azure AI Search.
+// Neo4j on Container Apps (minReplicas 0, graph + embeddings) -> Neo4j hybrid
+// search (vector + full-text with RRF, 1-3 hop Cypher, BGE re-ranker sidecar).
+// Models route through API Management Consumption. No Azure AI Search.
 // Layouts: wide (1200+), medium (600-1199), narrow (under 600).
 // Large variants are used when Show more is open.
 
@@ -44,19 +44,19 @@ function fwrap(id, W, H, body, alt, cls) {
 }
 
 const ARCH_ALT =
-  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node id. Gateway: Azure API Management Consumption routes model calls.'
+  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Neo4j hybrid search runs vector and full-text retrieval. Gateway: Azure API Management Consumption routes model calls.'
 
 const FLOW_ALT =
-  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node id. API Management routes the model, and GraphRAG answers from those linked rows.'
+  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Neo4j hybrid search retrieves with vector and full-text search. API Management routes the model, and GraphRAG answers from the graph.'
 
 export const AZURE_FLOW_STEPS = [
   { n: 1, type: 'trigger', label: ['Files land in', 'private S3'], platform: 's3' },
   { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'], platform: 'python' },
   { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'], platform: 'python' },
   { n: 4, type: 'action', label: ['Neo4j graph', 'embeddings'], platform: 'neo4j' },
-  { n: 5, type: 'action', label: ['Cortex Search', 'links node id'], platform: 'snowflake' },
+  { n: 5, type: 'action', label: ['Neo4j hybrid', 'search'], platform: 'neo4j' },
   { n: 6, type: 'action', label: ['APIM routes', 'the model'], platform: 'azure' },
-  { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'], platform: 'snowflake' },
+  { n: 7, type: 'outcome', label: ['Answer from', 'the graph'], platform: 'neo4j' },
 ]
 
 const ARCH_LANES = [
@@ -99,13 +99,13 @@ const ARCH_LANES = [
   {
     label: 'Search',
     nodes: [{
-      t: 'Cortex Search',
-      s: ['linked by node id'],
+      t: ['Neo4j hybrid', 'search'],
+      s: ['vector + full-text'],
       hero: false,
       header: 'Search',
-      platform: 'snowflake',
-      noteTitle: 'Cortex Search',
-      noteText: 'Snowflake Cortex Search is linked to the graph by node id.',
+      platform: 'neo4j',
+      noteTitle: 'Neo4j hybrid search',
+      noteText: 'Retrieval runs in Neo4j on Azure. Vector and full-text search fuse with RRF, then 1 to 3 hop Cypher traversal and a BGE re-ranker sidecar.',
     }],
   },
   {
@@ -117,7 +117,7 @@ const ARCH_LANES = [
       header: 'Gateway',
       platform: 'azure',
       noteTitle: 'API Management',
-      noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the linked rows.',
+      noteText: 'API Management Consumption is the AI gateway for model calls. GraphRAG then answers from the graph.',
     }],
   },
 ]
