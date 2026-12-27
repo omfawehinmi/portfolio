@@ -8,10 +8,12 @@ import SectionHeader from './ui/SectionHeader.jsx'
 import KgExplorerModal from '../kg/KgExplorerModal.jsx'
 import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
-import AzureGraphCardFigures from './diagrams/AzureGraphCardFigures.jsx'
 import OmConnections from './OmConnections.jsx'
+import KnowledgeGraphCard from './KnowledgeGraphCard.jsx'
 
 // Card E Transfer Learning stays reserved and is not rendered.
+// Locked ontology order: Azure GraphRAG, OpenMetadata, Knowledge Graph, Agent Orchestration.
+// Agent Orchestration is reserved after Knowledge Graph and renders when that card is on this branch.
 // Card F is the sibling tile with the two-lane reference architecture figure.
 const ONTOLOGY_TILE_IDS = ['graphragazure', 'openmetadata', 'knowledge', 'orchestration', 'graphrag', 'chatui']
 
@@ -52,7 +54,7 @@ const KICKERS = {
   orchestration: 'GitHub · Snowflake · agent runtimes',
   graphrag: 'Questions · retrieval · trace',
   chatui: 'Ask · trace · model switch',
-  graphragazure: 'Household graph · Azure path',
+  graphragazure: 'S3 · jobs · graph · gateway',
 }
 
 const OPEN_ALIASES = {
@@ -476,12 +478,11 @@ function ArchitectureTile({ tile, onOpen, tall, expanded, onOpenChat }) {
             </div>
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
-            <>
-              <AzureGraphCardFigures />
-              <GraphRagAzureDiagram large={cardFOpen} />
-            </>
+            <GraphRagAzureDiagram large={cardFOpen} />
           ) : tile.id === 'openmetadata' ? (
             <OmConnections query={query} />
+          ) : tile.id === 'knowledge' ? (
+            <KnowledgeGraphCard />
           ) : (
             <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
           )}
@@ -636,6 +637,13 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
         <OmConnections query={query} />
       </div>
     )
+  if (tile.id === 'knowledge')
+    return (
+      <div className="bx-panel-body">
+        <p>{tile.body}</p>
+        <KnowledgeGraphCard />
+      </div>
+    )
   if (tile.id === 'workflow')
     return (
       <div className="bx-panel-body">
@@ -658,13 +666,14 @@ export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
   const railVisible = useRailVisible()
   const open = resolveOpen(openId)
-  const railIds = PROJECT_RAIL.map((item) => item.id)
+  const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
+  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const railItems = PROJECT_RAIL.filter((item) => item.id === 'lead' || COPY.tiles.some((tile) => tile.id === item.id))
+  const railIds = railItems.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
   const expandedId = open.kind === 'tile' ? open.tile.id : null
   const [chatOpen, setChatOpen] = useState(false)
   const chatTriggerRef = useRef(null)
-  const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
-  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
 
   const openChat = (trigger) => {
     chatTriggerRef.current = trigger
@@ -713,7 +722,7 @@ export default function Projects({ openId, onOpen }) {
 
       {/* Rail padding applies only to this shell - title stays flush above content. */}
       <div className="bx-with-rail">
-        {railVisible ? <ProjectsJumpRail items={PROJECT_RAIL} activeId={activeRail} /> : null}
+        {railVisible ? <ProjectsJumpRail items={railItems} activeId={activeRail} /> : null}
 
         <div className="container bx">
           <p className="bx-intro">{COPY.section.intro}</p>

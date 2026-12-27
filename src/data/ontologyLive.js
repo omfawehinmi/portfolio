@@ -1,6 +1,7 @@
-// Verified ontology and catalog facts. Counts come from
-// household-platform platform/snowflake/ontology/seed/ontology_contract.json
-// and platform/openmetadata/ingestion. No live OpenMetadata read.
+// Verified ontology facts from
+// household-platform platform/snowflake/ontology/seed/ontology_contract.json.
+// Catalog scale on the OpenMetadata card comes from the live local catalog read
+// recorded in catalogLive.js.
 
 export const ONTOLOGY_COUNTS = {
   classes: 30,
@@ -80,63 +81,61 @@ export const ONTOLOGY_CLUSTERS = [
   { id: 'audit', label: 'Audit' },
 ]
 
-export const CATALOG_CONNECTIONS = [
-  {
-    id: 'household-prod-snowflake',
-    name: 'Household prod Snowflake',
-    serviceType: 'Snowflake',
-    category: 'Databases',
-    logo: 'snowflake',
-    summary: 'Production warehouse catalog for the six household databases.',
-    walk: 'OpenMetadata reads table, view, and semantic-view metadata from the production Snowflake warehouse.',
-    metrics: [
-      { n: '6', label: 'production databases' },
-      { n: '15', label: 'semantic views' },
-      { n: '59', label: 'dbt models on this service' },
-    ],
-    databases: [
-      'Household Ledger',
-      'Moonshots',
-      'Agentic Workforce',
-      'Control',
-      'Household Health',
-      'Audit',
-    ],
-    href: '#project-domains',
-    hrefLabel: 'Open the databases card',
-  },
-  {
-    id: 'household-snowflake-dev',
-    name: 'Household Snowflake Dev',
-    serviceType: 'Snowflake',
-    category: 'Databases',
-    logo: 'snowflake',
-    summary: 'Development warehouse catalog, kept separate from production counts.',
-    walk: 'A second Snowflake connection catalogs the development databases so production counts stay clean.',
-    metrics: [{ n: '7', label: 'development databases' }],
-    databases: [
-      'Agentic Workforce Dev',
-      'Control Dev',
-      'Household Ledger Dev',
-      'Moonshots Dev',
-      'HR Demo Dev',
-      'Household Health Dev',
-      'Audit Dev',
-    ],
-    href: '#project-domains',
-    hrefLabel: 'Open the databases card',
-  },
-  {
-    id: 'household-platform-airflow',
-    name: 'Household platform Airflow',
-    serviceType: 'Airflow',
-    category: 'Pipelines',
-    logo: 'airflow',
-    summary: 'Scheduler connection for the production Airflow DAGs.',
-    walk: 'OpenMetadata reads pipeline metadata from the household Airflow scheduler.',
-    metrics: [{ n: '22', label: 'Airflow DAG files' }],
-    databases: [],
-    href: '#project-airflow',
-    hrefLabel: 'Open the Airflow card',
-  },
-]
+export const CLASS_SOURCE_DATABASE = {
+  LedgerInstitution: 'HOUSEHOLD_LEDGER',
+  LedgerAccount: 'HOUSEHOLD_LEDGER',
+  LedgerTransaction: 'HOUSEHOLD_LEDGER',
+  LedgerCategory: 'HOUSEHOLD_LEDGER',
+  LedgerMerchant: 'HOUSEHOLD_LEDGER',
+  LedgerHolding: 'HOUSEHOLD_LEDGER',
+  LedgerLoan: 'HOUSEHOLD_LEDGER',
+  LedgerEntity: 'HOUSEHOLD_LEDGER',
+  LedgerDocument: 'HOUSEHOLD_LEDGER',
+  LedgerObligation: 'HOUSEHOLD_LEDGER',
+  LedgerEmail: 'HOUSEHOLD_LEDGER',
+  RecurringStream: 'HOUSEHOLD_LEDGER',
+  MoonshotChannel: 'MOONSHOTS',
+  MoonshotVideo: 'MOONSHOTS',
+  TranscriptSegment: 'MOONSHOTS',
+  VideoTopic: 'MOONSHOTS',
+  VideoEmbedding: 'MOONSHOTS',
+  TranscriptEmbedding: 'MOONSHOTS',
+  DeskAgent: 'AGENTIC_WORKFORCE',
+  DeskMessage: 'AGENTIC_WORKFORCE',
+  DeskChatMessage: 'AGENTIC_WORKFORCE',
+  ChatgptConversation: 'AGENTIC_WORKFORCE',
+  ChatgptMessage: 'AGENTIC_WORKFORCE',
+  HealthPatient: 'HOUSEHOLD_HEALTH',
+  HealthEncounter: 'HOUSEHOLD_HEALTH',
+  HealthCondition: 'HOUSEHOLD_HEALTH',
+  HealthObservation: 'HOUSEHOLD_HEALTH',
+  HealthCoverage: 'HOUSEHOLD_HEALTH',
+  ControlTestResult: 'CONTROL',
+  AuditPipelineEvent: 'AUDIT',
+}
+
+export const PREDICATE_SOURCE_DATABASE = {
+  held_at: 'HOUSEHOLD_LEDGER',
+  posted_to: 'HOUSEHOLD_LEDGER',
+  categorized_as: 'HOUSEHOLD_LEDGER',
+  paid_to: 'HOUSEHOLD_LEDGER',
+  held_in: 'HOUSEHOLD_LEDGER',
+  loan_on: 'HOUSEHOLD_LEDGER',
+  owns_document: 'HOUSEHOLD_LEDGER',
+  document_obligates: 'HOUSEHOLD_LEDGER',
+  stream_on_account: 'HOUSEHOLD_LEDGER',
+  has_video: 'MOONSHOTS',
+  has_segment: 'MOONSHOTS',
+  tagged_topic: 'MOONSHOTS',
+  embedded_as: 'MOONSHOTS',
+  segment_embedded_as: 'MOONSHOTS',
+  collaborates_with: 'AGENTIC_WORKFORCE',
+  authored: 'AGENTIC_WORKFORCE',
+  chat_authored: 'AGENTIC_WORKFORCE',
+  conversation_has_message: 'AGENTIC_WORKFORCE',
+  patient_has_encounter: 'HOUSEHOLD_HEALTH',
+  patient_has_condition: 'HOUSEHOLD_HEALTH',
+  patient_has_observation: 'HOUSEHOLD_HEALTH',
+  patient_has_coverage: 'HOUSEHOLD_HEALTH',
+  tested_in_pipeline: 'CONTROL to AUDIT',
+}

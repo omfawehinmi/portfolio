@@ -1,0 +1,178 @@
+// Live OpenMetadata aggregate read, December 27, 2026.
+// Counts are catalog totals only. No table rows or private records.
+
+export const CATALOG_READ_AT = 'December 27, 2026'
+
+export const CATALOG_SCALE = [
+  { n: '16', label: 'connected services' },
+  { n: '14', label: 'databases' },
+  { n: '390', label: 'tables' },
+  { n: '1,065', label: 'views' },
+  { n: '27', label: 'pipelines' },
+  { n: '55', label: 'glossary terms' },
+  { n: '58', label: 'tags' },
+  { n: '132', label: 'lineage edges' },
+]
+
+export const CATALOG_GROUPS = [
+  {
+    id: 'databases',
+    label: 'Database Services',
+    connections: [
+      {
+        id: 'household-prod-snowflake',
+        name: 'Household Prod Snowflake',
+        serviceType: 'Snowflake',
+        logo: 'snowflake',
+        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:12 AM ET.',
+        handoff: 'Lineage from this warehouse is part of the 132 catalog edges. The ontology handoff lands in the Control ontology schema, which holds the class list, predicate list, source objects, and bridge keys.',
+        breakdown: [
+          { n: '6', label: 'databases' },
+          { n: '61', label: 'schemas' },
+          { n: '208', label: 'tables' },
+          { n: '504', label: 'views' },
+          { n: '15', label: 'semantic views' },
+        ],
+        assets: [
+          'HOUSEHOLD_LEDGER: 13 schemas, 268 tables and views',
+          'MOONSHOTS: 9 schemas, 120 tables and views',
+          'AGENTIC_WORKFORCE: 15 schemas, 88 tables and views',
+          'CONTROL: 12 schemas, 79 tables and views',
+          'HOUSEHOLD_HEALTH: 6 schemas, 105 tables and views',
+          'AUDIT: 6 schemas, 67 tables and views',
+        ],
+        href: '#project-domains',
+        hrefLabel: 'Open the databases card',
+      },
+      {
+        id: 'household-snowflake-dev',
+        name: 'Household Dev Snowflake',
+        serviceType: 'Snowflake',
+        logo: 'snowflake',
+        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:12 AM ET.',
+        handoff: 'Development stays on this connection so production lineage counts stay separate. The ontology hub reads the production Control schema.',
+        breakdown: [
+          { n: '7', label: 'databases' },
+          { n: '44', label: 'schemas' },
+          { n: '182', label: 'tables' },
+          { n: '531', label: 'views' },
+          { n: '15', label: 'semantic views' },
+        ],
+        assets: [
+          'HOUSEHOLD_LEDGER_DEV: 7 schemas, 243 tables and views',
+          'MOONSHOTS_DEV: 6 schemas, 91 tables and views',
+          'AGENTIC_WORKFORCE_DEV: 11 schemas, 85 tables and views',
+          'CONTROL_DEV: 3 schemas, 67 tables and views',
+          'HOUSEHOLD_HEALTH_DEV: 6 schemas, 103 tables and views',
+          'AUDIT_DEV: 6 schemas, 66 tables and views',
+          'HR_DEMO_DEV: 5 schemas, 73 tables and views',
+        ],
+        href: '#project-domains',
+        hrefLabel: 'Open the databases card',
+      },
+      {
+        id: 'local-neo4j',
+        name: 'Household Local Neo4j',
+        serviceType: 'Neo4j',
+        logo: 'neo4j',
+        cadence: 'The catalog service record lists no ingestion schedule. Last catalog update December 24, 2026, 2:13 AM ET.',
+        handoff: 'Neo4j receives the projected graph from the Control ontology schema. The class graph stays at 30 classes and 23 predicates.',
+        breakdown: [
+          { n: '1', label: 'database' },
+          { n: '1', label: 'schema' },
+          { n: '0', label: 'table assets' },
+        ],
+        assets: ['The catalog lists one graph database and one schema, and no table assets on this service.'],
+        href: '#project-knowledge',
+        hrefLabel: 'Open the Knowledge Graph card',
+      },
+    ],
+  },
+  {
+    id: 'pipelines',
+    label: 'Pipeline Services',
+    connections: [
+      {
+        id: 'household-platform-airflow',
+        name: 'Household Platform Airflow',
+        serviceType: 'Airflow',
+        logo: 'airflow',
+        cadence:
+          'The catalog records 24 Airflow pipelines. 17 have no schedule. 2 run daily at 6:00, 2 run daily at 7:15, 1 runs daily at 7:33 PM, 1 runs on weekdays at 9:17 AM, 1:17 PM, and 5:17 PM, and 1 runs on Sundays at 4:00 PM. The catalog record does not name a timezone.',
+        handoff: 'Scheduled loads land domain tables first. The ontology schema then projects those source objects into the graph views.',
+        breakdown: [
+          { n: '24', label: 'pipelines' },
+          { n: '17', label: 'with no schedule recorded' },
+          { n: '7', label: 'with a recorded schedule' },
+        ],
+        assets: ['Pipeline names stay off this card. The counts are the catalog totals for this service.'],
+        href: '#project-airflow',
+        hrefLabel: 'Open the Airflow card',
+      },
+      {
+        id: 'local-ontology-runtime',
+        name: 'Household Local Ontology Runtime',
+        serviceType: 'Custom pipeline',
+        logo: 'pipeline',
+        cadence: 'The catalog records 3 pipelines on this service, and none of them has a schedule.',
+        handoff: 'This runtime sits beside the ontology path. The graph projection still starts from the Control ontology schema.',
+        breakdown: [{ n: '3', label: 'pipelines' }],
+        assets: ['No schedule is recorded for these three pipelines.'],
+        href: '#project-knowledge',
+        hrefLabel: 'Open the Knowledge Graph card',
+      },
+    ],
+  },
+  {
+    id: 'governance',
+    label: 'Transformation and Governance',
+    connections: [
+      {
+        id: 'dbt-schemas',
+        name: 'dbt',
+        serviceType: 'Transformation',
+        logo: 'dbt',
+        cadence: 'dbt is not a separate catalog service. The tables below are the catalog assets whose schema name marks them as dbt.',
+        handoff: 'dbt models feed warehouse views. Lineage then continues toward the ontology schema.',
+        breakdown: [
+          { n: '35', label: 'tables in dbt schemas' },
+          { n: '31', label: 'in the development dbt schema' },
+          { n: '4', label: 'in the analytics dbt schema' },
+        ],
+        assets: ['These 35 tables are included in the catalog table total. They are not a second service.'],
+        href: '#project-dbt',
+        hrefLabel: 'Open the dbt card',
+      },
+      {
+        id: 'glossary',
+        name: 'Glossary',
+        serviceType: 'Governance',
+        logo: 'glossary',
+        cadence: 'One glossary, MyOrgLab Ontology. Last glossary update December 23, 2026, 4:15 PM ET.',
+        handoff: 'Glossary terms name the ontology classes and predicates that the Control schema projects into the graph.',
+        breakdown: [
+          { n: '1', label: 'glossary' },
+          { n: '55', label: 'terms' },
+        ],
+        assets: ['Term definitions stay in the catalog. This card shows the term count only.'],
+        href: '#project-knowledge',
+        hrefLabel: 'Open the Knowledge Graph card',
+      },
+      {
+        id: 'tags',
+        name: 'Tags',
+        serviceType: 'Governance',
+        logo: 'tags',
+        cadence: 'Tags are catalog labels. The service read did not return a separate tag sync schedule.',
+        handoff: 'Tags classify catalog assets. They do not replace the ontology predicates.',
+        breakdown: [
+          { n: '58', label: 'tags' },
+          { n: '9', label: 'classifications' },
+        ],
+        assets: ['Tag names stay off this card. The counts are the catalog totals.'],
+        href: '#project-openmetadata',
+        hrefLabel: 'Stay on this card',
+      },
+    ],
+  },
+]

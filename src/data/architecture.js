@@ -48,15 +48,10 @@ export const COPY = {
       n: '11',
       title: 'OpenMetadata',
       svg: 'openmetadata',
-      stats: [
-        { n: '3', label: 'catalog connections' },
-        { n: '6', label: 'production databases' },
-        { n: '30', label: 'ontology classes' },
-      ],
       lead:
-        'This card walks the catalog path. Household feeds land in Snowflake. OpenMetadata connects to the warehouse and the Airflow scheduler, holds one glossary for 30 classes and 23 predicates, and lets agents look terms up without writing changes.',
+        'This card shows the live catalog scale, then the connections grouped the way the OpenMetadata Connections page groups them. Select a connection to see its schema and asset counts, the schedule the catalog recorded, and how lineage hands off to the ontology schema.',
       body:
-        'The walkthrough starts when source feeds land in the household warehouse. OpenMetadata then reads each catalog connection. The production Snowflake connection covers six databases and fifteen semantic views, and dbt lineage attaches to that same service with fifty-nine models. A separate Snowflake Dev connection covers seven development databases so production counts stay clean. The Airflow connection covers twenty-two DAG files. After the connections, the business glossary names every ontology class and predicate, grouped by Ledger, Health, Workforce, Moonshots, Control, and Audit. Agents reach that glossary through governed read-only MCP access. Select a connection card to see the aggregate metrics for that service.',
+        'The catalog read on December 27, 2026 counted 16 connected services, 14 databases, 390 tables, 1,065 views, 27 pipelines, 55 glossary terms, 58 tags, and 132 lineage edges. Database services are the production Snowflake warehouse, the development Snowflake warehouse, and local Neo4j. Pipeline services are Airflow and the local ontology runtime. Transformation and governance covers the dbt schemas, the glossary, and the tags. The production warehouse holds six databases. Development stays on its own connection so those counts stay separate. Agents still read the glossary without writing catalog changes.',
     },
     {
       id: 'knowledge',
@@ -69,9 +64,9 @@ export const COPY = {
         { n: '6', label: 'source databases' },
       ],
       lead:
-        'This card walks the graph path. Snowflake ontology tables hold 30 classes and 23 predicates. Those triples project into a local Neo4j graph, and GraphRAG reads that graph.',
+        'This card shows a hub and spoke graph. The six production databases keep their own domain tables. The Control ontology schema is the semantic hub for 30 classes and 23 predicates, and those triples project into a local Neo4j graph that GraphRAG reads.',
       body:
-        'The walkthrough starts in the Control ontology schema, where node rows and edge rows record the household vocabulary. There are 30 classes, from ledger accounts and documents to Moonshots videos, workforce chats, health records, control tests, and audit pipeline events. There are 23 predicates, such as posted to, tagged topic, and tested in pipeline. A sync copies those triples into a Neo4j property graph that runs locally. Each class becomes a node and each predicate becomes an edge, grouped here by Ledger, Moonshots, Workforce, Health, Control, and Audit. Because the relationships are stored as edges, a question can move across several hops. GraphRAG uses that same graph as the governed source for retrieval.',
+        'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
     },
     {
       id: 'orchestration',

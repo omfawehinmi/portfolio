@@ -115,6 +115,7 @@ export const PLATFORM={
   cursor:{bg:'#F4F4F5', stroke:'#111111', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+Q3Vyc29yPC90aXRsZT48cGF0aCBmaWxsPSIjMTExMTExIiBkPSJNMTEuNTAzLjEzMSAxLjg5MSA1LjY3OGEuODQuODQgMCAwIDAtLjQyLjcyNnYxMS4xODhjMCAuMy4xNjIuNTc1LjQyLjcyNGw5LjYwOSA1LjU1YTEgMSAwIDAgMCAuOTk4IDBsOS42MS01LjU1YS44NC44NCAwIDAgMCAuNDItLjcyNFY2LjQwNGEuODQuODQgMCAwIDAtLjQyLS43MjZMMTIuNDk3LjEzMWExLjAxIDEuMDEgMCAwIDAtLjk5NiAwTTIuNjU3IDYuMzM4aDE4LjU1Yy4yNjMgMCAuNDMuMjg3LjI5Ny41MTVMMTIuMjMgMjIuOTE4Yy0uMDYyLjEwNy0uMjI5LjA2NC0uMjI5LS4wNlYxMi4zMzVhLjU5LjU5IDAgMCAwLS4yOTUtLjUxbC05LjExLTUuMjU3Yy0uMTA5LS4wNjMtLjA2NC0uMjMuMDYxLS4yMyIvPjwvc3ZnPg=='},
   openai:{bg:'#E8F7F1', stroke:'#10A37F', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+T3BlbkFJPC90aXRsZT48cGF0aCBmaWxsPSIjMTBBMzdGIiBkPSJNMjIuMjgxOSA5LjgyMTFhNS45ODQ3IDUuOTg0NyAwIDAgMC0uNTE1Ny00LjkxMDggNi4wNDYyIDYuMDQ2MiAwIDAgMC02LjUwOTgtMi45QTYuMDY1MSA2LjA2NTEgMCAwIDAgNC45ODA3IDQuMTgxOGE1Ljk4NDcgNS45ODQ3IDAgMCAwLTMuOTk3NyAyLjkgNi4wNDYyIDYuMDQ2MiAwIDAgMCAuNzQyNyA3LjA5NjYgNS45OCA1Ljk4IDAgMCAwIC41MTEgNC45MTA3IDYuMDUxIDYuMDUxIDAgMCAwIDYuNTE0NiAyLjkwMDFBNS45ODQ3IDUuOTg0NyAwIDAgMCAxMy4yNTk5IDI0YTYuMDU1NyA2LjA1NTcgMCAwIDAgNS43NzE4LTQuMjA1OCA1Ljk4OTQgNS45ODk0IDAgMCAwIDMuOTk3Ny0yLjkwMDEgNi4wNTU3IDYuMDU1NyAwIDAgMC0uNzQ3NS03LjA3Mjl6bS05LjAyMiAxMi42MDgxYTQuNDc1NSA0LjQ3NTUgMCAwIDEtMi44NzY0LTEuMDQwOGwuMTQxOS0uMDgwNCA0Ljc3ODMtMi43NTgyYS43OTQ4Ljc5NDggMCAwIDAgLjM5MjctLjY4MTN2LTYuNzM2OWwyLjAyIDEuMTY4NmEuMDcxLjA3MSAwIDAgMSAuMDM4LjA1MnY1LjU4MjZhNC41MDQgNC41MDQgMCAwIDEtNC40OTQ1IDQuNDk0NHptLTkuNjYwNy00LjEyNTRhNC40NzA4IDQuNDcwOCAwIDAgMS0uNTM0Ni0zLjAxMzdsLjE0Mi4wODUyIDQuNzgzIDIuNzU4MmEuNzcxMi43NzEyIDAgMCAwIC43ODA2IDBsNS44NDI4LTMuMzY4NXYyLjMzMjRhLjA4MDQuMDgwNCAwIDAgMS0uMDMzMi4wNjE1TDkuNzQgMTkuOTUwMmE0LjQ5OTIgNC40OTkyIDAgMCAxLTYuMTQwOC0xLjY0NjR6TTIuMzQwOCA3Ljg5NTZhNC40ODUgNC40ODUgMCAwIDEgMi4zNjU1LTEuOTcyOFYxMS42YS43NjY0Ljc2NjQgMCAwIDAgLjM4NzkuNjc2NWw1LjgxNDQgMy4zNTQzLTIuMDIwMSAxLjE2ODVhLjA3NTcuMDc1NyAwIDAgMS0uMDcxIDBsLTQuODMwMy0yLjc4NjVBNC41MDQgNC41MDQgMCAwIDEgMi4zNDA4IDcuODcyem0xNi41OTYzIDMuODU1OEwxMy4xMDM4IDguMzY0IDE1LjExOTIgNy4yYS4wNzU3LjA3NTcgMCAwIDEgLjA3MSAwbDQuODMwMyAyLjc5MTNhNC40OTQ0IDQuNDk0NCAwIDAgMS0uNjc2NSA4LjEwNDJ2LTUuNjc3MmEuNzkuNzkgMCAwIDAtLjQwNy0uNjY3em0yLjAxMDctMy4wMjMxbC0uMTQyLS4wODUyLTQuNzczNS0yLjc4MThhLjc3NTkuNzc1OSAwIDAgMC0uNzg1NCAwTDkuNDA5IDkuMjI5N1Y2Ljg5NzRhLjA2NjIuMDY2MiAwIDAgMSAuMDI4NC0uMDYxNWw0LjgzMDMtMi43ODY2YTQuNDk5MiA0LjQ5OTIgMCAwIDEgNi42ODAyIDQuNjZ6TTguMzA2NSAxMi44NjNsLTIuMDItMS4xNjM4YS4wODA0LjA4MDQgMCAwIDEtLjAzOC0uMDU2N1Y2LjA3NDJhNC40OTkyIDQuNDk5MiAwIDAgMSA3LjM3NTctMy40NTM3bC0uMTQyLjA4MDVMOC43MDQgNS40NTlhLjc5NDguNzk0OCAwIDAgMC0uMzkyNy42ODEzem0xLjA5NzYtMi4zNjU0bDIuNjAyLTEuNDk5OCAyLjYwNjkgMS40OTk4djIuOTk5NGwtMi41OTc0IDEuNDk5Ny0yLjYwNjctMS40OTk3WiIvPjwvc3ZnPg=='},
   google:{bg:'#E8F0FE', stroke:'#4285F4', src:'data:image/svg+xml;base64,PHN2ZyByb2xlPSJpbWciIHZpZXdCb3g9IjAgMCAyNCAyNCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48dGl0bGU+R29vZ2xlPC90aXRsZT48cGF0aCBmaWxsPSIjNDI4NUY0IiBkPSJNMTIuNDggMTAuOTJ2My4yOGg3Ljg0Yy0uMjQgMS44NC0uODUzIDMuMTg3LTEuNzg3IDQuMTMzLTEuMTQ3IDEuMTQ3LTIuOTMzIDIuNC02LjA1MyAyLjQtNC44MjcgMC04LjYtMy44OTMtOC42LTguNzJzMy43NzMtOC43MiA4LjYtOC43MmMyLjYgMCA0LjUwNyAxLjAyNyA1LjkwNyAyLjM0N2wyLjMwNy0yLjMwN0MxOC43NDcgMS40NCAxNi4xMzMgMCAxMi40OCAwIDUuODY3IDAgLjMwNyA1LjM4Ny4zMDcgMTJzNS41NiAxMiAxMi4xNzMgMTJjMy41NzMgMCA2LjI2Ny0xLjE3MyA4LjM3My0zLjM2IDIuMTYtMi4xNiAyLjg0LTUuMjEzIDIuODQtNy42NjcgMC0uNzYtLjA1My0xLjQ2Ny0uMTczLTIuMDUzSDEyLjQ4eiIvPjwvc3ZnPg=='},
+  neo4j:{bg:'#E8F6FB', stroke:'#008CC1', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAzMiI+PGNpcmNsZSBjeD0iMTYiIGN5PSI4IiByPSI0IiBmaWxsPSIjMDA4Q0MxIi8+PGNpcmNsZSBjeD0iOCIgY3k9IjIyIiByPSI0IiBmaWxsPSIjMDA4Q0MxIi8+PGNpcmNsZSBjeD0iMjQiIGN5PSIyMiIgcj0iNCIgZmlsbD0iIzAwOENDMSIvPjxwYXRoIGQ9Ik0xNiAxMiBMOCAxOCBNMTYgMTIgTDI0IDE4IiBzdHJva2U9IiMwMDhDQzEiIHN0cm9rZS13aWR0aD0iMiIvPjwvc3ZnPg=='},
 };
 const BADGE=14;
 export const platformBadge=(x,y,w,h,plat)=>{
@@ -880,3 +881,70 @@ export function dToolFlow(item, inst=""){
   a+=arrow('M214,76 H248','c')+arrow('M114,104 V126','c');
   o+=legend(14,198,['agent','data'],W-20);
   return svg(W,220,item?.label||'Tool',a+o)};
+
+/** Public-card Liam Style A primitives. Same chrome as the Data Infrastructure
+ * diagrams: white nodes, 1px #e2e5eb borders, soft shadows, #f3f5f8 header bars,
+ * muted #98a2b3 connectors, and #12b76a only on hero nodes and accent arrows.
+ * Labels stay at or above 12px for the public portfolio cards. */
+const liamEsc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
+
+export function liamPublicBegin(id) {
+  ID = String(id || 'lp')
+  setCompact(false)
+  setDensity(1)
+}
+
+export function liamPublicDefs() {
+  return defs()
+}
+
+export function liamPublicSvg(W, H, title, body, cls = '') {
+  return svg(W, H, title, body, cls).replace('role="img"', 'role="group"')
+}
+
+export function liamPublicGroup(x, y, w, h, label) {
+  const head = label
+    ? T(x + 10, y + 16, String(label).toUpperCase(), { sz: 12, w: 500, ls: 0.4, c: C.accInk, a: 'start' })
+    : ''
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${LIAM.border}" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>${head}`
+}
+
+export function liamPublicArrow(d, accent) {
+  return arrow(d, accent ? 'c' : undefined)
+}
+
+export function liamPublicLine(d) {
+  return `<path class="edge" d="${d}" fill="none" stroke="${LIAM.conn}" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round"/>`
+}
+
+export function liamPublicBadge(x, y, w, h, plat) {
+  return platformBadge(x, y, w, h, plat)
+}
+
+export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
+  const hero = !!o.hero
+  const lines = Array.isArray(title) ? title : [title]
+  const sub = subs || []
+  const headerH = o.header ? 24 : 0
+  let g = `<g class="nd" tabindex="0" role="button" data-node="${liamEsc(o.id || lines.join(' ') || 'node')}" data-b="${x},${y},${w},${h},8,6" data-shape="box"`
+  if (o.noteTitle) g += ` data-note-title="${liamEsc(o.noteTitle)}" data-note-text="${liamEsc(o.noteText || '')}"`
+  g += `><g class="nd-face" fill="#ffffff" stroke="${hero ? LIAM.green : LIAM.border}" stroke-width="${hero ? 1.5 : 1}" filter="url(#${ID}${hero ? 'shH' : 'sh'})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></g>`
+  if (o.header) {
+    g += `<path d="M${x + 1},${y + headerH} V${y + 9} Q${x + 1},${y + 1} ${x + 9},${y + 1} H${x + w - 9} Q${x + w - 1},${y + 1} ${x + w - 1},${y + 9} V${y + headerH} Z" fill="${LIAM.header}"/>`
+    g += T(x + 10, y + 13, o.header, { sz: 12, w: 500, c: LIAM.schema, a: 'start' })
+  }
+  const bodyTop = y + headerH
+  const bodyH = h - headerH
+  const total = lines.length + sub.length
+  let cy = bodyTop + bodyH / 2 - ((total - 1) * 16) / 2
+  lines.forEach((t) => {
+    g += T(x + w / 2, cy, t, { sz: 13, w: 600, c: LIAM.ink })
+    cy += 16
+  })
+  sub.forEach((t) => {
+    g += T(x + w / 2, cy, t, { sz: 12, c: LIAM.schema })
+    cy += 16
+  })
+  if (o.platform) g += platformBadge(x, y, w, h, o.platform)
+  return `${g}</g>`
+}

@@ -7,7 +7,7 @@ const F = 'Poppins, sans-serif'
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const T = (x, y, t, o = {}) =>
   `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" font-family="${F}" font-size="${o.sz || 12}" font-weight="${o.w || 400}"${o.ls ? ` letter-spacing="${o.ls}"` : ''} fill="${o.c || L.ink}">${esc(t)}</text>`
-const lab = (x, y, t) => T(x, y, String(t).toUpperCase(), { sz: 11, w: 500, ls: 0.55, c: L.accInk, a: 'start' })
+const lab = (x, y, t) => T(x, y, String(t).toUpperCase(), { sz: 12, w: 500, ls: 0.55, c: L.accInk, a: 'start' })
 function defs(id) {
   return `<defs><filter id="${id}sh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity="0.10"/></filter><marker id="${id}c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="${L.green}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`
 }
@@ -15,17 +15,18 @@ const arrow = (id, d) =>
   `<path class="edge" d="${d}" fill="none" stroke="${L.green}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id}c)"/>`
 function node(id, x, y, w, h, title, subs, hero) {
   subs = subs || []
-  let g = `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero ? L.tint : '#ffffff'}" stroke="${hero ? L.green : L.border}" stroke-width="${hero ? 1.5 : 1}"/></g>`
+  let g = `<g class="nd" tabindex="0" role="button"><g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#ffffff" stroke="${hero ? L.green : L.border}" stroke-width="${hero ? 1.5 : 1}"/></g>`
+  g += `<path d="M${x + 1},${y + 24} V${y + 9} Q${x + 1},${y + 1} ${x + 9},${y + 1} H${x + w - 9} Q${x + w - 1},${y + 1} ${x + w - 1},${y + 9} V${y + 24} Z" fill="#f3f5f8"/>`
   const lines = Array.isArray(title) ? title : [title]
   const total = lines.length + subs.length
-  let cy = y + h / 2 - (total - 1) * 8.5
+  let cy = y + 24 + (h - 24) / 2 - ((total - 1) * 16) / 2
   lines.forEach((t) => {
     g += T(x + w / 2, cy, t, { sz: 13, w: 600 })
-    cy += 17
+    cy += 16
   })
   subs.forEach((t) => {
-    g += T(x + w / 2, cy, t, { sz: 11.5, c: L.schema })
-    cy += 17
+    g += T(x + w / 2, cy, t, { sz: 12, c: L.schema })
+    cy += 16
   })
   return `${g}</g>`
 }
@@ -33,7 +34,7 @@ function group(x, y, w, h, t) {
   return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${L.border}" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>${lab(x + 10, y + 15, t)}`
 }
 function wrap(id, W, H, body, alt, cls) {
-  return `<svg class="bx-arch bx-arch--liam ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" text-rendering="geometricPrecision" role="img" aria-label="${esc(alt)}" xmlns="http://www.w3.org/2000/svg">${defs(id)}<title>${esc(alt)}</title>${body}</svg>`
+  return `<svg class="bx-arch bx-arch--liam ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" text-rendering="geometricPrecision" role="group" aria-label="${esc(alt)}" xmlns="http://www.w3.org/2000/svg">${defs(id)}<title>${esc(alt)}</title>${body}</svg>`
 }
 
 function cardCopy() {
@@ -161,36 +162,36 @@ const OM_WALK_STEPS = [
   { t: 'Agents read only', s: 'writes denied' },
 ]
 
-export function cardOmWalkSvg(inst, layout) {
+export function cardOmWalkSvg(inst, layout, width) {
   const id = `omw${inst || ''}`
   if (layout === 'wide') {
-    const W = 1060
+    const W = Math.max(280, Math.round(width || 1060))
     const pad = 8
     const gap = 16
     const cw = (W - 2 * pad - 3 * gap) / 4
     const top = 6
-    const gh = 118
+    const gh = 142
     let o = ''
     let a = ''
     OM_WALK_STEPS.forEach((step, i) => {
       const x = pad + i * (cw + gap)
       o += group(x, top, cw, gh, `Step ${i + 1}`)
-      o += node(id, x + 10, top + 30, cw - 20, 72, step.t, [step.s], !!step.hero)
+      o += node(id, x + 10, top + 30, cw - 20, 96, step.t, [step.s], !!step.hero)
       if (i < OM_WALK_STEPS.length - 1) a += arrow(id, `M${x + cw + 3},${top + gh / 2} H${x + cw + gap - 4}`)
     })
     return wrap(id, W, top + gh + 6, a + o, OM_WALK_ALT, 'bx-om-diagram')
   }
-  const W = layout === 'medium' ? 520 : 330
+  const W = Math.max(280, Math.round(width || (layout === 'medium' ? 520 : 330)))
   const pad = 8
   const iw = W - 16
   let o = ''
   let a = ''
   let y = 4
   OM_WALK_STEPS.forEach((step, i) => {
-    o += group(pad, y, iw, 78, `Step ${i + 1}`)
-    o += node(id, pad + 10, y + 22, iw - 20, 48, step.t, [step.s], !!step.hero)
-    if (i < OM_WALK_STEPS.length - 1) a += arrow(id, `M${W / 2},${y + 80} V${y + 92}`)
-    y += 96
+    o += group(pad, y, iw, 118, `Step ${i + 1}`)
+    o += node(id, pad + 10, y + 22, iw - 20, 84, step.t, [step.s], !!step.hero)
+    if (i < OM_WALK_STEPS.length - 1) a += arrow(id, `M${W / 2},${y + 120} V${y + 132}`)
+    y += 136
   })
   return wrap(id, W, y, a + o, OM_WALK_ALT, 'bx-om-diagram')
 }

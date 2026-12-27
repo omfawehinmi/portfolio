@@ -47,6 +47,22 @@ Spacing uses `--mb-0-25` through `--mb-3`. The sticky header height is `--header
 - Identifiers such as `held_at` belong in `<code>`, not in running text.
 - Pages must not overflow, clip, or overlap at 1440px, 768px, and 390px.
 
+## Diagram and architecture cards
+
+Every diagram and architecture card on the portfolio uses the Liam ERD Style A visual system from `src/components/diagrams/architectureSvg.js`. That includes the Household Data Infrastructure cards and the ontology cards.
+
+- Nodes are white `#ffffff` cards with soft drop shadows and `#e2e5eb` 1px borders.
+- Header bars use `#f3f5f8`.
+- Default connectors use muted `#98a2b3`.
+- The green accent `#12b76a` is only for hero nodes and hero arrows. It is not used as label text.
+- Platform nodes carry the real platform icon badge from `PLATFORM`.
+- Groups use dashed zone containers.
+- Nodes use the shared `.nd` interactive click popover.
+
+Keep each card's own layout. A process flow stays a process flow, and an ERD stays an ERD. Do not force Web and Applications builds into a process-flow format.
+
+Future diagram cards must reuse the `architectureSvg.js` primitives and must not drift from this chrome.
+
 ## Agent Orchestration diagram
 
 The Agent Orchestration card uses the Liam ERD Style A primitives from `src/components/diagrams/architectureSvg.js`.

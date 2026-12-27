@@ -858,15 +858,29 @@ p.bx-subhead {
 }
 
 .bx-node-pop strong {
-  font-size: 0.8rem;
+  font-size: max(0.8rem, 12px);
   font-weight: 600;
   color: #1a1f2c;
 }
 
 .bx-node-pop span {
-  font-size: 0.75rem;
+  font-size: max(0.75rem, 12px);
   line-height: 1.4;
   color: #4b5563;
+}
+
+.bx-liam-pop .nd {
+  cursor: pointer;
+}
+
+.bx-liam-pop svg.bx-arch .nd:hover:not(.nd-tag) .nd-face,
+.bx-liam-pop svg.bx-arch .nd:focus-visible:not(.nd-tag) .nd-face {
+  stroke: #86d4ad;
+}
+
+.bx-liam-pop svg.bx-arch .nd.is-selected:not(.nd-tag) .nd-face {
+  stroke: #12b76a;
+  stroke-width: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1833,6 +1847,21 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 .bx-t-graphragazure {
   cursor: default;
+  /* Full ontology-layer width so the process-flow diagram keeps the whole row. */
+  grid-column: 1 / -1;
+}
+
+/* OpenMetadata, Knowledge Graph, and Agent Orchestration sit on the rows under Azure GraphRAG. */
+.bx-grid > .bx-t-graphragazure ~ .bx-t-openmetadata,
+.bx-grid > .bx-t-graphragazure ~ .bx-t-knowledge,
+.bx-grid > .bx-t-graphragazure ~ .bx-t-orchestration {
+  grid-column: 1 / -1;
+}
+
+@media (min-width: 1024px) {
+  .bx-grid > .bx-t-graphragazure {
+    grid-column: span 12;
+  }
 }
 
 .bx-azure-arch,
@@ -1943,23 +1972,35 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-conn-card {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 0.7rem;
-  min-height: 72px;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid rgb(224, 227, 235);
-  border-radius: 0.85rem;
+  min-height: 88px;
+  padding: 0 0.8rem 0.7rem;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
   background: #fff;
-  box-shadow: 0 1px 4px rgba(30, 50, 100, 0.07);
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   text-align: left;
   cursor: pointer;
+}
+
+.bx-conn-card__head {
+  flex: 1 0 100%;
+  margin: 0 -0.8rem 0.15rem;
+  padding: 0.35rem 0.8rem;
+  border-radius: 8px 8px 0 0;
+  background: #f3f5f8;
+  color: #5b6472;
+  font-size: 12px;
+  font-weight: 500;
 }
 
 .bx-conn-card.is-selected,
 .bx-conn-card:hover,
 .bx-conn-card:focus-visible {
   border-color: #12b76a;
-  outline: 2px solid var(--title-color);
+  outline: 2px solid #12b76a;
   outline-offset: 2px;
 }
 
@@ -2005,6 +2046,114 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-conn-detail__dbs {
   margin: 0.6rem 0;
+  padding-left: 1.1rem;
+  color: var(--text-color);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.bx-om-scale__label,
+.bx-conn-group h4 {
+  margin: 0.85rem 0 0.4rem;
+  color: var(--title-color);
+  font-size: 0.95rem;
+}
+
+.bx-om-scale {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.bx-om-scale span,
+.bx-conn-detail p,
+.bx-omwalk__lead,
+.bx-conn-card__copy span,
+.bx-kg-hubnote,
+.bx-kg-legend,
+.bx-kg-detail p {
+  font-size: max(0.8rem, 12px);
+}
+
+.bx-kg {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.bx-kg-hub {
+  margin: 0;
+  padding: 0.8rem;
+  border: 1px dashed #e2e5eb;
+  border-radius: 0.85rem;
+}
+
+.bx-kg-hub figcaption,
+.bx-kg-hubcore {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 0.95rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.bx-kg-spokes,
+.bx-kg-project {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.45rem;
+  margin-top: 0.55rem;
+}
+
+.bx-kg-spokes span,
+.bx-kg-project span {
+  padding: 0.35rem 0.55rem;
+  border: 1px solid #e2e5eb;
+  border-radius: 999px;
+  background: #fff;
+  color: var(--title-color);
+  font-size: 12px;
+}
+
+.bx-kg-hubcore {
+  margin-top: 0.35rem;
+  padding: 0.55rem 0.7rem;
+  border: 1.5px solid #12b76a;
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 3px 8px rgba(16, 24, 40, 0.14);
+}
+
+.bx-kg-arrow {
+  margin: 0.25rem 0 0;
+  color: var(--title-color);
+  text-align: center;
+  font-size: 1.1rem;
+}
+
+.bx-kg-graph {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bx-kg-svgnode {
+  cursor: pointer;
+}
+
+.bx-kg-detail {
+  padding: 0.75rem 0.85rem;
+  border: 1px solid rgb(224, 227, 235);
+  border-radius: 0.85rem;
+  background: var(--body-color);
+}
+
+.bx-kg-detail p,
+.bx-kg-legend,
+.bx-kg-hubnote {
+  margin: 0.25rem 0 0;
+  color: var(--text-color);
+  line-height: 1.45;
 }
 
 .bx-azure-walk {
@@ -2018,7 +2167,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 @media (max-width: 767px) {
   .bx-walksteps,
-  .bx-conn-grid {
+  .bx-conn-grid,
+  .bx-om-scale {
     grid-template-columns: 1fr;
   }
 }
