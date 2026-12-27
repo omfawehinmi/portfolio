@@ -44,7 +44,7 @@ export function loadConfig(overrides = {}) {
     requestTimeoutMs: num(env.KG_REQUEST_TIMEOUT_MS, 90000),
     rateLimitPerIp: num(env.KG_RATE_LIMIT_PER_IP, 30),
     rateLimitGlobal: num(env.KG_RATE_LIMIT_GLOBAL, 120),
-    evalDir: env.KG_EVAL_DIR || 'G:\\ontology-lora\\eval',
+    evalDir: env.KG_EVAL_DIR || 'C:\\ontology-lora\\eval',
     evalManifest: env.KG_EVAL_MANIFEST || '',
     ollamaHost: env.OLLAMA_HOST || 'http://127.0.0.1:11434',
     ollamaModel: env.OLLAMA_MODEL || 'qwen2.5:7b-instruct',

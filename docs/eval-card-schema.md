@@ -26,7 +26,7 @@ The pinned baseline is Slice 1C v1. The synthetic example keeps the honest Slice
 
 ## Runtime directory
 
-Default directory: `G:\ontology-lora\eval\`
+Default directory: the folder named by `KG_EVAL_DIR`. When that variable is unset, kg-api uses `C:\ontology-lora\eval`.
 
 The current `eval_report.json` is treated as run id `slice-1c-v1` and the pinned baseline.
 
@@ -42,7 +42,7 @@ Set `KG_EVAL_MANIFEST` to a JSON file:
 ```json
 {
   "baseline_run_id": "slice-1c-v1",
-  "directory": "G:\\ontology-lora\\eval",
+  "directory": "C:\\ontology-lora\\eval",
   "runs": [
     {
       "run_id": "slice-1c-v1",
@@ -58,7 +58,7 @@ Set `KG_EVAL_MANIFEST` to a JSON file:
 
 ## Add a later run
 
-1. Write a new report that matches the schema, for example `G:\ontology-lora\eval\slice-1c1\eval_report.json`.
+1. Write a new report that matches the schema, for example `slice-1c1/eval_report.json` under the eval directory.
 2. Add a manifest row with `run_id`, `run_date`, `model_label`, and `path`.
 3. Leave `baseline_run_id` as `slice-1c-v1`.
 4. Reload the explorer. The eval panel compares the pinned baseline with the selected or latest run.

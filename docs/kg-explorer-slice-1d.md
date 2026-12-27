@@ -46,7 +46,7 @@ That server listens on `127.0.0.1:5180`, accepts `Host: kg-review.fawehinmi.io`,
 
 ## Providers
 
-The switch lists Grok (xAI), OpenAI, and local Qwen. Cloud options are testing/showcase only and show **not configured** until a key exists. Local Qwen (`qwen2.5:7b-instruct` on `G:\models\ollama-models`) is the active default.
+The switch lists Grok (xAI), OpenAI, and local Qwen. Cloud options are testing/showcase only and show **not configured** until a key exists. Local Qwen (`qwen2.5:7b-instruct`) is the active default.
 
 Keys are read server-side from SSM Parameter Store SecureString parameters `/myorglab/llm/xai_api_key` and `/myorglab/llm/openai_api_key` in `us-east-2`, or from the gitignored `.env`. `kg-api` uses the dedicated AWS profile `kg-explorer` (`KG_AWS_PROFILE`) for IAM user `kg-explorer-local`. It never falls back to `default`, `super_user`, or the environment credential chain. If the profile is missing or broken, cloud providers stay **not configured**.
 

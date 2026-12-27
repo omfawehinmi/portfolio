@@ -8,7 +8,7 @@ const fixturesDir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..'
 
 test('public catalog uses the synthetic eval card', () => {
   const catalog = loadEvalCatalog({
-    directory: 'G:\\ontology-lora\\eval',
+    directory: 'C:\\ontology-lora\\eval',
     fixturesDir,
     allowRuntime: false,
   })
