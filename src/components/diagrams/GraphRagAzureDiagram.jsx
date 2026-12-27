@@ -1,7 +1,11 @@
 import { useLayoutEffect, useState } from 'react'
 import { cardLayout } from './cardFigures.js'
 
-// Card F reference architecture. Sibling Liam style, DESIGN.md diagram palette.
+// Card F Azure GraphRAG. Sibling Liam style, DESIGN.md diagram palette.
+// Locked path: private S3 -> Container Apps Jobs (chunk + one-time BGE) ->
+// Neo4j on Container Apps (minReplicas 0, graph + embeddings) + Snowflake
+// Cortex Search linked by node_id. Models route through API Management
+// Consumption. No Azure AI Search.
 // Layouts: wide (1200+), medium (600-1199), narrow (under 600).
 // Large variants are used when Show more is open.
 
@@ -18,288 +22,321 @@ const F6 = {
 const FF = 'Poppins, sans-serif'
 const fesc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
 const FT = (x, y, t, o = {}) =>
-  `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" font-family="${FF}" font-size="${o.sz || 12}" font-weight="${o.w || 400}"${o.ls ? ` letter-spacing="${o.ls}"` : ''} fill="${o.c || F6.ink}">${fesc(t)}</text>`
-const flab = (x, y, t, o = {}) => FT(x, y, String(t).toUpperCase(), { sz: o.sz || 11, w: 500, ls: 0.55, c: o.c || F6.accInk, a: o.a || 'start' })
+  `<text x="${x}" y="${y}" text-anchor="${o.a || 'middle'}" dominant-baseline="middle" font-family="${FF}" font-size="${Math.max(12, o.sz || 12)}" font-weight="${o.w || 400}"${o.ls ? ` letter-spacing="${o.ls}"` : ''} fill="${o.c || F6.ink}">${fesc(t)}</text>`
+const flab = (x, y, t, o = {}) => FT(x, y, String(t).toUpperCase(), { sz: Math.max(12, o.sz || 12), w: 500, ls: 0.4, c: o.c || F6.schema, a: o.a || 'start' })
 
 function fdefs(id) {
-  return `<defs><filter id="${id}sh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity="0.10"/></filter><marker id="${id}c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="${F6.green}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker><marker id="${id}g" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="${F6.conn}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`
+  return `<defs><filter id="${id}sh" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#101828" flood-opacity="0.10"/></filter><marker id="${id}c" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M1 1 L9 5 L1 9" fill="none" stroke="${F6.green}" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>`
 }
 const farrow = (id, d) =>
   `<path class="edge" d="${d}" fill="none" stroke="${F6.green}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id}c)"/>`
 const fline = (d) =>
   `<path class="edge" d="${d}" fill="none" stroke="${F6.green}" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>`
-const ftunnel = (id, d) =>
-  `<path class="edge edge--tunnel" d="${d}" fill="none" stroke="${F6.green}" stroke-width="1.6" stroke-dasharray="6 4" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${id}c)"/>`
-const fpromo = (id, d) =>
-  `<path class="edge edge--promo" d="${d}" fill="none" stroke="${F6.conn}" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round" marker-end="url(#${id}g)"/>`
-const fplain = (id, x, y, w, h) =>
-  `<g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#ffffff" stroke="${F6.border}"/></g>`
 
 function fnode(id, x, y, w, h, title, subs, hero, o = {}) {
   subs = subs || []
   const ts = o.ts || 13
-  const ss = o.ss || 11.5
-  const lh = o.lh || 17
-  let g = `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero ? F6.tint : '#ffffff'}" stroke="${hero ? F6.green : F6.border}" stroke-width="${hero ? 1.5 : 1}"${o.dash ? ' stroke-dasharray="6 4"' : ''}/></g>`
+  const ss = Math.max(12, o.ss || 12)
+  const lh = o.lh || 16
+  let g = `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero ? F6.tint : '#ffffff'}" stroke="${hero ? F6.green : F6.border}" stroke-width="${hero ? 1.5 : 1}"/></g>`
+  g += `<rect x="${x + 1}" y="${y + 8}" width="4" height="${Math.max(12, h - 16)}" rx="2" fill="${F6.green}"/>`
   const lines = Array.isArray(title) ? title : [title]
   const total = lines.length + subs.length
   let cy = y + h / 2 - ((total - 1) * lh) / 2
   lines.forEach((t) => {
-    g += FT(x + w / 2, cy, t, { sz: ts, w: 600 })
+    g += FT(x + w / 2 + 2, cy, t, { sz: ts, w: 600 })
     cy += lh
   })
   subs.forEach((t) => {
-    g += FT(x + w / 2, cy, t, { sz: ss, c: F6.schema })
+    g += FT(x + w / 2 + 2, cy, t, { sz: ss, c: F6.schema })
     cy += lh
   })
   return `${g}</g>`
 }
 
-function fswitch(id, x, y, w, h, o = {}) {
-  const ts = o.ts || 13
-  const ss = o.ss || 11.5
-  const lh = o.slh || 16
-  let g = fplain(id, x, y, w, h)
-  const rows = ['Azure OpenAI', 'local Qwen', 'Grok', 'OpenAI']
-  const head = lh + 6
-  const top = y + (h - head - rows.length * lh) / 2
-  g += FT(x + w / 2, top + lh / 2, 'Model switch', { sz: ts, w: 600 })
-  rows.forEach((r, i) => {
-    g += FT(x + w / 2, top + head + lh / 2 + i * lh, r, { sz: ss, c: F6.schema })
-  })
-  return g
-}
-
 function fgroup(x, y, w, h, t, o = {}) {
-  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${F6.border}" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>${t ? flab(x + 10, y + 15, t, { sz: o.sz }) : ''}`
+  return `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="none" stroke="${F6.border}" stroke-width="1.15" stroke-dasharray="3.5 3.5"/>${t ? flab(x + 10, y + 16, t, { sz: o.sz }) : ''}`
 }
 
 function fwrap(id, W, H, body, alt, cls) {
   return `<svg class="bx-arch bx-arch--liam ${cls}" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin meet" text-rendering="geometricPrecision" role="img" aria-label="${fesc(alt)}" xmlns="http://www.w3.org/2000/svg">${fdefs(id)}<title>${fesc(alt)}</title>${body}</svg>`
 }
 
-const F_ALT =
-  'Reference architecture diagram with two lanes. Lane 1, agents: Microsoft Entra ID to a read-only MCP server on Azure Container Apps, which scales to zero. Lane 2, apps: API Management Consumption to the kg-api REST endpoints. API Management does not front the MCP server. From kg-api, the model switch lists Azure OpenAI, local Qwen, Grok and OpenAI, and Azure AI Search holds a synthetic-data index. The local Neo4j graph, not on Azure, is reached on demand through a Cloudflare Access tunnel, drawn as a dashed link labeled on-demand Cloudflare Access tunnel. A separate promotion step takes tuned models from MLflow to the Azure Machine Learning registry through an approval gate. Snowflake sits underneath as Data Infrastructure.'
+const ARCH_ALT =
+  'Architecture diagram in five lanes, left to right. Source: a private S3 bucket. Jobs: Azure Container Apps Jobs chunk documents and build one-time BGE embeddings. Graph: Neo4j on Azure Container Apps, minReplicas 0, holds the knowledge graph and embeddings. Search: Snowflake Cortex Search is linked by node_id. Gateway: Azure API Management Consumption routes model calls. Snowflake sits underneath as Data Infrastructure.'
 
-function fWide(id, large) {
-  const W = 1060
-  const o_ = large ? { ts: 15, ss: 13, lh: 20, slh: 18 } : { slh: 16 }
-  const ls = large ? 12.5 : 11
-  const L = { x: 70, w: 180 }
-  const M = { x: 280, w: 200 }
-  const P = { x: 584, w: 196 }
-  const R = { x: 826, w: 224 }
-  let o = ''
-  let a = ''
-  const g1 = 6
-  const h1 = large ? 112 : 102
-  const n1h = large ? 76 : 68
-  const n1y = g1 + (h1 - n1h) / 2 + 6
-  o += fgroup(L.x, g1, L.w, h1, 'Lane 1 · Agents')
-  o += fnode(id, L.x + 10, n1y, L.w - 20, n1h, 'Microsoft Entra ID', ['identity for agents'], false, o_)
-  o += fgroup(M.x, g1, M.w, h1, '')
-  o += fnode(id, M.x + 10, n1y, M.w - 20, n1h, 'Azure Container Apps', ['read-only MCP server', 'scales to zero'], true, o_)
-  const c1 = n1y + n1h / 2
-  a += farrow(id, `M${L.x + L.w + 3},${c1} H${M.x + 7}`)
-  const neo = { x: P.x, w: R.x + R.w - P.x }
-  o += fgroup(P.x, g1, neo.w, h1, 'Local, not on Azure')
-  o += fnode(id, P.x + 12, n1y, neo.w - 24, n1h, 'Local Neo4j', ['property graph'], false, { dash: true, ...o_ })
-  a += ftunnel(id, `M${M.x + M.w + 3},${c1} H${P.x + 9}`)
-  const tmx = (M.x + M.w + P.x) / 2
-  a += FT(tmx, c1 - 12, 'on-demand', { sz: ls, c: F6.accInk })
-  a += FT(tmx, c1 + 14, 'Cloudflare', { sz: ls, c: F6.accInk })
-  a += FT(tmx, c1 + 28, 'Access tunnel', { sz: ls, c: F6.accInk })
-  const g2 = g1 + h1 + (large ? 22 : 18)
-  const h2 = large ? 176 : 160
-  const n2h = large ? 76 : 68
-  o += fgroup(L.x, g2, L.w, h2, 'Lane 2 · Apps')
-  const apY = g2 + (h2 - n2h) / 2 + 6
-  o += fnode(id, L.x + 10, apY, L.w - 20, n2h, ['API Management', 'Consumption'], ['gateway for apps'], true, o_)
-  o += fgroup(M.x, g2, M.w, h2, '')
-  const kgY = g2 + (h2 - n2h) / 2 + 6
-  o += fnode(id, M.x + 10, kgY, M.w - 20, n2h, 'kg-api', ['REST endpoints'], true, o_)
-  const c2 = apY + n2h / 2
-  a += farrow(id, `M${L.x + L.w + 3},${c2} H${M.x + 7}`)
-  const sh = large ? 124 : 112
-  const sY = g2 + (h2 - sh) / 2 + 4
-  o += fgroup(P.x, g2, P.w, h2, 'Models')
-  o += fswitch(id, P.x + 10, sY, P.w - 20, sh, o_)
-  const ah = large ? 76 : 68
-  const aY = g2 + (h2 - ah) / 2 + 4
-  o += fgroup(R.x, g2, R.w, h2, 'Retrieval tool')
-  o += fnode(id, R.x + 10, aY, R.w - 20, ah, 'Azure AI Search', ['synthetic-data index', 'hybrid retrieval'], false, o_)
-  const jx = M.x + M.w + 22
-  a += fline(`M${M.x + M.w + 2},${kgY + n2h / 2} H${jx}`)
-  a += farrow(id, `M${jx},${sY + sh / 2} V${sY + sh / 2} H${P.x + 7}`)
-  const kx = (P.x + P.w + R.x) / 2
-  a += fline(`M${jx},${kgY + n2h / 2} V${g2 + h2 - 8} H${kx} V${aY + ah / 2}`)
-  a += farrow(id, `M${kx},${aY + ah / 2} H${R.x + 7}`)
-  const g3 = g2 + h2 + (large ? 22 : 18)
-  const h3 = large ? 96 : 86
-  const p3h = large ? 60 : 54
-  const p3y = g3 + (h3 - p3h) / 2 + 5
-  o += fgroup(L.x, g3, R.x + R.w - L.x, h3, 'Promotion step, separate from requests')
-  const ml = { x: L.x + 16, w: 200 }
-  const reg = { x: R.x + R.w - 16 - 260, w: 260 }
-  o += fnode(id, ml.x, p3y, ml.w, p3h, 'MLflow', ['tuned model records'], false, o_)
-  o += fnode(id, reg.x, p3y, reg.w, p3h, 'Azure Machine Learning registry', ['promoted models'], false, o_)
-  const pc = p3y + p3h / 2
-  const gs = (ml.x + ml.w + reg.x) / 2
-  a += fpromo(id, `M${ml.x + ml.w + 3},${pc} H${reg.x - 4}`)
-  a += `<path d="M${gs - 4},${pc - 11} V${pc + 11} M${gs + 4},${pc - 11} V${pc + 11}" stroke="${F6.schema}" stroke-width="1.6"/>`
-  a += FT(gs, pc - 22, 'approval gate', { sz: ls, c: F6.schema })
-  const by = g3 + h3 + (large ? 18 : 14)
-  const bh = large ? 48 : 42
-  o += `<rect x="10" y="${by}" width="${W - 20}" height="${bh}" rx="8" fill="${F6.snow}" stroke="${F6.border}"/>`
-  o += flab(22, by + bh / 2, 'Data Infrastructure', o_)
-  o += FT(W / 2 + 40, by + bh / 2, 'Snowflake', { sz: large ? 14 : 12.5, w: 600 })
-  return fwrap(id, W, by + bh + 6, a + o, F_ALT, large ? 'bx-f-diagram bx-f-diagram--large' : 'bx-f-diagram')
+const FLOW_ALT =
+  'Process flow. Files land in a private S3 bucket. Container Apps Jobs chunk the documents and build one-time BGE embeddings. Neo4j on Container Apps stores the graph and embeddings. Cortex Search links the same node_id. API Management routes the model, and GraphRAG answers from those linked rows.'
+
+export const AZURE_FLOW_STEPS = [
+  { n: 1, type: 'trigger', label: ['Files land in', 'private S3'] },
+  { n: 2, type: 'action', label: ['Jobs chunk', 'the documents'] },
+  { n: 3, type: 'action', label: ['One-time BGE', 'embeddings'] },
+  { n: 4, type: 'action', label: ['Neo4j stores graph', 'and embeddings'] },
+  { n: 5, type: 'action', label: ['Cortex Search', 'links node_id'] },
+  { n: 6, type: 'action', label: ['APIM routes', 'the model'] },
+  { n: 7, type: 'outcome', label: ['Answer from', 'linked rows'] },
+]
+
+const ARCH_LANES = [
+  { label: 'Source', nodes: [{ t: 'Private S3 bucket', s: ['source documents'], hero: true }] },
+  {
+    label: 'Jobs',
+    nodes: [{ t: 'Container Apps Jobs', s: ['chunk documents', 'one-time BGE'], hero: true }],
+  },
+  {
+    label: 'Graph',
+    nodes: [{ t: ['Neo4j on', 'Container Apps'], s: ['minReplicas 0', 'graph and embeddings'], hero: true }],
+  },
+  { label: 'Search', nodes: [{ t: 'Cortex Search', s: ['linked by node_id'], hero: true }] },
+  { label: 'Gateway', nodes: [{ t: ['API Management', 'Consumption'], s: ['AI gateway for models'], hero: true }] },
+]
+
+function snowBar(W, y, bh, large) {
+  let o = `<rect x="10" y="${y}" width="${W - 20}" height="${bh}" rx="8" fill="${F6.snow}" stroke="${F6.border}"/>`
+  o += flab(22, y + bh / 2, 'Data Infrastructure')
+  o += FT(W / 2 + 48, y + bh / 2, 'Snowflake · Cortex Search', { sz: large ? 14 : 12.5, w: 600 })
+  return o
 }
 
-function fStacked(id, W, large) {
-  const narrow = W < 400
-  const o_ = large
-    ? { ts: narrow ? 16 : 15, ss: narrow ? 14 : 13, lh: 20, slh: 18 }
-    : narrow
-      ? { ts: 14, ss: 13, lh: 18, slh: 17 }
-      : { slh: 16 }
-  const labelSz = large ? (narrow ? 13.5 : 12.5) : narrow ? 13 : 11
+function drawLane(id, lane, x, y, cw, gh, large) {
+  let o = fgroup(x, y, cw, gh, lane.label)
+  let a = ''
+  const nh = large ? 78 : 70
+  if (lane.nodes.length === 1) {
+    o += fnode(id, x + 8, y + 32, cw - 16, Math.max(nh, 78), lane.nodes[0].t, lane.nodes[0].s, lane.nodes[0].hero, {
+      ts: large ? 14 : 13,
+    })
+  } else {
+    o += fnode(id, x + 8, y + 30, cw - 16, large ? 72 : 64, lane.nodes[0].t, lane.nodes[0].s, lane.nodes[0].hero, {
+      ts: large ? 14 : 13,
+    })
+    a += farrow(id, `M${x + cw / 2},${y + (large ? 104 : 96)} V${y + (large ? 114 : 106)}`)
+    o += fnode(id, x + 8, y + (large ? 116 : 108), cw - 16, large ? 68 : 60, lane.nodes[1].t, lane.nodes[1].s, lane.nodes[1].hero, {
+      ts: large ? 14 : 13,
+    })
+  }
+  return { o, a }
+}
+
+function archWide(id, large) {
+  const W = 1060
   const pad = 8
-  const iw = W - 2 * pad
-  const x = pad + 12
-  const nw = iw - 24
+  const gap = 22
+  const cw = (W - 2 * pad - 4 * gap) / 5
+  const top = 6
+  const gh = large ? 148 : 136
+  let o = ''
+  let a = ''
+  ARCH_LANES.forEach((lane, i) => {
+    const x = pad + i * (cw + gap)
+    const drawn = drawLane(id, lane, x, top, cw, gh, large)
+    o += drawn.o
+    a += drawn.a
+    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${x + cw + 2},${top + gh / 2} H${x + cw + gap - 3}`)
+  })
+  const by = top + gh + 14
+  const bh = large ? 48 : 42
+  o += snowBar(W, by, bh, large)
+  return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+}
+
+function archMedium(id, large) {
+  const W = 640
+  const pad = 8
+  const gap = 16
+  const top = 6
+  const gh = large ? 148 : 136
+  const cw3 = (W - 2 * pad - 2 * gap) / 3
+  let o = ''
+  let a = ''
+  ARCH_LANES.slice(0, 3).forEach((lane, i) => {
+    const x = pad + i * (cw3 + gap)
+    const drawn = drawLane(id, lane, x, top, cw3, gh, large)
+    o += drawn.o
+    a += drawn.a
+    if (i < 2) a += farrow(id, `M${x + cw3 + 2},${top + gh / 2} H${x + cw3 + gap - 3}`)
+  })
+  const row2 = top + gh + 28
+  const cw2 = (W - 2 * pad - gap) / 2
+  const fromX = pad + 2 * (cw3 + gap) + cw3 / 2
+  a += fline(`M${fromX},${top + gh + 2} V${top + gh + 14}`)
+  a += fline(`M${pad + cw2 / 2},${top + gh + 14} H${fromX}`)
+  a += farrow(id, `M${pad + cw2 / 2},${top + gh + 14} V${row2 - 3}`)
+  ARCH_LANES.slice(3).forEach((lane, i) => {
+    const x = pad + i * (cw2 + gap)
+    const drawn = drawLane(id, lane, x, row2, cw2, gh, large)
+    o += drawn.o
+    a += drawn.a
+    if (i === 0) a += farrow(id, `M${x + cw2 + 2},${row2 + gh / 2} H${x + cw2 + gap - 3}`)
+  })
+  const by = row2 + gh + 14
+  const bh = large ? 52 : 46
+  o += snowBar(W, by, bh, large)
+  return fwrap(id, W, by + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+}
+
+function archStacked(id, W, large) {
+  const pad = 8
+  const iw = W - 16
   let o = ''
   let a = ''
   let y = 4
-  const nh = large ? 72 : narrow ? 68 : 64
-  const gap = 24
-  const hd = 28
-  const grp = (label, h) => {
-    o += fgroup(pad, y, iw, h, label, { sz: labelSz })
-  }
-  let h1 = hd + nh + 10
-  grp('Lane 1 · Agents', h1)
-  y += hd
-  o += fnode(id, x, y, nw, nh, 'Microsoft Entra ID', ['identity for agents'], false, o_)
-  y += nh
-  a += farrow(id, `M${W / 2},${y + 2} V${y + gap - 3}`)
-  y += gap
-  o += fnode(id, x, y, nw, nh, 'Azure Container Apps', ['read-only MCP server', 'scales to zero'], true, o_)
-  const mcpBottom = y + nh
-  y += nh + 10
-  const tgap = large ? 58 : 52
-  const neoTop = y + tgap
-  a += ftunnel(id, `M${W / 2},${mcpBottom + 2} V${neoTop - 3}`)
-  a += FT(W / 2 + 10, mcpBottom + tgap / 2, narrow ? 'on-demand Cloudflare' : 'on-demand Cloudflare Access tunnel', {
-    sz: labelSz,
-    c: F6.accInk,
-    a: 'start',
+  ARCH_LANES.forEach((lane, i) => {
+    const h = large ? 124 : 114
+    const drawn = drawLane(id, lane, pad, y, iw, h, large)
+    o += drawn.o
+    a += drawn.a
+    if (i < ARCH_LANES.length - 1) a += farrow(id, `M${W / 2},${y + h + 2} V${y + h + 16}`)
+    y += h + 20
   })
-  if (narrow) a += FT(W / 2 + 10, mcpBottom + tgap / 2 + 14, 'Access tunnel', { sz: labelSz, c: F6.accInk, a: 'start' })
-  y = neoTop
-  const hN = hd + nh + 10
-  grp('Local, not on Azure', hN)
-  y += hd
-  o += fnode(id, x, y, nw, nh, 'Local Neo4j', ['property graph'], false, { dash: true, ...o_ })
-  y += nh + 10
-  y += large ? 22 : 18
-  const h2 = hd + nh + gap + nh + 10
-  grp('Lane 2 · Apps', h2)
-  y += hd
-  o += fnode(id, x, y, nw, nh, ['API Management Consumption'], ['gateway for apps'], true, o_)
-  y += nh
-  a += farrow(id, `M${W / 2},${y + 2} V${y + gap - 3}`)
-  y += gap
-  o += fnode(id, x, y, nw, nh, 'kg-api', ['REST endpoints'], true, o_)
-  const kgB = y + nh
-  y += nh + 10
-  if (!narrow) {
-    const cw0 = (iw - 12) / 2
-    const cA = pad + cw0 / 2
-    const cB = pad + cw0 + 12 + cw0 / 2
-    const ym = kgB + gap / 2
-    a += fline(`M${W / 2},${kgB + 2} V${ym} M${cA},${ym} H${cB}`)
-    a += farrow(id, `M${cA},${ym} V${kgB + gap - 3}`)
-    a += farrow(id, `M${cB},${ym} V${kgB + gap - 3}`)
-  } else a += farrow(id, `M${W / 2},${kgB + 2} V${kgB + gap - 3}`)
-  y = kgB + gap
-  const sh = large ? 124 : 112
-  if (narrow) {
-    o += fgroup(pad, y, iw, hd + sh + 10, 'Models', { sz: labelSz })
-    y += hd
-    o += fswitch(id, x, y, nw, sh, o_)
-    y += sh + 10
-    const mg = large ? 14 : 12
-    a += farrow(id, `M${W / 2},${y + 2} V${y + mg - 3}`)
-    y += mg
-    o += fgroup(pad, y, iw, hd + nh + 10, 'Retrieval tool', { sz: labelSz })
-    y += hd
-    o += fnode(id, x, y, nw, nh, 'Azure AI Search', ['synthetic-data index', 'hybrid retrieval'], false, o_)
-    y += nh + 10
-  } else {
-    const cw = (iw - 12) / 2
-    const bh2 = hd + sh + 10
-    o += fgroup(pad, y, cw, bh2, 'Models', { sz: labelSz })
-    o += fgroup(pad + cw + 12, y, cw, bh2, 'Retrieval tool', { sz: labelSz })
-    o += fswitch(id, pad + 10, y + hd, cw - 20, sh, o_)
-    o += fnode(id, pad + cw + 12 + 10, y + hd + (sh - nh) / 2, cw - 20, nh, 'Azure AI Search', ['synthetic-data index', 'hybrid retrieval'], false, o_)
-    y += bh2
-  }
-  y += large ? 22 : 18
-  const ph = large ? 60 : 56
-  const h3 = hd + ph + (narrow ? 40 : 34) + ph + 10
-  grp('Promotion step, separate from requests', h3)
-  y += hd
-  o += fnode(id, x, y, nw, ph, 'MLflow', ['tuned model records'], false, o_)
-  y += ph
-  const pgap = narrow ? 40 : 34
-  a += fpromo(id, `M${W / 2},${y + 2} V${y + pgap - 3}`)
-  const gm = y + pgap / 2
-  a += `<path d="M${W / 2 - 11},${gm - 4} H${W / 2 + 11} M${W / 2 - 11},${gm + 4} H${W / 2 + 11}" stroke="${F6.schema}" stroke-width="1.6"/>`
-  a += FT(W / 2 + 18, gm, 'approval gate', { sz: labelSz, c: F6.schema, a: 'start' })
-  y += pgap
-  o += fnode(id, x, y, nw, ph, narrow ? ['Azure Machine', 'Learning registry'] : ['Azure Machine Learning registry'], ['promoted models'], false, o_)
-  y += ph + 10
-  y += large ? 18 : 14
   const bh = large ? 56 : 50
   o += `<rect x="${pad}" y="${y}" width="${iw}" height="${bh}" rx="8" fill="${F6.snow}" stroke="${F6.border}"/>`
-  o += flab(W / 2, y + 18, 'Data Infrastructure', { a: 'middle', sz: labelSz })
-  o += FT(W / 2, y + bh - 16, 'Snowflake', { sz: large ? 14 : narrow ? 13 : 12.5, w: 600 })
-  return fwrap(id, W, y + bh + 6, a + o, F_ALT, large ? 'bx-f-diagram bx-f-diagram--large' : 'bx-f-diagram')
+  o += flab(W / 2, y + 16, 'Data Infrastructure', { a: 'middle' })
+  o += FT(W / 2, y + bh - 16, 'Snowflake · Cortex Search', { sz: large ? 14 : 12.5, w: 600 })
+  return fwrap(id, W, y + bh + 8, a + o, ARCH_ALT, large ? 'bx-f-diagram bx-f-diagram--large bx-azure-arch' : 'bx-f-diagram bx-azure-arch')
+}
+
+function stepCard(id, x, y, w, h, step) {
+  const hero = step.type === 'outcome'
+  let g = `<g class="nd"><g class="nd-face" filter="url(#${id}sh)"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="${hero ? F6.tint : '#ffffff'}" stroke="${hero ? F6.green : F6.border}" stroke-width="${hero ? 1.5 : 1}"/></g>`
+  g += `<rect x="${x + 1}" y="${y + 8}" width="4" height="${Math.max(12, h - 16)}" rx="2" fill="${F6.green}"/>`
+  g += FT(x + 12, y + 16, `${step.n} · ${step.type}`, { sz: 12, w: 600, c: F6.schema, a: 'start' })
+  step.label.forEach((t, i) => {
+    g += FT(x + w / 2 + 2, y + 40 + i * 16, t, { sz: 13, w: 600 })
+  })
+  return `${g}</g>`
+}
+
+function flowWide(id, large) {
+  const W = 1060
+  const pad = 8
+  const gap = 16
+  const n = AZURE_FLOW_STEPS.length
+  const cw = (W - 2 * pad - (n - 1) * gap) / n
+  const top = 28
+  const boxH = large ? 96 : 88
+  let o = flab(pad, 16, 'Process flow')
+  let a = ''
+  AZURE_FLOW_STEPS.forEach((step, i) => {
+    const x = pad + i * (cw + gap)
+    o += stepCard(id, x, top + 8, cw, boxH, step)
+    if (i < n - 1) a += farrow(id, `M${x + cw + 2},${top + 8 + boxH / 2} H${x + cw + gap - 3}`)
+  })
+  return fwrap(id, W, top + boxH + 24, a + o, FLOW_ALT, large ? 'bx-azure-flow bx-f-diagram--large' : 'bx-azure-flow')
+}
+
+function flowMedium(id, large) {
+  const W = 640
+  const pad = 8
+  const gap = 14
+  const cw = (W - 2 * pad - 2 * gap) / 3
+  const rows = [AZURE_FLOW_STEPS.slice(0, 3), AZURE_FLOW_STEPS.slice(3, 5), AZURE_FLOW_STEPS.slice(5)]
+  let o = flab(pad, 16, 'Process flow')
+  let a = ''
+  let y = 28
+  rows.forEach((row, ri) => {
+    const rowH = large ? 112 : 104
+    row.forEach((step, i) => {
+      const x = pad + i * (cw + gap)
+      o += stepCard(id, x, y + 14, cw, large ? 92 : 86, step)
+      if (i < row.length - 1) a += farrow(id, `M${x + cw + 2},${y + 58} H${x + cw + gap - 3}`)
+    })
+    if (ri < rows.length - 1) {
+      const lastX = pad + (row.length - 1) * (cw + gap) + cw / 2
+      const nextX = pad + cw / 2
+      a += fline(`M${lastX},${y + rowH - 8} V${y + rowH + 8}`)
+      a += fline(`M${nextX},${y + rowH + 8} H${lastX}`)
+      a += farrow(id, `M${nextX},${y + rowH + 8} V${y + rowH + 22}`)
+    }
+    y += rowH + 28
+  })
+  return fwrap(id, W, y, a + o, FLOW_ALT, large ? 'bx-azure-flow bx-f-diagram--large' : 'bx-azure-flow')
+}
+
+function flowStacked(id, W, large) {
+  const pad = 10
+  const iw = W - 20
+  let o = flab(pad, 16, 'Process flow')
+  let a = ''
+  let y = 28
+  AZURE_FLOW_STEPS.forEach((step, i) => {
+    o += stepCard(id, pad, y, iw, large ? 96 : 90, step)
+    y += large ? 96 : 90
+    if (i < AZURE_FLOW_STEPS.length - 1) {
+      a += farrow(id, `M${W / 2},${y + 2} V${y + 18}`)
+      y += 22
+    }
+  })
+  return fwrap(id, W, y + 8, a + o, FLOW_ALT, large ? 'bx-azure-flow bx-f-diagram--large' : 'bx-azure-flow')
 }
 
 export function cardFSvg(inst, layout, large) {
   layout = layout || cardLayout()
   const id = `f${inst || ''}${large ? 'L' : ''}${layout}`
-  if (layout === 'wide') return fWide(id, !!large)
-  return fStacked(id, layout === 'medium' ? 520 : 330, !!large)
+  if (layout === 'wide') return archWide(id, !!large)
+  if (layout === 'medium') return archMedium(id, !!large)
+  return archStacked(id, 330, !!large)
+}
+
+export function azureProcessFlowSvg(inst, layout, large) {
+  layout = layout || cardLayout()
+  const id = `af${inst || ''}${large ? 'L' : ''}${layout}`
+  if (layout === 'wide') return flowWide(id, !!large)
+  if (layout === 'medium') return flowMedium(id, !!large)
+  return flowStacked(id, 330, !!large)
 }
 
 function GraphRagAzureFigure({ large = false, inst = 'tile' }) {
-  const [markup, setMarkup] = useState('')
+  const [flow, setFlow] = useState('')
+  const [arch, setArch] = useState('')
 
   useLayoutEffect(() => {
-    const render = () => setMarkup(cardFSvg(inst, cardLayout(), large))
+    const render = () => {
+      const layout = cardLayout()
+      setFlow(azureProcessFlowSvg(inst, layout, large))
+      setArch(cardFSvg(inst, layout, large))
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(render)
     else render()
     window.addEventListener('resize', render)
     return () => window.removeEventListener('resize', render)
   }, [inst, large])
 
-  if (!markup) return null
-  return <div className="bx-svg-wrap" dangerouslySetInnerHTML={{ __html: markup }} />
+  if (!arch) return null
+  return (
+    <div className="bx-svg-wrap">
+      <figure className="bx-azure-fig">
+        <div dangerouslySetInnerHTML={{ __html: flow }} />
+        <figcaption>Process flow</figcaption>
+        <p className="bx-azure-desc">{FLOW_ALT}</p>
+        <ol className="bx-azure-desc">
+          {AZURE_FLOW_STEPS.map((step) => (
+            <li key={step.n}>
+              Step {step.n}, {step.type}: {step.label.join(' ')}
+              {step.branch ? `; if ${step.branch.tag.toLowerCase()}: ${step.branch.text.join(' ')}` : ''}
+            </li>
+          ))}
+        </ol>
+      </figure>
+      <figure className="bx-azure-fig">
+        <div dangerouslySetInnerHTML={{ __html: arch }} />
+        <figcaption>Architecture</figcaption>
+        <p className="bx-azure-desc">{ARCH_ALT}</p>
+      </figure>
+    </div>
+  )
 }
 
 export default function GraphRagAzureDiagram({ large = false }) {
   return (
-    <figure className="bx-fig" data-diagram-slot="card-f">
+    <div className="bx-fig" data-diagram-slot="card-f">
       <div hidden={large}>
         <GraphRagAzureFigure large={false} inst="tile" />
       </div>
       <div hidden={!large}>
         <GraphRagAzureFigure large inst="open" />
       </div>
-      <figcaption>Reference architecture</figcaption>
-    </figure>
+    </div>
   )
 }

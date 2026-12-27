@@ -1832,3 +1832,30 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-graphragazure {
   cursor: default;
 }
+
+.bx-azure-arch,
+.bx-azure-flow {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.bx-azure-fig {
+  margin: 0 0 0.85rem;
+}
+
+.bx-azure-fig figcaption {
+  margin-top: 0.35rem;
+}
+
+.bx-azure-desc {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
