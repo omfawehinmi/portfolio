@@ -40,7 +40,7 @@ test('every React hook used in Projects.jsx is imported', () => {
 })
 
 test('the section intro opens with the ontology layer, and section copy has no colons', () => {
-  assert.match(COPY.section.intro, /^This is a comprehensive ontology and data infrastructure built for our family/)
+  assert.match(COPY.section.intro, /^This is a comprehensive ontology infrastructure and centralized data repository spanning personal life, finances, and projects/)
   assert.doesNotMatch(COPY.section.intro, /:/)
   const projects = read('src/components/Projects.jsx')
   const layerCopy = projects.match(/<p className="bx-layer-copy">([\s\S]*?)<\/p>/)[1]
