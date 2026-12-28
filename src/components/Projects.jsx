@@ -10,6 +10,7 @@ import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
 import OmConnections from './OmConnections.jsx'
 import KnowledgeGraphCard from './KnowledgeGraphCard.jsx'
+import { KG_CLUSTER_MARKS, KG_TONES } from '../data/kgClassMarks.js'
 
 // Card E Transfer Learning stays reserved and is not rendered.
 // Locked ontology order (DESIGN.md): OpenMetadata, Knowledge Graph, Azure GraphRAG, Agent Orchestration.
@@ -330,6 +331,14 @@ function LeadTile({ tall }) {
         <figure className="bx-fig bx-leadfig">
           <ArchitectureDiagram kind="lead" tall={tall} inst="tile" query={query} />
         </figure>
+        <div className="bx-card-links">
+          <a className="bx-moretoggle" href="#project-pipes" onClick={(event) => event.stopPropagation()}>
+            Open the source feeds &amp; pipelines card ↓
+          </a>
+          <a className="bx-moretoggle" href="#project-domains" onClick={(event) => event.stopPropagation()}>
+            Open the databases card ↓
+          </a>
+        </div>
       </div>
     </article>
   )
@@ -433,22 +442,33 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           {tile.stats ? <StatStrip stats={tile.stats} /> : null}
           {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
-              {databases.map((db) => (
-                <button
-                  key={db.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={dbId === db.id}
-                  className={`bx-dbtab${dbId === db.id ? ' is-active' : ''}`}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setDbId(db.id)
-                  }}
-                >
-                  <strong>{db.name}</strong>
-                  <span>{db.status}</span>
-                </button>
-              ))}
+              {databases.map((db) => {
+                const selected = dbId === db.id
+                const tone = KG_TONES[db.id]
+                const mark = KG_CLUSTER_MARKS[db.id]
+                return (
+                  <button
+                    key={db.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    title={`${db.name} · ${db.status}`}
+                    className={`bx-dbtab${selected ? ' is-active' : ''}`}
+                    style={tone ? { borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' } : undefined}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      setDbId(db.id)
+                    }}
+                  >
+                    <span className="bx-dbtab__label">{db.name}</span>
+                    {mark ? (
+                      <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
+                        <img className="bx-kg-logo" src={mark.src} alt="" />
+                      </span>
+                    ) : null}
+                  </button>
+                )
+              })}
             </div>
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
@@ -458,7 +478,19 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           ) : tile.id === 'knowledge' ? (
             <KnowledgeGraphCard query={query} />
           ) : (
-            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+            <>
+              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+              {tile.id === 'orchestration' ? (
+                <div className="bx-card-links">
+                  <a className="bx-moretoggle" href="#project-mcp" onClick={(event) => event.stopPropagation()}>
+                    Open the MCP servers &amp; tools card ↓
+                  </a>
+                  <a className="bx-moretoggle" href="#project-grokbot" onClick={(event) => event.stopPropagation()}>
+                    Open the Grokbot architecture card ↓
+                  </a>
+                </div>
+              ) : null}
+            </>
           )}
         </>
       )}
@@ -581,19 +613,30 @@ function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
   return (
     <div className="bx-panel-body bx-panel-body--erd">
       <div className="bx-dbtabs" role="tablist" aria-label="Snowflake databases">
-        {databases.map((db) => (
-          <button
-            key={db.id}
-            type="button"
-            role="tab"
-            aria-selected={active?.id === db.id}
-            className={`bx-dbtab${active?.id === db.id ? ' is-active' : ''}`}
-            onClick={() => setDbId(db.id)}
-          >
-            <strong>{db.name}</strong>
-            <span>{db.status}</span>
-          </button>
-        ))}
+        {databases.map((db) => {
+          const selected = active?.id === db.id
+          const tone = KG_TONES[db.id]
+          const mark = KG_CLUSTER_MARKS[db.id]
+          return (
+            <button
+              key={db.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              title={`${db.name} · ${db.status}`}
+              className={`bx-dbtab${selected ? ' is-active' : ''}`}
+              style={tone ? { borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' } : undefined}
+              onClick={() => setDbId(db.id)}
+            >
+              <span className="bx-dbtab__label">{db.name}</span>
+              {mark ? (
+                <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
+                  <img className="bx-kg-logo" src={mark.src} alt="" />
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
       </div>
       <figure className="bx-fig bx-fig-big bx-fig--erd">
         <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} query={query} />

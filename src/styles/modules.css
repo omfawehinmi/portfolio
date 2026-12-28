@@ -848,15 +848,35 @@ body {
   height: auto;
 }
 
+.home__blob--masked {
+  position: relative;
+  aspect-ratio: 200 / 187;
+  background-color: var(--first-color);
+  overflow: hidden;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 187'%3E%3Cpath fill='%23000' d='M190.312 36.4879C206.582 62.1187 201.309 102.826 182.328 134.186C163.346 165.547 130.807 187.559 100.226 186.353C69.6454 185.297 41.0228 161.023 21.7403 129.362C2.45775 97.8511 -7.48481 59.1033 6.67581 34.5279C20.9871 10.1032 59.7028 -0.149132 97.9666 0.00163737C136.23 0.303176 174.193 10.857 190.312 36.4879Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 187'%3E%3Cpath fill='%23000' d='M190.312 36.4879C206.582 62.1187 201.309 102.826 182.328 134.186C163.346 165.547 130.807 187.559 100.226 186.353C69.6454 185.297 41.0228 161.023 21.7403 129.362C2.45775 97.8511 -7.48481 59.1033 6.67581 34.5279C20.9871 10.1032 59.7028 -0.149132 97.9666 0.00163737C136.23 0.303176 174.193 10.857 190.312 36.4879Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.home__blob-photo {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  transform: translateX(-46%);
+  width: 90%;
+  height: auto;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
 @media screen and (min-width: 1024px) {
   .home__blob {
     width: min(100%, 460px);
   }
-}
-
-.home__blob-img {
-  width: 245px;
-  height: 245px;
 }
 .skills__content,
 .skills__header {
@@ -891,8 +911,8 @@ body {
   background-color: var(--first-color-alt);
 }
 /* --first-color-alt (#1689b5) with navy text is 4.25:1; use the lighter
-   lighter accent for hover (navy on #5cc8ef is 8.9:1+). */
-
+   accent for hover (navy on #5cc8ef is 8.9:1+). */
+.button:hover:not(.button--light-text):not(.button--link):not(.button--ghost) {
   background-color: var(--button-hover-bg);
 }
 /* Text that was #29b5e8 (2.32:1 on light surfaces) uses the navy title color. */
@@ -909,12 +929,6 @@ body {
   color: var(--title-color);
 }
 
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-}
 .project-tile__kicker,
 .impact__kicker {
   font-size: max(0.75rem, 12px);

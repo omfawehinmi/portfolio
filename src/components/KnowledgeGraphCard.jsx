@@ -518,22 +518,31 @@ export default function KnowledgeGraphCard({ query = '' }) {
             Predicate
           </span>
         </div>
-        <p className="bx-kg-legend">Class accents take the database color and each class carries a bottom-right icon. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event.</p>
+        <p className="bx-kg-legend">Select any class to inspect its edges. Dashed green marks the cross-database bridge.</p>
 
-        <div className="bx-kg-detail" aria-live="polite">
-          {searching && !matches.size ? (
-            <p>No class matches that search.</p>
-          ) : activeId && !triples.length ? (
-            <p>{classLabel(activeId)} has no declared predicates. Source database: {CLASS_SOURCE_DATABASE[activeId]}.</p>
-          ) : activeId ? (
-            triples.map((pred) => (
-              <p key={pred.id}>
-                {classLabel(pred.from)} {'->'} {pred.label} {'->'} {classLabel(pred.to)}. Source database: {PREDICATE_SOURCE_DATABASE[pred.id] || CLASS_SOURCE_DATABASE[pred.from]}.
-              </p>
-            ))
-          ) : (
-            <p>Select a class to highlight its direct edges and neighbors.</p>
-          )}
+        {searching && !matches.size ? (
+          <p className="bx-kg-detail" aria-live="polite">No class matches that search.</p>
+        ) : activeId ? (
+          <div className="bx-kg-detail" aria-live="polite">
+            {!triples.length ? (
+              <p>{classLabel(activeId)} has no declared predicates · {CLASS_SOURCE_DATABASE[activeId]}</p>
+            ) : (
+              triples.map((pred) => (
+                <p key={pred.id}>
+                  {classLabel(pred.from)} {'->'} {pred.label} {'->'} {classLabel(pred.to)} · {PREDICATE_SOURCE_DATABASE[pred.id] || CLASS_SOURCE_DATABASE[pred.from]}
+                </p>
+              ))
+            )}
+          </div>
+        ) : null}
+
+        <div className="bx-card-links">
+          <a className="bx-moretoggle" href="#project-graphragazure" onClick={(event) => event.stopPropagation()}>
+            Open the Azure GraphRAG card ↓
+          </a>
+          <a className="bx-moretoggle" href="#project-domains" onClick={(event) => event.stopPropagation()}>
+            Open the databases card ↓
+          </a>
         </div>
       </div>
     </LiamNodePop>
