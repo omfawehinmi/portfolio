@@ -1,18 +1,10 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { CATALOG_GROUPS, CATALOG_SCALE } from '../data/catalogLive.js'
-import { dDatabasePreview, PLATFORM } from './diagrams/architectureSvg.js'
+import { PLATFORM } from './diagrams/architectureSvg.js'
 import { cardLayout } from './diagrams/cardFigures.js'
 import { cardOmWalkSvg } from './diagrams/ontologyCards.js'
 import { matchesQuery } from './CardSearch.jsx'
 import LiamNodePop from './diagrams/LiamNodePop.jsx'
-
-const ERD_DB_TABS = [
-  { id: 'ledger', label: 'HOUSEHOLD_LEDGER' },
-  { id: 'moonshots', label: 'MOONSHOTS' },
-  { id: 'workforce', label: 'AGENTIC_WORKFORCE' },
-  { id: 'control', label: 'CONTROL' },
-  { id: 'health', label: 'HOUSEHOLD_HEALTH' },
-]
 
 const MARKS = {
   glossary: 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="24" rx="2" fill="none" stroke="%230f7a4c" stroke-width="2"/><path d="M11 11 H21 M11 16 H21 M11 21 H17" stroke="%230f7a4c" stroke-width="2"/></svg>',
@@ -42,16 +34,12 @@ function iconStyle(logo) {
 export default function OmConnections({ query = '', expanded = false }) {
   const hostRef = useRef(null)
   const [openId, setOpenId] = useState('household-prod-snowflake')
-  const [erdDbId, setErdDbId] = useState(ERD_DB_TABS[0].id)
-  const [width, setWidth] = useState(620)
   const [walk, setWalk] = useState('')
-  const [erdSvg, setErdSvg] = useState('')
 
   useLayoutEffect(() => {
     const render = () => {
       const measured = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
       if (measured < 40) return
-      setWidth(measured)
       setWalk(cardOmWalkSvg(expanded ? 'open' : 'tile', cardLayout(measured), measured))
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(render)
@@ -65,14 +53,6 @@ export default function OmConnections({ query = '', expanded = false }) {
     }
   }, [expanded])
 
-  useLayoutEffect(() => {
-    if (width < 40) return
-    const innerWidth = Math.max(280, width - 32)
-    const build = () => setErdSvg(dDatabasePreview(erdDbId, expanded ? 'omopen' : 'omtile', innerWidth))
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(build)
-    else build()
-  }, [erdDbId, width, expanded])
-
   const groups = useMemo(
     () =>
       CATALOG_GROUPS.map((group) => ({
@@ -85,7 +65,6 @@ export default function OmConnections({ query = '', expanded = false }) {
   )
   const flat = groups.flatMap((group) => group.connections)
   const active = flat.find((item) => item.id === openId) || flat[0] || null
-  const showErd = active?.id === 'household-prod-snowflake' || active?.id === 'household-snowflake-dev'
 
   return (
     <LiamNodePop className="bx-omwalk">
@@ -166,29 +145,6 @@ export default function OmConnections({ query = '', expanded = false }) {
                 </li>
               ))}
             </ul>
-            {showErd ? (
-              <div className="bx-om-erd">
-                <div className="bx-dbtabs bx-dbtabs--tile bx-om-erd__tabs" role="tablist" aria-label="OpenMetadata database ERD views">
-                  {ERD_DB_TABS.map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={erdDbId === tab.id}
-                      className={`bx-dbtab${erdDbId === tab.id ? ' is-active' : ''}`}
-                      onClick={(event) => {
-                        stop(event)
-                        setErdDbId(tab.id)
-                      }}
-                    >
-                      <strong>{tab.label}</strong>
-                      <span>ERD view</span>
-                    </button>
-                  ))}
-                </div>
-                {erdSvg ? <div className="bx-svg bx-om-erd__svg" dangerouslySetInnerHTML={{ __html: erdSvg }} /> : null}
-              </div>
-            ) : null}
             <ul className="bx-conn-detail__dbs">
               {active.assets.map((line) => (
                 <li key={line}>{line}</li>

@@ -227,17 +227,15 @@ test('asymmetric bento layout places Household Data Infrastructure adjacent to O
   assert.match(css, /\.bx-t-terraform \{\s*grid-column:\s*span 7;/)
 })
 
-test('OpenMetadata and Knowledge Graph default-select the first database ERD view and align with Snowflake nodes', () => {
+test('OpenMetadata and Knowledge Graph default-select the first database and align with Snowflake nodes', () => {
   const om = read('src/components/OmConnections.jsx')
   const kg = read('src/components/KnowledgeGraphCard.jsx')
   const svg = read('src/components/diagrams/architectureSvg.js')
   const az = read('src/components/diagrams/GraphRagAzureDiagram.jsx')
   assert.match(svg, /powerbi:\{bg:/)
   assert.match(svg, /webpage:\{bg:/)
-  assert.match(svg, /export function dDatabasePreview/)
   assert.match(svg, /const W=680,H=376/)
-  assert.match(om, /useState\(ERD_DB_TABS\[0\]\.id\)/)
-  assert.match(om, /dDatabasePreview\(/)
+  assert.match(om, /useState\('household-prod-snowflake'\)/)
   assert.match(kg, /useState\(SPOKES\[0\]\.cluster\)/)
   assert.match(kg, /bx-kg-liamnode/)
   assert.match(kg, /M1\.5,1\.5 L8\.5,5 L1\.5,8\.5 Z/)

@@ -2252,19 +2252,6 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   }
 }
 
-.bx-om-erd {
-  margin-top: 0.65rem;
-}
-
-.bx-om-erd__tabs {
-  margin: 0 0 0.45rem;
-}
-
-.bx-om-erd__svg {
-  width: 100%;
-  overflow: visible;
-}
-
 .bx-conn-detail__dbs {
   margin: 0.5rem 0;
   padding-left: 1.1rem;
