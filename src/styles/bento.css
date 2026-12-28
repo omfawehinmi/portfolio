@@ -680,13 +680,10 @@ p.bx-subhead {
     grid-column: 1 / -1;
   }
 
-  /* Bento pair (7 / 5): Source feeds -> Data platform + CI / CD ship path */
-  .bx-t-pipes {
-    grid-column: span 7;
-  }
-
+  /* Balanced bento pair (6 / 6): Source feeds -> Data platform + CI / CD ship path */
+  .bx-t-pipes,
   .bx-t-workflow {
-    grid-column: span 5;
+    grid-column: span 6;
   }
 
   /* Classic bento block below MCP servers: Roles & cost (span 6, 2 rows left) beside Security & infra (top right) + Grokbot (bottom right). */
@@ -752,6 +749,8 @@ p.bx-subhead {
   .bx-lead .bx-leadfig svg,
   .bx-t-domains .bx-fig svg,
   .bx-t-pipes .bx-fig svg,
+  .bx-t-workflow .bx-fig svg,
+  .bx-t-airflow .bx-fig svg,
   .bx-t-dbt .bx-fig svg,
   .bx-t-terraform .bx-fig svg,
   .bx-t-security .bx-fig svg,
@@ -1906,7 +1905,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-knowledge .bx-fig svg,
 .bx-t-orchestration .bx-fig svg,
 .bx-t-graphragazure .bx-fig svg,
-.bx-t-pipes .bx-fig svg {
+.bx-t-pipes .bx-fig svg,
+.bx-t-workflow .bx-fig svg {
   max-height: none;
 }
 

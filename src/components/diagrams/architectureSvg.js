@@ -339,20 +339,20 @@ export function dPipes(D, inst="", width=0){
   const W=680,H=376;
   o+=group(8,6,664,90,'Sources',{z:'src'});
   o+=discNode(36,56,15,'','▶',{id:'start',glyphSz:11}).g;
-  const t1=node('box',72,30,410,n2('Source feeds','Monarch · Gmail · Google Drive · YouTube · MyChart',11.5),{h:52,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
+  const t1=node('box',72,30,584,n2('Source feeds','Monarch · Gmail · Google Drive · YouTube · MyChart',12.5),{h:52,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
   o+=t1.g;
 
   o+=group(8,108,664,146,'Airflow',{z:'src'});
   o+=discNode(124,185,18,'','◇',{id:'gateway',glyphSz:14}).g;
-  const ex=node('box',356,128,300,n2('Extract and land','',11.5,K.land,'src'),{h:52,z:'src',hero:1,platform:'airflow'});
-  const oc=node('box',356,192,300,n2(Pp.ocr.t,Pp.ocr.s,11,K.ocr,'src'),{h:52,z:'src',platform:'python'});
+  const ex=node('box',356,128,300,n2('Extract and land','',12.5,K.land,'src'),{h:52,z:'src',hero:1,platform:'airflow'});
+  const oc=node('box',356,192,300,n2(Pp.ocr.t,Pp.ocr.s,12,K.ocr,'src'),{h:52,z:'src',platform:'python'});
   o+=ex.g+oc.g;
   o+=tag(248,154,'Monarch / Gmail / MyChart',{light:1})+tag(248,218,'Google Drive Docs',{light:1});
 
   o+=group(8,266,664,102,'Snowflake',{z:'data'});
-  const ld=node('cyl',442,292,214,n2('RAW and CORE','',11.5,K.raw+', '+K.core,'data'),{h:58,z:'data',hero:1,platform:'snowflake'});
-  const db=node('box',250,296,164,n2(Pp.dbt.t,'',11),{h:50,z:'data',platform:'dbt'});
-  const ts=node('box',110,296,112,n2('Tests / QA','',11),{h:50});
+  const ld=node('cyl',442,292,214,n2('RAW and CORE','',12.5,K.raw+', '+K.core,'data'),{h:58,z:'data',hero:1,platform:'snowflake'});
+  const db=node('box',250,296,164,n2(Pp.dbt.t,'',12),{h:50,z:'data',platform:'dbt'});
+  const ts=node('box',110,296,112,n2('Tests / QA','',12),{h:50});
   o+=ld.g+db.g+ts.g+discNode(52,321,15,'','●',{id:'end',glyphSz:11}).g;
 
   a+=arrow('M51,56 H70','c');
@@ -426,25 +426,25 @@ export function dWorkflow(D, inst="", platformId){
   const GATE={c:'#b54708',f:'#fffaeb',s:'#fedf89'};
   const steps=[{t:'Pull request',s:P.path},...P.pr,{t:'Merge',s:P.merge},...P.post];
   const narrow=typeof window!=='undefined'&&window.innerWidth<560;
-  const pad=10,gx=22,cols=narrow?2:3,cw=154;
+  const pad=10,gx=18,cols=narrow?2:3,cw=156;
   const W=pad*2+cols*cw+(cols-1)*gx;
-  const tsz=9.4,ssz=8.2,gsz=7.6,lh=1.25;
+  const tsz=10.6,ssz=9.3,gsz=8.4,lh=1.26;
   const lay=(st)=>{const tl=wrapW(st.t,cw-18,tsz,600),sl=st.s?wrapW(st.s,cw-18,ssz,400):[];
-    return {st,tl,sl,h:12+tl.length*tsz*lh+sl.length*ssz*lh+(st.gate?20:0)}};
+    return {st,tl,sl,h:14+tl.length*tsz*lh+sl.length*ssz*lh+(st.gate?22:0)}};
   const card=(x,y,h,c,i)=>{const st=c.st;const hero=!!st.gate;let g='',ty=y+8;
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
     c.sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
-    if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+14;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="14" rx="7" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.4,st.gate,{sz:gsz,w:600,c:GATE.c})}
+    if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+16;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="15" rx="7.5" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.8,st.gate,{sz:gsz,w:600,c:GATE.c})}
     return `<g class="nd" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
   // Shared trunk: small, top-right, out of the way of the platform flow.
-  const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?6.8:7.6,ph=16,pg=narrow?10:14;
+  const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?7.4:8.4,ph=18,pg=narrow?10:12;
   const tws=tr.map(([t])=>meas(t,psz,600)/0.9+14);const tw=tws.reduce((s,w)=>s+w,0)+pg*(tr.length-1);
   let x=W-pad-tw;const ty0=6;
-  if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
+  if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7.5,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
   tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?'#f4fbf7':'#fff'}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
     if(k<tr.length-1)a+=arrow(`M${x+w+2},${ty0+ph/2} H${x+w+pg-3}`,'c');x+=w+pg});
   let y=ty0+ph+14;
-  if(narrow){o+=lab(pad,y,`${P.label} release path`);y+=12}else o+=lab(pad,ty0+ph/2,`${P.label} release path`);const C2=steps.map(lay);const rows=[];
+  o+=lab(pad,y,`${P.label} release path`);y+=14;const C2=steps.map(lay);const rows=[];
   for(let r=0;r<C2.length;r+=cols)rows.push(C2.slice(r,r+cols));
   let prev=null;
   rows.forEach((row,ri)=>{const h=Math.max(...row.map((c)=>c.h));
@@ -455,11 +455,11 @@ export function dWorkflow(D, inst="", platformId){
     y+=h+18});
   // Other platforms, one dashed summary each: what their chips open.
   const others=Wf.platforms.filter((p)=>p.id!==P.id);const sc=narrow?1:others.length;
-  const sw=(W-2*pad-(sc-1)*10)/sc;const ssz2=8;
+  const sw=(W-2*pad-(sc-1)*10)/sc;const ssz2=8.8;
   const sums=others.map((p)=>wrapW(`${p.label} · ${p.summary}`,sw-18,ssz2,400));
-  for(let r=0;r<others.length;r+=sc){const grp=others.slice(r,r+sc);const sh=Math.max(...grp.map((_,k)=>sums[r+k].length))*ssz2*lh+14;
+  for(let r=0;r<others.length;r+=sc){const grp=others.slice(r,r+sc);const sh=Math.max(...grp.map((_,k)=>sums[r+k].length))*ssz2*lh+16;
     grp.forEach((p,k)=>{const sx=pad+k*(sw+10);const L=sums[r+k];o+=`<rect x="${sx}" y="${y}" width="${sw}" height="${sh}" rx="8" fill="none" stroke="${LIAM.border}" stroke-dasharray="3.5 3.5"/>`;
-      L.forEach((l,li)=>{const yy=y+7+(li+0.5)*ssz2*lh;
+      L.forEach((l,li)=>{const yy=y+8+(li+0.5)*ssz2*lh;
         if(li===0&&l.startsWith(p.label)){const rest=l.slice(p.label.length);o+=`<text x="${sx+9}" y="${yy}" dominant-baseline="middle" font-family="${F}" font-size="${ssz2}" fill="${LIAM.schema}"><tspan font-weight="600" fill="${LIAM.ink}">${esc(p.label)}</tspan>${esc(rest)}</text>`}
         else o+=T(sx+9,yy,l,{sz:ssz2,a:'start',c:LIAM.schema})})});
     y+=sh+8}
