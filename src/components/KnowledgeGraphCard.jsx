@@ -39,11 +39,9 @@ function pillWidth(label) {
 }
 
 function nodeHeight(nodeW, memberCount, filtered) {
-  if (filtered && memberCount === 1) return Math.min(84, Math.max(68, Math.round(nodeW * 0.22)))
-  if (nodeW >= 200) return 62
-  if (nodeW >= 150) return 56
-  if (nodeW >= 110) return 54
-  return 50
+  if (filtered && memberCount === 1) return Math.min(82, Math.max(68, Math.round(nodeW * 0.22)))
+  if (nodeW >= 150) return 66
+  return 62
 }
 
 function layoutGraph(width, clusterId = '') {
@@ -317,6 +315,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
               <span className="bx-kg-liamnode__head">Snowflake · Views</span>
               <span className="bx-kg-liamnode__body">
                 <strong>Graph node and edge views</strong>
+                <span>Domain tables projected to ontology shapes.</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
@@ -336,6 +335,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
               <span className="bx-kg-liamnode__head">Snowflake · Export</span>
               <span className="bx-kg-liamnode__body">
                 <strong>Neo4j node and edge views</strong>
+                <span>Aligned to property-graph labels and edges.</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
@@ -355,6 +355,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
               <span className="bx-kg-liamnode__head">Neo4j · Graph</span>
               <span className="bx-kg-liamnode__body">
                 <strong>Local Neo4j, 30 classes and 23 predicates</strong>
+                <span>Property graph store backing GraphRAG.</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
@@ -434,6 +435,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
             const mark = KG_CLASS_MARKS[item.id]
             const badge = badgeSize(p.w, p.h)
             const selected = current || found || (activeId && related)
+            const classPreds = ONTOLOGY_PREDICATES.filter((pr) => pr.from === item.id || pr.to === item.id)
+            const predSummary = classPreds.length
+              ? `${classPreds[0].label}${classPreds.length > 1 ? ` +${classPreds.length - 1}` : ''}`
+              : 'standalone class'
+            const rawLine3 = `${classSubtitle(item, role)} · ${predSummary}`
+            const maxChars = Math.max(14, Math.floor((p.w - 28 - badge) / 6.1))
+            const line3 = rawLine3.length > maxChars ? `${rawLine3.slice(0, maxChars - 1).trimEnd()}…` : rawLine3
             return (
               <g
                 key={item.id}
@@ -468,15 +476,15 @@ export default function KnowledgeGraphCard({ query = '' }) {
                 >
                   <rect x={p.nx} y={p.ny} width={p.w} height={p.h} rx="8" />
                 </g>
-                <path
-                  d={`M${p.nx + 1},${p.ny + 23} V${p.ny + 9} Q${p.nx + 1},${p.ny + 1} ${p.nx + 9},${p.ny + 1} H${p.nx + p.w - 9} Q${p.nx + p.w - 1},${p.ny + 1} ${p.nx + p.w - 1},${p.ny + 9} V${p.ny + 23} Z`}
-                  fill={tone.header}
-                />
-                <text x={p.x} y={p.ny + 16} textAnchor="middle" fill={tone.ink} fontSize="12" fontWeight="600" fontFamily="Poppins, sans-serif">
+                <rect x={p.nx + 1} y={p.ny + 8} width="3" height={p.h - 16} rx="1.5" fill={selected ? LIAM.green : tone.border} />
+                <text x={p.nx + 12} y={p.ny + 18} textAnchor="start" fill={LIAM.ink} fontSize="12.5" fontWeight="600" fontFamily="Poppins, sans-serif">
                   {p.label}
                 </text>
-                <text x={p.nx + 10} y={p.ny + p.h - 14} textAnchor="start" fill={role === 'class' ? LIAM.schema : tone.ink} fontSize="12" fontFamily="Poppins, sans-serif">
-                  {classSubtitle(item, role)}
+                <text x={p.nx + 12} y={p.ny + 35} textAnchor="start" fill={tone.ink} fontSize="10.5" fontWeight="500" fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace">
+                  {item.id}
+                </text>
+                <text x={p.nx + 12} y={p.ny + 51} textAnchor="start" fill={role === 'class' ? LIAM.schema : tone.ink} fontSize="11" fontFamily="Poppins, sans-serif">
+                  {line3}
                 </text>
                 <ClassBadge x={p.nx} y={p.ny} w={p.w} h={p.h} mark={mark} />
                 <title>{`${item.label}, ${classSubtitle(item, role)}, ${badge}px icon`}</title>
@@ -510,7 +518,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
             Predicate
           </span>
         </div>
-        <p className="bx-kg-legend">Class headers take the database color and each class carries a bottom-right icon. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event.</p>
+        <p className="bx-kg-legend">Class accents take the database color and each class carries a bottom-right icon. Predicate labels sit on the edges in sand pills. Select a class to read it as the subject and its neighbors as objects. Dashed green marks the cross-database bridge from a control test result to an audit pipeline event.</p>
 
         <div className="bx-kg-detail" aria-live="polite">
           {searching && !matches.size ? (

@@ -313,10 +313,11 @@ function LeadTile({ tall }) {
   const L = COPY.lead
   const [query, setQuery] = useState('')
   return (
-    <article id="project-lead" className="bx-tile bx-lead bx-tile--hero" data-testid="project-tile">
-      <div className="bx-leadtop">
+    <article id="project-lead" className="bx-tile bx-lead bx-tile--hero bx-tile--blue" data-testid="project-tile">
+      <div className="bx-head">
         <div>
-          <h3 className="bx-h1">{L.title}</h3>
+          <p className="bx-kicker">Warehouse · semantic layer · MCP</p>
+          <h3 className="bx-h2">{L.title}</h3>
           {L.subhead ? <p className="bx-subhead">{L.subhead}</p> : null}
         </div>
       </div>
@@ -377,7 +378,8 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
   const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
-  const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
+  const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot' || tile.id === 'graphragazure'
+  const isBlue = tile.id === 'graphragazure' || tile.id === 'domains'
   const isAzureCard = tile.id === 'graphragazure'
   const [cardFOpen, setCardFOpen] = useState(false)
   const databases = (tile.databases || []).filter((db) =>
@@ -386,7 +388,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   return (
     <article
       id={`project-${tile.id}`}
-      className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
+      className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${isBlue ? ' bx-tile--blue' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
       {...(isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
@@ -416,14 +418,10 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
       ) : (
         <>
           {diagramFirst ? (
-            tile.id === 'security' ? (
-              <div className="bx-sec-split">
-                <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
-                <RolesTable collapsed query={query} />
-              </div>
-            ) : (
+            <>
               <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
-            )
+              {tile.id === 'security' ? <RolesTable collapsed query={query} /> : null}
+            </>
           ) : null}
           <FoldBody
             project={{ outcome: tile.lead || tile.body }}
@@ -638,7 +636,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
-const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
+const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'security', 'infra', 'grokbot']
 
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()

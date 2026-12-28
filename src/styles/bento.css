@@ -471,7 +471,8 @@ p.bx-subhead {
   line-height: 1.5;
 }
 
-.bx-lead {
+.bx-lead,
+.bx-tile--blue {
   border: 2px solid var(--first-color);
   background: linear-gradient(180deg, #eef9fd, var(--container-color) 70%);
 }
@@ -666,30 +667,44 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  /* Every architecture card owns its own full row so no card stretches or squeezes beside a neighbor. */
+  /* Top ontology & foundation cards + Airflow, Databases ERD, and MCP matrix get full rows (no squeezing). */
   .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-graphragazure,
   .bx-t-orchestration,
-  .bx-t-pipes,
-  .bx-t-workflow,
   .bx-t-airflow,
-  .bx-t-dbt,
-  .bx-t-terraform,
   .bx-t-domains,
-  .bx-t-mcp,
-  .bx-t-grokbot,
-  .bx-t-infra,
-  .bx-t-security {
+  .bx-t-mcp {
     grid-column: 1 / -1;
   }
 
-  /* Roles, warehouses & cost: warehouse lanes beside the Snowflake roles table on desktop */
-  .bx-sec-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
-    gap: 1.25rem;
-    align-items: start;
+  /* Bento pair 1 (7 / 5): Source feeds -> Data platform + CI / CD ship path */
+  .bx-t-pipes {
+    grid-column: span 7;
+  }
+
+  .bx-t-workflow {
+    grid-column: span 5;
+  }
+
+  /* Bento pair 2 (5 / 7): dbt layers + Terraform infra & recovery */
+  .bx-t-dbt {
+    grid-column: span 5;
+  }
+
+  .bx-t-terraform {
+    grid-column: span 7;
+  }
+
+  /* Classic bento block below MCP servers: Roles & cost (span 6, 2 rows left) beside Security & infra (top right) + Grokbot (bottom right). */
+  .bx-t-security,
+  .bx-t-infra,
+  .bx-t-grokbot {
+    grid-column: span 6;
+  }
+
+  .bx-grid > .bx-t-security:not(.is-expanded) {
+    grid-row: span 2;
   }
 
   .bx-t-pipes .project-tile__outcome:not(.is-clamped),
@@ -750,27 +765,6 @@ p.bx-subhead {
   .bx-t-infra .bx-fig svg,
   .bx-t-grokbot .bx-fig svg {
     max-height: none;
-  }
-
-  /* Keep medium-width diagrams crisp at natural scale instead of blowing up to 2x on full-width rows. */
-  .bx-lead .bx-leadfig svg {
-    max-width: min(100%, 940px);
-  }
-
-  .bx-t-pipes .bx-fig svg {
-    max-width: min(100%, 840px);
-  }
-
-  .bx-t-workflow .bx-fig svg {
-    max-width: min(100%, 740px);
-  }
-
-  .bx-t-grokbot .bx-fig svg {
-    max-width: min(100%, 720px);
-  }
-
-  .bx-t-infra .bx-fig svg {
-    max-width: min(100%, 760px);
   }
 
   .bx-feat {
@@ -2001,12 +1995,13 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-azure-infra-bar__head {
   display: block;
-  padding: 0.45rem 0.85rem;
-  background: #f3f5f8;
-  color: #5b6472;
-  font-size: max(0.75rem, 12px);
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  padding: 0.6rem 0.85rem 0;
+  background: transparent;
+  color: #0f7a4c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -2016,7 +2011,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem 1rem;
-  padding: 0.7rem 2.75rem 0.8rem 0.85rem;
+  padding: 0.3rem 2.75rem 0.7rem 0.85rem;
 }
 
 .bx-azure-infra-bar__copy {
@@ -2376,19 +2371,26 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-kg-liamnode__head {
   display: block;
-  padding: 0.3rem 0.65rem;
-  background: #f3f5f8;
-  border-bottom: 1px solid #e2e5eb;
+  padding: 0.55rem 2.25rem 0 0.75rem;
+  background: transparent;
+  border-bottom: 0;
   color: #5b6472;
-  font-size: 12px;
-  font-weight: 500;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bx-kg-hubcore .bx-kg-liamnode__head {
+  color: #0f7a4c;
 }
 
 .bx-kg-liamnode__body {
   display: flex;
   flex-direction: column;
   gap: 0.15rem;
-  padding: 0.5rem 2.25rem 0.55rem 0.65rem;
+  padding: 0.2rem 2.25rem 0.6rem 0.75rem;
 }
 
 .bx-kg-liamnode__body strong {

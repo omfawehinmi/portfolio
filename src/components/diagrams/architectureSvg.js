@@ -975,27 +975,20 @@ export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
   const hero = !!o.hero
   const lines = Array.isArray(title) ? title : [title]
   const sub = subs || []
-  const headerH = o.header ? 24 : 0
   let g = `<g class="nd" tabindex="0" role="button" data-node="${liamEsc(o.id || lines.join(' ') || 'node')}" data-b="${x},${y},${w},${h},8,6" data-shape="box"`
   if (o.noteTitle) g += ` data-note-title="${liamEsc(o.noteTitle)}" data-note-text="${liamEsc(o.noteText || '')}"`
   g += `><g class="nd-face" fill="#ffffff" stroke="${hero ? LIAM.green : LIAM.border}" stroke-width="${hero ? 1.5 : 1}" filter="url(#${ID}${hero ? 'shH' : 'sh'})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></g>`
-  if (o.header) {
-    g += `<path d="M${x + 1},${y + headerH} V${y + 9} Q${x + 1},${y + 1} ${x + 9},${y + 1} H${x + w - 9} Q${x + w - 1},${y + 1} ${x + w - 1},${y + 9} V${y + headerH} Z" fill="${LIAM.header}"/>`
-    g += T(x + 10, y + 13, o.header, { sz: 12, w: 500, c: LIAM.schema, a: 'start' })
-  }
-  const bodyTop = y + headerH
-  const bodyH = h - headerH
-  const total = lines.length + sub.length
   const rsv = badgeReserve(o.platform, w, h)
   const tx = x + (w - rsv) / 2
-  let cy = bodyTop + bodyH / 2 - ((total - 1) * 16) / 2
-  lines.forEach((t) => {
-    g += T(tx, cy, t, { sz: 13, w: 600, c: LIAM.ink })
-    cy += 16
-  })
-  sub.forEach((t) => {
-    g += T(tx, cy, t, { sz: 12, c: LIAM.schema })
-    cy += 16
+  const rows = []
+  if (o.header) rows.push({ t: String(o.header).toUpperCase(), sz: 10, w: 600, mono: 1, c: hero ? '#0f7a4c' : LIAM.schema, lh: 14 })
+  lines.forEach((t) => rows.push({ t, sz: 13, w: 600, c: LIAM.ink, lh: 16 }))
+  sub.forEach((t) => rows.push({ t, sz: 12, c: LIAM.schema, lh: 15 }))
+  const totalH = rows.reduce((sum, r) => sum + r.lh, 0)
+  let cy = y + (h - totalH) / 2
+  rows.forEach((r) => {
+    g += T(tx, cy + r.lh / 2, r.t, { sz: r.sz, w: r.w, c: r.c, mono: r.mono })
+    cy += r.lh
   })
   if (o.platform) {
     // Bottom-right. Scale up when the node has room.
