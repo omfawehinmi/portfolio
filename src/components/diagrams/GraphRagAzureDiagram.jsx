@@ -326,10 +326,8 @@ function GraphRagPipelineStage({ width, layout, inst }) {
   const cw = (W - 2 * pad - (n - 1) * gap) / n
   const stepDx = cw + gap
   const cx = (i) => pad + i * stepDx + cw / 2
-  const stageY = 24
-  const stageH = 94
-  const cy = 63
-  const H = isWide ? 126 : 122
+  const cy = 54
+  const H = 88
 
   const x1 = cx(0)
   const x2 = cx(1)
@@ -339,39 +337,42 @@ function GraphRagPipelineStage({ width, layout, inst }) {
   const x6 = cx(5)
   const x7 = cx(6)
 
-  const searchHalfW = 44
+  const searchHalfW = 43
   const mouthX = x5 - searchHalfW
-  const suckDx = mouthX + 3 - (x4 + 22)
-  const dbToNeoDx = x4 - 24 - (x3 + 22)
-  const searchToApimDx = x6 - 18 - (x5 + searchHalfW)
-  const apimToAnsDx = x7 - 36 - (x6 + 18)
-
-  const captions = ['S3 docs', 'yellow chunks', 'vector DB', 'Neo4j graph', 'hybrid search', 'APIM route', 'graph answer']
   const shadowId = `az-stage-sh-${inst}`
+
+  const neoEdges = [
+    [x4 - 20, cy - 12, x4, cy],
+    [x4 - 17, cy + 13, x4, cy],
+    [x4 - 20, cy - 12, x4 - 17, cy + 13],
+    [x4, cy, x4 + 20, cy - 12],
+    [x4, cy, x4 + 18, cy + 13],
+    [x4 + 20, cy - 12, x4 + 18, cy + 13],
+  ]
+
+  const suctionPaths = [
+    `M${x4 + 20},${cy - 12} C${x4 + 52},${cy - 14} ${mouthX - 24},${cy - 5} ${mouthX + 2},${cy}`,
+    `M${x4 + 7},${cy} C${x4 + 42},${cy} ${mouthX - 20},${cy} ${mouthX + 2},${cy}`,
+    `M${x4 + 18},${cy + 13} C${x4 + 50},${cy + 14} ${mouthX - 24},${cy + 5} ${mouthX + 2},${cy}`,
+  ]
 
   return (
     <svg
       className="bx-azure-stage"
       viewBox={`0 0 ${W} ${H}`}
       role="img"
-      aria-label="Animated pipeline overview above process flow: documents jump from S3 and split into yellow chunk blocks, embeddings enter the vector database cylinder, convert into a Neo4j node-and-edge network, and graph edges pull into the hybrid search bar before APIM routes the grounded answer."
-      style={{
-        '--az-dx': `${stepDx.toFixed(1)}px`,
-        '--az-suck-dx': `${suckDx.toFixed(1)}px`,
-        '--az-db-neo-dx': `${dbToNeoDx.toFixed(1)}px`,
-        '--az-srch-apim-dx': `${searchToApimDx.toFixed(1)}px`,
-        '--az-apim-ans-dx': `${apimToAnsDx.toFixed(1)}px`,
-      }}
+      aria-label="Sequential animation above process flow: documents flow from S3 into yellow chunk blocks, fill the vector database cylinder, form a Neo4j node-and-edge network, pull graph edges into the hybrid search bar, route through APIM, and reveal the grounded answer."
+      style={{ '--az-dx': `${stepDx.toFixed(1)}px` }}
     >
       <defs>
-        <filter id={shadowId} x="-15%" y="-15%" width="130%" height="140%">
-          <feDropShadow dx="0" dy="1.5" stdDeviation="1.8" floodColor="#101828" floodOpacity="0.10" />
+        <filter id={shadowId} x="-18%" y="-18%" width="136%" height="146%">
+          <feDropShadow dx="0" dy="1.5" stdDeviation="1.6" floodColor="#101828" floodOpacity="0.09" />
         </filter>
       </defs>
 
       <text
         x={pad}
-        y={14}
+        y={13}
         textAnchor="start"
         dominantBaseline="middle"
         fontFamily="Poppins, sans-serif"
@@ -383,395 +384,278 @@ function GraphRagPipelineStage({ width, layout, inst }) {
         PROCESS FLOW
       </text>
 
-      <rect
-        x={pad}
-        y={stageY}
-        width={W - 2 * pad}
-        height={stageH}
-        rx="10"
-        fill="rgba(255, 255, 255, 0.84)"
-        stroke="#d4e6f1"
-        strokeWidth="1"
-      />
+      {/* Subtle resting track paths so stage spacing stays balanced between cycles */}
+      <g className="bx-az-track" fill="none" stroke="#cfe2ee" strokeWidth="1.3" strokeDasharray="3 3">
+        <path d={`M${x1 + 14},${cy - 3} Q${(x1 + x2) / 2},${cy - 24} ${x2 - 24},${cy - 3}`} />
+        <path d={`M${x2 + 24},${cy - 3} Q${(x2 + x3) / 2},${cy - 24} ${x3},${cy - 18}`} />
+        <path d={`M${x3 + 22},${cy} H${x4 - 24}`} />
+        {suctionPaths.map((d, i) => (
+          <path key={i} d={d} />
+        ))}
+        <path d={`M${x5 + searchHalfW + 2},${cy} H${x6 - 18}`} />
+        <path d={`M${x6 + 18},${cy} H${x7 - 33}`} />
+      </g>
 
-      {/* Subtle column guides + bottom ticks aligning directly with Step 1-7 cards on wide */}
-      {AZURE_FLOW_STEPS.map((step, i) => (
-        <g key={step.n}>
-          {i < n - 1 && (
-            <line
-              x1={pad + i * stepDx + cw + gap / 2}
-              y1={stageY + 10}
-              x2={pad + i * stepDx + cw + gap / 2}
-              y2={stageY + stageH - 20}
-              stroke="#e5eff5"
-              strokeWidth="1"
-              strokeDasharray="3 4"
-            />
-          )}
-          <text
-            x={cx(i)}
-            y={stageY + stageH - 10}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-            fontSize="9.5"
-            fontWeight="500"
-            fill="#667085"
-          >
-            {captions[i]}
-          </text>
-          {isWide && (
-            <line
-              x1={cx(i)}
-              y1={stageY + stageH}
-              x2={cx(i)}
-              y2={H}
-              stroke="#bfd8e8"
-              strokeWidth="1.2"
-              strokeDasharray="2 2"
-            />
-          )}
-        </g>
+      {/* Cumulative active connector paths (draw left-to-right and STAY drawn until end of cycle) */}
+      <path
+        className="bx-az-anim bx-az-line bx-az-line--12"
+        d={`M${x1 + 14},${cy - 3} Q${(x1 + x2) / 2},${cy - 24} ${x2 - 24},${cy - 3}`}
+        fill="none"
+        stroke="#f59e0b"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        pathLength="100"
+      />
+      <path
+        className="bx-az-anim bx-az-line bx-az-line--23"
+        d={`M${x2 + 24},${cy - 3} Q${(x2 + x3) / 2},${cy - 24} ${x3},${cy - 18}`}
+        fill="none"
+        stroke="#d97706"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        pathLength="100"
+      />
+      <path
+        className="bx-az-anim bx-az-line bx-az-line--34"
+        d={`M${x3 + 22},${cy} H${x4 - 24}`}
+        fill="none"
+        stroke="#12b76a"
+        strokeWidth="2"
+        strokeLinecap="round"
+        pathLength="100"
+      />
+      {suctionPaths.map((d, i) => (
+        <path
+          key={`draw-${i}`}
+          className={`bx-az-anim bx-az-line bx-az-line--45 bx-az-line--45-${i + 1}`}
+          d={d}
+          fill="none"
+          stroke={i === 1 ? '#12b76a' : '#0284c7'}
+          strokeWidth="1.9"
+          strokeLinecap="round"
+          pathLength="100"
+        />
       ))}
-
-      {/* Faint inter-station guide trails */}
       <path
-        d={`M${x1 + 14},${cy - 8} Q${(x1 + x2) / 2},${cy - 30} ${x2 - 22},${cy - 6}`}
+        className="bx-az-anim bx-az-line bx-az-line--56"
+        d={`M${x5 + searchHalfW + 2},${cy} H${x6 - 18}`}
         fill="none"
-        stroke="#fde68a"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
+        stroke="#0284c7"
+        strokeWidth="2"
+        strokeLinecap="round"
+        pathLength="100"
       />
       <path
-        d={`M${x2 + 24},${cy - 4} Q${(x2 + x3) / 2},${cy - 28} ${x3},${cy - 18}`}
-        fill="none"
-        stroke="#fde68a"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
-      />
-      <path
-        d={`M${x3 + 24},${cy} H${x4 - 28}`}
-        fill="none"
-        stroke="#cbd5e1"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
-      />
-      <path
-        className="bx-az-anim bx-az-beam bx-az-beam--db-neo"
-        d={`M${x3 + 24},${cy} H${x4 - 28}`}
+        className="bx-az-anim bx-az-line bx-az-line--67"
+        d={`M${x6 + 18},${cy} H${x7 - 33}`}
         fill="none"
         stroke="#12b76a"
-        strokeWidth="2.4"
+        strokeWidth="2"
         strokeLinecap="round"
         pathLength="100"
       />
 
-      {/* Suction curves from Neo4j edges pulling directly into the Hybrid Search bar */}
-      <g className="bx-az-suction-guides">
-        <path
-          d={`M${x4 + 22},${cy - 14} C${x4 + 56},${cy - 15} ${mouthX - 24},${cy - 5} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#bae6fd"
-          strokeWidth="1.3"
-          strokeDasharray="3 3"
-        />
-        <path
-          d={`M${x4 + 8},${cy} C${x4 + 44},${cy} ${mouthX - 22},${cy} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#bbf7d0"
-          strokeWidth="1.3"
-          strokeDasharray="3 3"
-        />
-        <path
-          d={`M${x4 + 20},${cy + 15} C${x4 + 54},${cy + 15} ${mouthX - 24},${cy + 5} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#bae6fd"
-          strokeWidth="1.3"
-          strokeDasharray="3 3"
-        />
-
-        <path
-          className="bx-az-anim bx-az-suck-filament bx-az-suck-filament--1"
-          d={`M${x4 + 22},${cy - 14} C${x4 + 56},${cy - 15} ${mouthX - 24},${cy - 5} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#0284c7"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-          pathLength="100"
-        />
-        <path
-          className="bx-az-anim bx-az-suck-filament bx-az-suck-filament--2"
-          d={`M${x4 + 8},${cy} C${x4 + 44},${cy} ${mouthX - 22},${cy} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#12b76a"
-          strokeWidth="2.4"
-          strokeLinecap="round"
-          pathLength="100"
-        />
-        <path
-          className="bx-az-anim bx-az-suck-filament bx-az-suck-filament--3"
-          d={`M${x4 + 20},${cy + 15} C${x4 + 54},${cy + 15} ${mouthX - 24},${cy + 5} ${mouthX + 2},${cy}`}
-          fill="none"
-          stroke="#0ea5e9"
-          strokeWidth="2.3"
-          strokeLinecap="round"
-          pathLength="100"
-        />
+      {/* STAGE 1: S3 Documents (stays visible for the entire cycle) */}
+      <g className="bx-az-anim bx-az-st1" filter={`url(#${shadowId})`}>
+        <rect x={x1 - 16} y={cy - 16} width="23" height="29" rx="3" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x={x1 - 11} y={cy - 13} width="23" height="29" rx="3" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+        <path d={`M${x1 + 6},${cy - 13} L${x1 + 12},${cy - 7} H${x1 + 6} Z`} fill="#fef3c7" stroke="#f59e0b" strokeWidth="0.9" />
+        <rect x={x1 - 6.5} y={cy - 6} width="10" height="2.2" rx="1.1" fill="#f59e0b" />
+        <rect x={x1 - 6.5} y={cy - 1} width="14" height="1.8" rx="0.9" fill="#94a3b8" />
+        <rect x={x1 - 6.5} y={cy + 3.5} width="11" height="1.8" rx="0.9" fill="#cbd5e1" />
+        <rect x={x1 - 6.5} y={cy + 8} width="13" height="1.8" rx="0.9" fill="#cbd5e1" />
       </g>
 
-      {/* Search -> APIM -> Answer trails */}
-      <path
-        d={`M${x5 + searchHalfW + 2},${cy} H${x6 - 20}`}
-        fill="none"
-        stroke="#cbd5e1"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
-      />
-      <path
-        className="bx-az-anim bx-az-beam bx-az-beam--srch-apim"
-        d={`M${x5 + searchHalfW + 2},${cy} H${x6 - 20}`}
-        fill="none"
-        stroke="#0ea5e9"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        pathLength="100"
-      />
-      <path
-        d={`M${x6 + 20},${cy} H${x7 - 36}`}
-        fill="none"
-        stroke="#cbd5e1"
-        strokeWidth="1.4"
-        strokeDasharray="3 3"
-      />
-      <path
-        className="bx-az-anim bx-az-beam bx-az-beam--apim-ans"
-        d={`M${x6 + 20},${cy} H${x7 - 36}`}
-        fill="none"
-        stroke="#12b76a"
-        strokeWidth="2.4"
-        strokeLinecap="round"
-        pathLength="100"
-      />
-
-      {/* STATION 1: S3 document stack */}
-      <g filter={`url(#${shadowId})`}>
-        <rect x={x1 - 18} y={cy - 18} width="26" height="32" rx="3" fill="#f8fafc" stroke="#cbd5e1" strokeWidth="1" />
-        <rect x={x1 - 13} y={cy - 14} width="26" height="32" rx="3" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.1" />
-        <path d={`M${x1 + 6},${cy - 14} L${x1 + 13},${cy - 7} H${x1 + 6} Z`} fill="#fef3c7" stroke="#f59e0b" strokeWidth="0.9" />
-        <rect x={x1 - 8} y={cy - 7} width="11" height="2.4" rx="1.2" fill="#f59e0b" />
-        <rect x={x1 - 8} y={cy - 1} width="16" height="2" rx="1" fill="#94a3b8" />
-        <rect x={x1 - 8} y={cy + 4} width="13" height="2" rx="1" fill="#cbd5e1" />
-        <rect x={x1 - 8} y={cy + 9} width="15" height="2" rx="1" fill="#cbd5e1" />
+      {/* STAGE 2: Yellow Chunk Blocks (quiet silhouette + cumulative active yellow chunks that stay) */}
+      <g className="bx-az-ghost" opacity="0.28">
+        <rect x={x2 - 24} y={cy - 14} width="22" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x={x2 + 2} y={cy - 14} width="22" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x={x2 - 24} y={cy + 2} width="22" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
+        <rect x={x2 + 2} y={cy + 2} width="22" height="12" rx="3" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1" />
       </g>
-
-      {/* STATION 2: Yellow chunk blocks */}
       <g className="bx-az-chunks" filter={`url(#${shadowId})`}>
         {[
-          { dx: -27, dy: -16, cls: 'bx-az-chunk--1' },
-          { dx: 2, dy: -16, cls: 'bx-az-chunk--2' },
-          { dx: -27, dy: 3, cls: 'bx-az-chunk--3' },
-          { dx: 2, dy: 3, cls: 'bx-az-chunk--4' },
+          { dx: -24, dy: -14, cls: 'bx-az-chunk--1' },
+          { dx: 2, dy: -14, cls: 'bx-az-chunk--2' },
+          { dx: -24, dy: 2, cls: 'bx-az-chunk--3' },
+          { dx: 2, dy: 2, cls: 'bx-az-chunk--4' },
         ].map((block) => (
-          <g key={block.cls} className={`bx-az-anim bx-az-chunk ${block.cls}`}>
+          <g key={block.cls} className={`bx-az-anim bx-az-st2 ${block.cls}`}>
             <rect
               x={x2 + block.dx}
               y={cy + block.dy}
-              width="25"
-              height="14"
+              width="22"
+              height="12"
               rx="3"
               fill="#fef08a"
               stroke="#d97706"
-              strokeWidth="1.2"
+              strokeWidth="1.25"
             />
             <line
-              x1={x2 + block.dx + 4.5}
-              y1={cy + block.dy + 5}
-              x2={x2 + block.dx + 20.5}
-              y2={cy + block.dy + 5}
+              x1={x2 + block.dx + 4}
+              y1={cy + block.dy + 4.5}
+              x2={x2 + block.dx + 18}
+              y2={cy + block.dy + 4.5}
               stroke="#b45309"
-              strokeWidth="1.4"
-              strokeLinecap="round"
-            />
-            <line
-              x1={x2 + block.dx + 4.5}
-              y1={cy + block.dy + 9.5}
-              x2={x2 + block.dx + 15.5}
-              y2={cy + block.dy + 9.5}
-              stroke="#d97706"
               strokeWidth="1.3"
               strokeLinecap="round"
             />
-          </g>
-        ))}
-        {/* Slice flash line when document splits */}
-        <line
-          className="bx-az-anim bx-az-particle bx-az-slice"
-          x1={x2 - 22}
-          y1={cy - 18}
-          x2={x2 + 22}
-          y2={cy + 18}
-          stroke="#f59e0b"
-          strokeWidth="2"
-          strokeLinecap="round"
-        />
-      </g>
-
-      {/* STATION 3: Vector Database cylinder */}
-      <g filter={`url(#${shadowId})`}>
-        {/* Cylinder body */}
-        <path
-          d={`M${x3 - 23},${cy - 14} V${cy + 14} A23,7.5 0 0,0 ${x3 + 23},${cy + 14} V${cy - 14} Z`}
-          fill="#ffffff"
-          stroke="#64748b"
-          strokeWidth="1.3"
-        />
-        {/* Illuminated vector storage layers inside DB */}
-        <path
-          className="bx-az-anim bx-az-db-band bx-az-db-band--1"
-          d={`M${x3 - 22},${cy - 4} A22,6.5 0 0,0 ${x3 + 22},${cy - 4} V${cy + 4} A22,6.5 0 0,1 ${x3 - 22},${cy + 4} Z`}
-          fill="#fef08a"
-        />
-        <path
-          className="bx-az-anim bx-az-db-band bx-az-db-band--2"
-          d={`M${x3 - 22},${cy + 5} A22,6.5 0 0,0 ${x3 + 22},${cy + 5} V${cy + 13} A22,6.5 0 0,1 ${x3 - 22},${cy + 13} Z`}
-          fill="#dcfce7"
-        />
-        {/* Cylinder ribs */}
-        <path d={`M${x3 - 23},${cy - 4} A23,7 0 0,0 ${x3 + 23},${cy - 4}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
-        <path d={`M${x3 - 23},${cy + 5} A23,7 0 0,0 ${x3 + 23},${cy + 5}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
-        {/* Top ellipse rim */}
-        <ellipse cx={x3} cy={cy - 14} rx="23" ry="7.5" fill="#f0f9ff" stroke="#0284c7" strokeWidth="1.3" />
-        <ellipse
-          className="bx-az-anim bx-az-db-rim"
-          cx={x3}
-          cy={cy - 14}
-          rx="16"
-          ry="4.5"
-          fill="none"
-          stroke="#12b76a"
-          strokeWidth="1.6"
-        />
-        {/* Subtle vector ticks on cylinder front */}
-        <text
-          x={x3}
-          y={cy + 8}
-          textAnchor="middle"
-          dominantBaseline="middle"
-          fontFamily="ui-monospace, SFMono-Regular, Menlo, monospace"
-          fontSize="7.5"
-          fontWeight="600"
-          fill="#0f7a4c"
-        >
-          [0.8, 0.2]
-        </text>
-      </g>
-
-      {/* STATION 4: Neo4j mini network (nodes + edges) */}
-      <g className="bx-az-neo">
-        {[
-          [x4 - 23, cy - 14, x4, cy],
-          [x4 - 19, cy + 15, x4, cy],
-          [x4, cy, x4 + 22, cy - 14],
-          [x4, cy, x4 + 20, cy + 15],
-          [x4 - 23, cy - 14, x4 - 19, cy + 15],
-          [x4 + 22, cy - 14, x4 + 20, cy + 15],
-        ].map(([ax, ay, bx, by], idx) => (
-          <g key={idx}>
-            <line x1={ax} y1={ay} x2={bx} y2={by} stroke="#cbd5e1" strokeWidth="1.5" />
             <line
-              className={`bx-az-anim bx-az-neo-edge bx-az-neo-edge--${idx + 1}`}
-              x1={ax}
-              y1={ay}
-              x2={bx}
-              y2={by}
-              stroke={idx >= 2 ? '#12b76a' : '#0284c7'}
-              strokeWidth="1.9"
-              pathLength="100"
+              x1={x2 + block.dx + 4}
+              y1={cy + block.dy + 8}
+              x2={x2 + block.dx + 13}
+              y2={cy + block.dy + 8}
+              stroke="#d97706"
+              strokeWidth="1.2"
+              strokeLinecap="round"
             />
           </g>
         ))}
-        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--1" cx={x4 - 23} cy={cy - 14} r="5.2" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
-        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--2" cx={x4 - 19} cy={cy + 15} r="5.2" fill="#fef3c7" stroke="#d97706" strokeWidth="1.5" />
-        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--3" cx={x4} cy={cy} r="6.8" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.7" />
-        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--4" cx={x4 + 22} cy={cy - 14} r="5.5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
-        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--5" cx={x4 + 20} cy={cy + 15} r="5.5" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.5" />
       </g>
 
-      {/* STATION 5: Hybrid Search Bar */}
+      {/* STAGE 3: Vector Database Cylinder (clean outline + layers that fill sequentially and stay filled) */}
+      <g filter={`url(#${shadowId})`}>
+        <path
+          d={`M${x3 - 21},${cy - 13} V${cy + 13} A21,6.5 0 0,0 ${x3 + 21},${cy + 13} V${cy - 13} Z`}
+          fill="#ffffff"
+          stroke="#94a3b8"
+          strokeWidth="1.25"
+        />
+        <path
+          className="bx-az-anim bx-az-db-fill bx-az-db-fill--1"
+          d={`M${x3 - 20},${cy - 12} A20,6 0 0,0 ${x3 + 20},${cy - 12} V${cy - 4} A20,6 0 0,1 ${x3 - 20},${cy - 4} Z`}
+          fill="#fef08a"
+        />
+        <path
+          className="bx-az-anim bx-az-db-fill bx-az-db-fill--2"
+          d={`M${x3 - 20},${cy - 4} A20,6 0 0,0 ${x3 + 20},${cy - 4} V${cy + 4.5} A20,6 0 0,1 ${x3 - 20},${cy + 4.5} Z`}
+          fill="#bae6fd"
+        />
+        <path
+          className="bx-az-anim bx-az-db-fill bx-az-db-fill--3"
+          d={`M${x3 - 20},${cy + 4.5} A20,6 0 0,0 ${x3 + 20},${cy + 4.5} V${cy + 12.5} A20,6 0 0,1 ${x3 - 20},${cy + 12.5} Z`}
+          fill="#bbf7d0"
+        />
+        <path d={`M${x3 - 21},${cy - 4} A21,6.2 0 0,0 ${x3 + 21},${cy - 4}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
+        <path d={`M${x3 - 21},${cy + 4.5} A21,6.2 0 0,0 ${x3 + 21},${cy + 4.5}`} fill="none" stroke="#94a3b8" strokeWidth="1" />
+        <ellipse
+          className="bx-az-anim bx-az-db-top"
+          cx={x3}
+          cy={cy - 13}
+          rx="21"
+          ry="6.5"
+          fill="#f0f9ff"
+          stroke="#64748b"
+          strokeWidth="1.25"
+        />
+      </g>
+
+      {/* STAGE 4: Neo4j Network Graph (quiet silhouette + cumulative nodes & edges that build and stay) */}
+      <g className="bx-az-neo-ghost" opacity="0.28">
+        {neoEdges.map(([ax, ay, bx, by], idx) => (
+          <line key={`g-${idx}`} x1={ax} y1={ay} x2={bx} y2={by} stroke="#94a3b8" strokeWidth="1.3" />
+        ))}
+        <circle cx={x4 - 20} cy={cy - 12} r="4.8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.1" />
+        <circle cx={x4 - 17} cy={cy + 13} r="4.8" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.1" />
+        <circle cx={x4} cy={cy} r="6.2" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.2" />
+        <circle cx={x4 + 20} cy={cy - 12} r="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.1" />
+        <circle cx={x4 + 18} cy={cy + 13} r="5" fill="#ffffff" stroke="#94a3b8" strokeWidth="1.1" />
+      </g>
+      <g className="bx-az-neo-live">
+        {neoEdges.map(([ax, ay, bx, by], idx) => (
+          <line
+            key={`l-${idx}`}
+            className={`bx-az-anim bx-az-neo-edge bx-az-neo-edge--${idx + 1}`}
+            x1={ax}
+            y1={ay}
+            x2={bx}
+            y2={by}
+            stroke={idx >= 3 ? '#12b76a' : '#0284c7'}
+            strokeWidth="1.8"
+            strokeLinecap="round"
+            pathLength="100"
+          />
+        ))}
+        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--1" cx={x4 - 20} cy={cy - 12} r="4.8" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
+        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--2" cx={x4 - 17} cy={cy + 13} r="4.8" fill="#fef08a" stroke="#d97706" strokeWidth="1.5" />
+        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--3" cx={x4} cy={cy} r="6.2" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.6" />
+        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--4" cx={x4 + 20} cy={cy - 12} r="5" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.5" />
+        <circle className="bx-az-anim bx-az-neo-node bx-az-neo-node--5" cx={x4 + 18} cy={cy + 13} r="5" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.5" />
+      </g>
+
+      {/* STAGE 5: Hybrid Search Bar (receives Neo4j edges, lights up emerald and stays lit) */}
       <g filter={`url(#${shadowId})`}>
         <rect
           className="bx-az-anim bx-az-search-bar"
           x={mouthX}
-          y={cy - 14}
+          y={cy - 13}
           width={searchHalfW * 2}
-          height="28"
-          rx="14"
+          height="26"
+          rx="13"
           fill="#ffffff"
-          stroke="#94a3b8"
-          strokeWidth="1.4"
+          stroke="#cbd5e1"
+          strokeWidth="1.3"
         />
-        {/* Magnifying glass */}
         <g className="bx-az-anim bx-az-search-lens">
-          <circle cx={mouthX + 14} cy={cy - 1} r="5" fill="none" stroke="#0f7a4c" strokeWidth="1.7" />
-          <line x1={mouthX + 17.8} y1={cy + 2.8} x2={mouthX + 21} y2={cy + 6} stroke="#0f7a4c" strokeWidth="1.8" strokeLinecap="round" />
+          <circle cx={mouthX + 13} cy={cy - 0.8} r="4.6" fill="none" stroke="#0f7a4c" strokeWidth="1.6" />
+          <line x1={mouthX + 16.5} y1={cy + 2.6} x2={mouthX + 19.6} y2={cy + 5.7} stroke="#0f7a4c" strokeWidth="1.7" strokeLinecap="round" />
         </g>
-        {/* Hybrid match pills / query bars inside search bar */}
-        <rect className="bx-az-anim bx-az-search-hit bx-az-search-hit--1" x={mouthX + 26} y={cy - 6} width="26" height="4.5" rx="2.2" fill="#dcfce7" stroke="#12b76a" strokeWidth="0.8" />
-        <rect className="bx-az-anim bx-az-search-hit bx-az-search-hit--2" x={mouthX + 55} y={cy - 6} width="22" height="4.5" rx="2.2" fill="#e0f2fe" stroke="#0284c7" strokeWidth="0.8" />
-        <rect x={mouthX + 26} y={cy + 2} width="46" height="3.2" rx="1.6" fill="#cbd5e1" />
+        <rect x={mouthX + 25} y={cy + 2} width="45" height="2.8" rx="1.4" fill="#e2e8f0" />
+        <rect className="bx-az-anim bx-az-search-hit bx-az-search-hit--1" x={mouthX + 25} y={cy - 5.5} width="24" height="4.4" rx="2.2" fill="#dcfce7" stroke="#12b76a" strokeWidth="0.85" />
+        <rect className="bx-az-anim bx-az-search-hit bx-az-search-hit--2" x={mouthX + 52} y={cy - 5.5} width="21" height="4.4" rx="2.2" fill="#e0f2fe" stroke="#0284c7" strokeWidth="0.85" />
       </g>
 
-      {/* STATION 6: Azure APIM Gateway Router */}
+      {/* STAGE 6: Azure APIM Router (lights up when search feeds it and stays lit) */}
       <g className="bx-az-anim bx-az-apim" filter={`url(#${shadowId})`}>
-        <rect x={x6 - 19} y={cy - 17} width="38" height="34" rx="8" fill="#f0f9ff" stroke="#29b5e8" strokeWidth="1.4" />
-        <path d={`M${x6 - 10},${cy} H${x6 + 10}`} stroke="#0284c7" strokeWidth="1.6" strokeLinecap="round" />
-        <path d={`M${x6 - 2},${cy - 8} L${x6 + 8},${cy} L${x6 - 2},${cy + 8}`} fill="none" stroke="#0284c7" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx={x6 - 10} cy={cy} r="2.2" fill="#12b76a" />
+        <rect x={x6 - 17} y={cy - 15} width="34" height="30" rx="8" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.3" />
+        <rect className="bx-az-anim bx-az-apim-fill" x={x6 - 17} y={cy - 15} width="34" height="30" rx="8" fill="#f0f9ff" stroke="#0284c7" strokeWidth="1.4" />
+        <path d={`M${x6 - 9},${cy} H${x6 + 9}`} stroke="#0284c7" strokeWidth="1.6" strokeLinecap="round" />
+        <path d={`M${x6 - 2},${cy - 7} L${x6 + 7},${cy} L${x6 - 2},${cy + 7}`} fill="none" stroke="#0284c7" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
       </g>
 
-      {/* STATION 7: Grounded Answer Card */}
-      <g className="bx-az-anim bx-az-answer" filter={`url(#${shadowId})`}>
-        <rect x={x7 - 35} y={cy - 20} width="70" height="40" rx="7" fill="#ffffff" stroke="#12b76a" strokeWidth="1.4" />
-        <circle cx={x7 - 24} cy={cy - 10} r="4.2" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.1" />
-        <path d={`M${x7 - 26},${cy - 10} L${x7 - 24.4},${cy - 8.4} L${x7 - 21.8},${cy - 11.4}`} fill="none" stroke="#0f7a4c" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
-        <rect className="bx-az-anim bx-az-ans-line bx-az-ans-line--1" x={x7 - 16} y={cy - 11.5} width="42" height="3.2" rx="1.6" fill="#1a1f2c" />
-        <rect className="bx-az-anim bx-az-ans-line bx-az-ans-line--2" x={x7 - 26} y={cy - 1.5} width="52" height="3" rx="1.5" fill="#64748b" />
-        <rect className="bx-az-anim bx-az-ans-line bx-az-ans-line--3" x={x7 - 26} y={cy + 6.5} width="32" height="3" rx="1.5" fill="#94a3b8" />
-        {/* Tiny graph citation badge bottom-right */}
-        <line x1={x7 + 14} y1={cy + 10} x2={x7 + 24} y2={cy + 8} stroke="#12b76a" strokeWidth="1.1" />
-        <circle cx={x7 + 14} cy={cy + 10} r="2.3" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1" />
-        <circle cx={x7 + 24} cy={cy + 8} r="2.3" fill="#dcfce7" stroke="#12b76a" strokeWidth="1" />
+      {/* STAGE 7: Grounded Answer Card (reveals smoothly and stays complete until cycle end) */}
+      <g filter={`url(#${shadowId})`}>
+        <rect x={x7 - 32} y={cy - 18} width="64" height="36" rx="7" fill="#ffffff" stroke="#cbd5e1" strokeWidth="1.25" />
+        <g className="bx-az-anim bx-az-answer">
+          <rect x={x7 - 32} y={cy - 18} width="64" height="36" rx="7" fill="#ffffff" stroke="#12b76a" strokeWidth="1.45" />
+          <circle cx={x7 - 22} cy={cy - 9} r="3.8" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.1" />
+          <path d={`M${x7 - 23.8},${cy - 9} L${x7 - 22.3},${cy - 7.5} L${x7 - 20},${cy - 10.3}`} fill="none" stroke="#0f7a4c" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+          <rect x={x7 - 14.5} y={cy - 10.5} width="37" height="3" rx="1.5" fill="#1a1f2c" />
+          <rect x={x7 - 24} y={cy - 1} width="48" height="2.8" rx="1.4" fill="#64748b" />
+          <rect x={x7 - 24} y={cy + 6.5} width="29" height="2.8" rx="1.4" fill="#94a3b8" />
+          <line x1={x7 + 12} y1={cy + 9} x2={x7 + 21} y2={cy + 7.5} stroke="#12b76a" strokeWidth="1.1" />
+          <circle cx={x7 + 12} cy={cy + 9} r="2.1" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1" />
+          <circle cx={x7 + 21} cy={cy + 7.5} r="2.1" fill="#dcfce7" stroke="#12b76a" strokeWidth="1" />
+        </g>
       </g>
 
-      {/* FLYING PARTICLES (rendered on top so arcs and suction are crisp) */}
-      {/* 1 -> 2: Document jumping from S3 over to chunker */}
-      <g className="bx-az-anim bx-az-particle bx-az-jump-doc" filter={`url(#${shadowId})`}>
-        <rect x={x1 - 11} y={cy - 14} width="22" height="28" rx="3" fill="#ffffff" stroke="#f59e0b" strokeWidth="1.3" />
-        <rect x={x1 - 6.5} y={cy - 7} width="13" height="2" rx="1" fill="#f59e0b" />
-        <rect x={x1 - 6.5} y={cy - 2} width="11" height="1.8" rx="0.9" fill="#94a3b8" />
-        <rect x={x1 - 6.5} y={cy + 3} width="12" height="1.8" rx="0.9" fill="#cbd5e1" />
+      {/* Clean single-pass transition carriers (hand off smoothly into the next stage without removing the source stage) */}
+      {/* 1 -> 2: Document glides smoothly into Stage 2 right as yellow chunks expand */}
+      <g className="bx-az-anim bx-az-carrier bx-az-doc-carry" filter={`url(#${shadowId})`}>
+        <rect x={x1 - 10} y={cy - 12} width="20" height="24" rx="3" fill="#ffffff" stroke="#f59e0b" strokeWidth="1.3" />
+        <rect x={x1 - 6} y={cy - 6} width="12" height="2" rx="1" fill="#f59e0b" />
+        <rect x={x1 - 6} y={cy - 1} width="10" height="1.8" rx="0.9" fill="#94a3b8" />
+        <rect x={x1 - 6} y={cy + 3.5} width="11" height="1.8" rx="0.9" fill="#cbd5e1" />
       </g>
 
-      {/* 2 -> 3: Yellow chunk blocks flying into Vector DB cylinder */}
-      <g className="bx-az-anim bx-az-particle bx-az-chunk-fly bx-az-chunk-fly--1">
-        <rect x={x2 - 10} y={cy - 8} width="18" height="11" rx="2.5" fill="#fde047" stroke="#d97706" strokeWidth="1.2" />
-      </g>
-      <g className="bx-az-anim bx-az-particle bx-az-chunk-fly bx-az-chunk-fly--2">
-        <rect x={x2 - 8} y={cy + 1} width="16" height="10" rx="2.5" fill="#fef08a" stroke="#ca8a04" strokeWidth="1.2" />
+      {/* 2 -> 3: Yellow chunk glides smoothly into the top of the Vector DB cylinder */}
+      <g className="bx-az-anim bx-az-carrier bx-az-chunk-carry">
+        <rect x={x2 - 9} y={cy - 5} width="18" height="10" rx="2.5" fill="#fde047" stroke="#d97706" strokeWidth="1.25" />
       </g>
 
-      {/* 4 -> 5: Neo4j mini nodes + edge segment getting sucked into the Hybrid Search Bar */}
-      <g className="bx-az-anim bx-az-particle bx-az-suck-node bx-az-suck-node--top">
-        <line x1={x4 + 14} y1={cy - 10} x2={x4 + 22} y2={cy - 14} stroke="#0284c7" strokeWidth="1.6" />
-        <circle cx={x4 + 22} cy={cy - 14} r="4.2" fill="#e0f2fe" stroke="#0284c7" strokeWidth="1.4" />
-      </g>
-      <g className="bx-az-anim bx-az-particle bx-az-suck-node bx-az-suck-node--mid">
-        <circle cx={x4 + 16} cy={cy} r="3.8" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.4" />
-      </g>
-      <g className="bx-az-anim bx-az-particle bx-az-suck-node bx-az-suck-node--bot">
-        <line x1={x4 + 12} y1={cy + 11} x2={x4 + 20} y2={cy + 15} stroke="#12b76a" strokeWidth="1.6" />
-        <circle cx={x4 + 20} cy={cy + 15} r="4.2" fill="#dcfce7" stroke="#12b76a" strokeWidth="1.4" />
-      </g>
+      {/* 4 -> 5: Luminous pull pulses gliding along the drawn Neo4j suction edges into the search bar */}
+      {suctionPaths.map((d, i) => (
+        <path
+          key={`pull-${i}`}
+          className={`bx-az-anim bx-az-carrier bx-az-suck-pulse bx-az-suck-pulse--${i + 1}`}
+          d={d}
+          fill="none"
+          stroke={i === 1 ? '#12b76a' : '#0ea5e9'}
+          strokeWidth="3.2"
+          strokeLinecap="round"
+          pathLength="100"
+        />
+      ))}
     </svg>
   )
 }
