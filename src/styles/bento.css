@@ -1478,17 +1478,29 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   color: #5b6475;
 }
 
-.bx-tile.is-expanded .bx-fig--erd {
-  max-height: min(48rem, 80vh);
+.bx-t-domains .bx-fig--erd {
+  max-height: min(46rem, 78vh);
   overflow: auto;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 0.4rem;
+  background: #fbfcfd;
+  overscroll-behavior: contain;
 }
 
+.bx-t-domains .bx-fig--erd .bx-svg,
+.bx-t-domains .bx-fig--erd svg.bx-arch--liam,
 .bx-tile.is-expanded .bx-fig--erd .bx-svg,
 .bx-tile.is-expanded .bx-fig--erd svg.bx-arch--liam {
   width: 100%;
-  min-width: 1060px;
+  min-width: 840px;
   max-height: none;
   height: auto;
+}
+
+.bx-tile.is-expanded .bx-fig--erd {
+  max-height: none;
+  overflow: visible;
 }
 
 .bx-shipchips {

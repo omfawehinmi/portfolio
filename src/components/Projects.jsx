@@ -361,7 +361,7 @@ function ShipPathChips({ value, onChange, query = '' }) {
 function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query = '' }) {
   const variant = tile.id === 'workflow' ? ship : tile.id === 'domains' ? dbId : null
   return (
-    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}`}>
+    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--erd' : ''}`}>
       {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} query={query} /> : null}
       {tile.id === 'mcp' ? (
         <McpMatrix query={query} />
@@ -399,7 +399,6 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           <ExpandToggle
             expanded={expanded}
             label={tile.title}
-            text={tile.id === 'domains' ? 'Expand for ERD' : null}
             onToggle={() => onOpen(expanded ? null : tile.id)}
           />
         )}

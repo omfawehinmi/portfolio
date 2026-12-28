@@ -498,90 +498,50 @@ export function dDatabase(D, dbId, inst=""){
   begin(false,inst);ID='liam'+inst+(dbId||'ledger');
   const model=ERD_MODELS[dbId]||ERD_MODELS.ledger;
   if(!model) return '';
-  const isTile=String(inst||'').includes('tile')||inst==='t'||inst==='tile';
-  // Tile: compact thumbnail (original card size). Popup: schema-column layout, denser nodes.
-  const scale=isTile?0.84:1;
-  const headH=isTile?Math.round(32*scale):20;
-  const rowH=isTile?Math.round(22*scale):13;
-  const padX=isTile?Math.round(10*scale):6;
-  const nameSz=isTile?Math.max(9,10.5*scale):7.6;
-  const typeSz=isTile?Math.max(8,9.2*scale):6.6;
-  const schemaSz=isTile?Math.max(7.5,8.5*scale):6.2;
-  const cardW=isTile?178:152;
-  const gapX=isTile?26:12, gapY=isTile?10:8;
-  let laid=model.tables;
-  let schemaLabels=[]; // [{schema,x,y}]
-  if(isTile){
-    // Style-A ERD strip for the collapsed Databases card (5 connected tables with PK/FK edges)
-    let preview=model.tables.slice(0,5);
-    const firstIds=new Set(preview.map((t)=>t.id));
-    const hasEdge=(model.edges||[]).some((e)=>firstIds.has(e.from)&&firstIds.has(e.to));
-    if(!hasEdge&&(model.edges||[]).length){
-      const byId=Object.fromEntries(model.tables.map((t)=>[t.id,t]));
-      const deg={};
-      model.edges.forEach((e)=>{
-        if(byId[e.from]&&byId[e.to]){
-          deg[e.from]=(deg[e.from]||0)+1;
-          deg[e.to]=(deg[e.to]||0)+1;
-        }
+  const scale=1;
+  const headH=20;
+  const rowH=13;
+  const padX=6;
+  const nameSz=7.6;
+  const typeSz=6.6;
+  const schemaSz=6.2;
+  const cardW=152;
+  const gapX=12, gapY=8;
+  // Always render full schema-column ERD (all tables, columns, PK/FK icons, and edges)
+  const bySchema={};
+  model.tables.forEach((t)=>{
+    const s=t.schema||'OTHER';
+    (bySchema[s]||(bySchema[s]=[])).push(t);
+  });
+  const order=[...SCHEMA_COL_ORDER.filter((s)=>bySchema[s]), ...Object.keys(bySchema).filter((s)=>!SCHEMA_COL_ORDER.includes(s)).sort()];
+  const laid=[]; const schemaLabels=[]; // [{schema,x,y}]
+  // Five schema columns per band keeps every database at the same viewBox width, so table cards render at one size.
+  let headerY=48;
+  for(let b=0;b<order.length;b+=ERD_COLS){
+    let bandBottom=headerY+12;
+    order.slice(b,b+ERD_COLS).forEach((schema, ci)=>{
+      const x=16+ci*(cardW+gapX);
+      schemaLabels.push({schema, x, y:headerY});
+      let y=headerY+12;
+      bySchema[schema].forEach((t)=>{
+        const h=headH+t.cols.length*rowH+4;
+        laid.push({...t, x, y, w:cardW});
+        y+=h+gapY;
       });
-      const hub=Object.entries(deg).sort((a,b)=>b[1]-a[1])[0]?.[0];
-      const picked=[]; const seen=new Set();
-      const add=(tid)=>{if(tid&&byId[tid]&&!seen.has(tid)&&picked.length<5){seen.add(tid);picked.push(byId[tid]);}};
-      const nonRaw=(arr)=>[...arr.filter((tid)=>byId[tid].schema!=='RAW'),...arr.filter((tid)=>byId[tid].schema==='RAW')];
-      const inc=model.edges.filter((e)=>e.to===hub&&byId[e.from]).map((e)=>e.from);
-      const out=model.edges.filter((e)=>e.from===hub&&byId[e.to]).map((e)=>e.to);
-      nonRaw(inc).slice(0,2).forEach(add);
-      add(hub);
-      nonRaw(out).slice(0,2).forEach(add);
-      if(picked.length) preview=picked;
-    }
-    laid=[];
-    let x=16;
-    preview.forEach((t)=>{
-      laid.push({...t, x, y:44, w:cardW});
-      x+=cardW+gapX;
+      bandBottom=Math.max(bandBottom,y);
     });
-  } else {
-    // Popup: one column per schema (grouped), clear headers - scroll vertically within columns
-    const bySchema={};
-    model.tables.forEach((t)=>{
-      const s=t.schema||'OTHER';
-      (bySchema[s]||(bySchema[s]=[])).push(t);
-    });
-    const order=[...SCHEMA_COL_ORDER.filter((s)=>bySchema[s]), ...Object.keys(bySchema).filter((s)=>!SCHEMA_COL_ORDER.includes(s)).sort()];
-    laid=[]; schemaLabels=[];
-    // Leave room under title+subtitle so schema header chips don't cover the lede
-    // Five schema columns per band keeps every database at the same viewBox width, so table cards render at one size.
-    let headerY=48;
-    for(let b=0;b<order.length;b+=ERD_COLS){
-      let bandBottom=headerY+12;
-      order.slice(b,b+ERD_COLS).forEach((schema, ci)=>{
-        const x=16+ci*(cardW+gapX);
-        schemaLabels.push({schema, x, y:headerY});
-        let y=headerY+12;
-        bySchema[schema].forEach((t)=>{
-          const h=headH+t.cols.length*rowH+4;
-          laid.push({...t, x, y, w:cardW});
-          y+=h+gapY;
-        });
-        bandBottom=Math.max(bandBottom,y);
-      });
-      headerY=bandBottom+24;
-    }
+    headerY=bandBottom+24;
   }
   const tables={}; let maxX=0,maxY=0; let o='',a='';
-  o+=T(16,isTile?18:14,model.title,{sz:isTile?12:12,w:600,a:'start',c:LIAM.ink});
-  if(!isTile){
-    schemaLabels.forEach((lab)=>{
-      o+=`<rect x="${lab.x}" y="${lab.y-11}" width="${cardW}" height="16" rx="4" fill="${LIAM.header}" stroke="${LIAM.border}"/>`;
-      o+=T(lab.x+cardW/2,lab.y-3,lab.schema,{sz:8,w:600,mono:1,c:LIAM.schema});
-    });
-  }
+  o+=T(16,14,model.title,{sz:12,w:600,a:'start',c:LIAM.ink});
+  schemaLabels.forEach((lab)=>{
+    o+=`<rect x="${lab.x}" y="${lab.y-11}" width="${cardW}" height="16" rx="4" fill="${LIAM.header}" stroke="${LIAM.border}"/>`;
+    o+=T(lab.x+cardW/2,lab.y-3,lab.schema,{sz:8,w:600,mono:1,c:LIAM.schema});
+  });
 
   const tableGeom=(t)=>{
     const w=t.w||cardW;
-    const h=headH+t.cols.length*rowH+(isTile?Math.round(4*scale):4);
+    const h=headH+t.cols.length*rowH+4;
     return {x:t.x, y:t.y, w, h};
   };
 
@@ -604,7 +564,7 @@ export function dDatabase(D, dbId, inst=""){
     else { x1=ag.x+ag.w/2; x2=bg.x+bg.w/2; }
     // Orthogonal-ish cubic like Style A (no Issuing arrowheads, Liam gray connectors)
     const mx=(x1+x2)/2;
-    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="1.1"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
   });
 
   laid.forEach((t,ti)=>{
@@ -646,14 +606,13 @@ export function dDatabase(D, dbId, inst=""){
     o+=g+'</g>';
   });
 
-  const legendY=maxY+(isTile?16:18);
+  const legendY=maxY+18;
   o+=`<circle cx="20" cy="${legendY}" r="4.5" fill="none" stroke="${LIAM.green}" stroke-width="1.25"/><circle cx="20" cy="${legendY}" r="1.6" fill="${LIAM.green}"/>`;
   o+=T(32,legendY,'PK',{sz:9,c:LIAM.schema,a:'start'});
   o+=`<path d="M58,${legendY-3} h6 a3.2,3.2 0 0 1 0,6 h-3" fill="none" stroke="${LIAM.green}" stroke-width="1.25"/>`;
   o+=T(80,legendY,'FK',{sz:9,c:LIAM.schema,a:'start'});
-  const fullW=isTile?Math.max(720,maxX+20):16+ERD_COLS*(cardW+gapX)-gapX+24;
+  const fullW=16+ERD_COLS*(cardW+gapX)-gapX+24;
   const fullH=legendY+16;
-  // Tile returns compact viewBox matching card thumbnail (original size - not an enlarged clip)
   return svg(fullW,fullH,`${model.title} ERD`,a+o,'bx-arch--liam')};
 
 export function dAirflow(D, inst=""){
