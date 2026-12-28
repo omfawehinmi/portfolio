@@ -3,13 +3,13 @@
   "source_repo": "myorglab-repos/household-platform",
   "counts": {
     "prod_databases": 6,
-    "dags": 22,
+    "dags": 25,
     "warehouses": 11,
     "semantic_views": 15,
     "cortex_search_services": 6,
     "mcp_tools": 89,
     "mcp_servers": 3,
-    "dbt_models": 59,
+    "dbt_models": 84,
     "breakdown": {
       "mcp_tools_by_server": {
         "MCP_HOUSEHOLD_LEDGER": 46,
