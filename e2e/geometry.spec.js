@@ -122,12 +122,17 @@ async function collectClosedIssues(page) {
             detail: `inner ${ir.width.toFixed(1)}x${ir.height.toFixed(1)} in media ${mr.width.toFixed(1)}x${mr.height.toFixed(1)}`,
           });
         }
-      } else if (mr && ir && (ir.width > mr.width + TOL || ir.height > mr.height + TOL)) {
-        issues.push({
-          type: 'overflow',
-          title,
-          detail: `inner ${ir.width.toFixed(1)}x${ir.height.toFixed(1)} in media ${mr.width.toFixed(1)}x${mr.height.toFixed(1)}`,
-        });
+      } else if (mr && ir) {
+        const cs = getComputedStyle(media);
+        const scrollsX = cs.overflowX === 'auto' || cs.overflowX === 'scroll';
+        const scrollsY = cs.overflowY === 'auto' || cs.overflowY === 'scroll';
+        if ((!scrollsX && ir.width > mr.width + TOL) || (!scrollsY && ir.height > mr.height + TOL)) {
+          issues.push({
+            type: 'overflow',
+            title,
+            detail: `inner ${ir.width.toFixed(1)}x${ir.height.toFixed(1)} in media ${mr.width.toFixed(1)}x${mr.height.toFixed(1)}`,
+          });
+        }
       }
 
       if (media && media.classList.contains('bx-feat') === false && tile.classList.contains('bx-feat') && mr) {
