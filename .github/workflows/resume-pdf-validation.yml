@@ -1,0 +1,100 @@
+name: Resume PDF Validation
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: resume-pdf-validation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Stable check name for branch protection: "Resume PDF Validation".
+  # Held: not added as a required status check until Michael reviews the
+  # acceptance criteria doc in household-tracker/files/resume-pdf-validation/.
+  resume-pdf-validation:
+    name: Resume PDF Validation
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install poppler-utils and tesseract-ocr
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends poppler-utils tesseract-ocr
+
+      - name: Install pypdf and Pillow
+        run: python3 -m pip install --disable-pip-version-check pypdf Pillow
+
+      - name: Validate every resume PDF (fail closed)
+        run: |
+          set -uo pipefail
+          render_root="${RUNNER_TEMP:-/tmp}/resume-pdf-renders"
+          mkdir -p "$render_root"
+
+          mapfile -d '' pdfs < <(find . \( -name .git -o -name node_modules \) -prune -o -type f -iname '*resume*.pdf' -print0 | sort -z)
+          if [ "${#pdfs[@]}" -eq 0 ]; then
+            echo "::error::No resume PDFs (*resume*.pdf) found in the repository. Failing closed."
+            exit 1
+          fi
+          echo "Found ${#pdfs[@]} resume PDF(s):"
+          printf '  %s\n' "${pdfs[@]}"
+
+          mapfile -d '' docxs < <(find . \( -name .git -o -name node_modules \) -prune -o -type f -iname '*.docx' -print0 | sort -z)
+
+          status=0
+          i=0
+          for pdf in "${pdfs[@]}"; do
+            i=$((i + 1))
+            stem="$(basename "$pdf")"
+            stem="${stem%.*}"
+            stem_lc="$(printf '%s' "$stem" | tr '[:upper:]' '[:lower:]')"
+            docx=""
+            # Prefer a .docx with the same basename in the same directory, then anywhere in the repo.
+            for d in "${docxs[@]}"; do
+              [ -n "$d" ] || continue
+              [ "$(dirname "$d")" = "$(dirname "$pdf")" ] || continue
+              ds="$(basename "$d")"; ds="${ds%.*}"
+              if [ "$(printf '%s' "$ds" | tr '[:upper:]' '[:lower:]')" = "$stem_lc" ]; then docx="$d"; break; fi
+            done
+            if [ -z "$docx" ]; then
+              for d in "${docxs[@]}"; do
+                [ -n "$d" ] || continue
+                ds="$(basename "$d")"; ds="${ds%.*}"
+                if [ "$(printf '%s' "$ds" | tr '[:upper:]' '[:lower:]')" = "$stem_lc" ]; then docx="$d"; break; fi
+              done
+            fi
+
+            render_dir="$render_root/${i}-$(printf '%s' "${pdf#./}" | tr '/' '_')"
+            mkdir -p "$render_dir"
+            echo "::group::Validate $pdf"
+            if [ -n "$docx" ]; then
+              echo "Matching source .docx: $docx"
+              python3 scripts/validate_resume_pdf.py "$pdf" --render-dir "$render_dir" --source-docx "$docx" || status=1
+            else
+              echo "No matching source .docx found; running without --source-docx."
+              python3 scripts/validate_resume_pdf.py "$pdf" --render-dir "$render_dir" || status=1
+            fi
+            echo "::endgroup::"
+          done
+
+          if [ "$status" -ne 0 ]; then
+            echo "::error::Resume PDF validation failed for one or more resume PDFs."
+          fi
+          exit "$status"
+
+      - name: Upload rendered PNGs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: resume-pdf-renders
+          path: ${{ runner.temp }}/resume-pdf-renders/
+          retention-days: 7
+          if-no-files-found: warn
