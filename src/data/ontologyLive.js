@@ -32,9 +32,8 @@ export const ONTOLOGY_PROJECTION_METRICS = {
     note: 'Curated local Slice 1B property-graph sample; full totals live in Snowflake V_GRAPH_NODE / V_GRAPH_EDGE.',
   },
   oxigraph: {
-    label: 'Oxigraph SPARQL 1.1 sidecar',
-    defaultEndpoint: 'http://localhost:7878/query',
-    note: 'Dockerized RDF triple store projected from CONTROL.ONTOLOGY (being built in household-platform).',
+    label: 'Internal Oxigraph SPARQL 1.1 sidecar',
+    note: 'Internal Dockerized RDF triple store projected from CONTROL.ONTOLOGY (household-platform).',
   },
 }
 
@@ -50,70 +49,6 @@ export const ONTOLOGY_DATABASE_SHAPE = [
 export const ONTOLOGY_COVERAGE_GAPS = [
   'HOUSEHOLD_HEALTH: all 5 classes (HealthPatient, HealthEncounter, HealthCondition, HealthObservation, HealthCoverage) are typed empty placeholder branches until dbt health_build lands.',
   'LedgerEmail currently has 0 declared predicates in CONTROL.ONTOLOGY.',
-]
-
-export const SPARQL_SAMPLE_QUERIES = [
-  {
-    id: 'triples',
-    label: 'Count triples',
-    description: 'Total RDF triples loaded into the local Oxigraph store.',
-    sparql: `SELECT (COUNT(*) AS ?triples)
-WHERE {
-  ?s ?p ?o .
-}`,
-    previewCols: ['triples'],
-    previewRows: [['2,078,468 (full Snowflake V_GRAPH_EDGE scale)']],
-  },
-  {
-    id: 'classes',
-    label: 'Top classes',
-    description: 'Count projected instances by rdf:type across the 30 ontology classes.',
-    sparql: `PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
-SELECT ?type (COUNT(?s) AS ?nodes)
-WHERE {
-  ?s rdf:type ?type .
-}
-GROUP BY ?type
-ORDER BY DESC(?nodes)
-LIMIT 10`,
-    previewCols: ['type', 'nodes'],
-    previewRows: [
-      ['ont:LedgerTransaction', 'HOUSEHOLD_LEDGER'],
-      ['ont:TranscriptSegment', 'MOONSHOTS'],
-      ['ont:ChatgptMessage', 'AGENTIC_WORKFORCE'],
-    ],
-  },
-  {
-    id: 'bridge',
-    label: 'Cross-DB bridge',
-    description: 'Inspect the cross-database tested_in_pipeline bridge from CONTROL to AUDIT.',
-    sparql: `PREFIX ont: <https://ontology.fawehinmi.io/>
-SELECT ?testResult ?pipelineEvent
-WHERE {
-  ?testResult ont:tested_in_pipeline ?pipelineEvent .
-}
-LIMIT 10`,
-    previewCols: ['testResult', 'pipelineEvent'],
-    previewRows: [['ont:ControlTestResult/*', 'ont:AuditPipelineEvent/*']],
-  },
-  {
-    id: 'predicates',
-    label: 'Predicate counts',
-    description: 'Distribution of the 23 declared predicates in the loaded graph.',
-    sparql: `SELECT ?predicate (COUNT(*) AS ?edges)
-WHERE {
-  ?s ?predicate ?o .
-}
-GROUP BY ?predicate
-ORDER BY DESC(?edges)
-LIMIT 12`,
-    previewCols: ['predicate', 'edges'],
-    previewRows: [
-      ['ont:posted_to', 'HOUSEHOLD_LEDGER'],
-      ['ont:has_segment', 'MOONSHOTS'],
-      ['ont:conversation_has_message', 'AGENTIC_WORKFORCE'],
-    ],
-  },
 ]
 
 export const ONTOLOGY_CLASSES = [

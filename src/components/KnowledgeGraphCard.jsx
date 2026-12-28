@@ -353,13 +353,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
               className="bx-kg-liamnode nd"
               tabIndex={0}
               role="button"
-              data-note-title="Oxigraph SPARQL 1.1 sidecar"
-              data-note-text="Dockerized Oxigraph RDF triple store being built in household-platform for standards-based SPARQL 1.1 queries over CONTROL.ONTOLOGY triples."
+              data-note-title="Internal Oxigraph SPARQL 1.1 sidecar"
+              data-note-text="Internal Dockerized Oxigraph RDF triple store in household-platform for private SPARQL 1.1 queries over CONTROL.ONTOLOGY triples."
             >
               <span className="bx-kg-liamnode__head">Oxigraph · SPARQL 1.1 sidecar</span>
               <span className="bx-kg-liamnode__body">
-                <strong>Dockerized RDF triple store</strong>
-                <span>SPARQL 1.1 projection (in progress in household-platform).</span>
+                <strong>Internal RDF triple store</strong>
+                <span>Private SPARQL 1.1 projection (household-platform).</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
