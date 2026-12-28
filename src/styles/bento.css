@@ -8,7 +8,7 @@
   gap: 1rem;
   padding: 0 1rem;
   width: 100%;
-  max-width: 1200px;
+  max-width: 1360px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -137,9 +137,8 @@
 /* Wide screens: rail stays expanded in the left gutter; tiles only shift when the gutter is too narrow for it. */
 @media (min-width: 1440px) {
   .bx-with-rail {
-    --bx-rail-open: 10.5rem;
-    /* 11.75rem clears the open rail plus a 1.5rem gap, net of the container's own 1rem padding. */
-    padding-left: max(var(--bx-rail-width), min(11.75rem, calc(23.5rem + 1200px - 100%)));
+    --bx-rail-open: 9.75rem;
+    padding-left: max(var(--bx-rail-width), min(10.75rem, calc(21.5rem + 1360px - 100%)));
   }
 
   .bx-rail__list,
@@ -652,53 +651,47 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  /* Row 1: OpenMetadata (7) + Household Data Infrastructure (5) */
+  /* Row 1 (7 / 5): OpenMetadata + Household Data Infrastructure adjacent */
   .bx-t-openmetadata {
     grid-column: span 7;
   }
 
-  /* Row 2: Knowledge Graph (5) + Azure GraphRAG (7) */
-  .bx-t-knowledge {
-    grid-column: span 5;
-  }
-
-  .bx-t-graphragazure {
-    grid-column: span 7;
-  }
-
-  /* Row 3: Agent Orchestration full-width hub & spoke anchor */
+  /* Row 2-4 (12): Panoramic ontology diagrams get full width (never squeezed) */
+  .bx-t-knowledge,
+  .bx-t-graphragazure,
   .bx-t-orchestration {
     grid-column: 1 / -1;
   }
 
-  /* Row 4: Ship path (5) + Source feeds -> Data platform (7, larger diagram) */
-  .bx-t-workflow {
-    grid-column: span 5;
-  }
-
+  /* Row 5 (7 / 5): Source feeds -> Data platform (large) + Ship path */
   .bx-t-pipes {
     grid-column: span 7;
   }
 
-  /* Row 5: Airflow (7) + dbt (5) */
-  .bx-t-airflow {
-    grid-column: span 7;
+  .bx-t-workflow {
+    grid-column: span 5;
   }
 
+  /* Row 6 (12): Panoramic Airflow 19-DAG schedule map */
+  .bx-t-airflow {
+    grid-column: 1 / -1;
+  }
+
+  /* Row 7 (5 / 7): dbt layers + Terraform infra & recovery */
   .bx-t-dbt {
     grid-column: span 5;
   }
 
-  /* Row 6: Terraform (5) + Databases (7) */
   .bx-t-terraform {
-    grid-column: span 5;
-  }
-
-  .bx-t-domains {
     grid-column: span 7;
   }
 
-  /* Row 7: MCP matrix (7) + Grokbot architecture (5) */
+  /* Row 8 (12): Panoramic Databases 6-DB tabs & schema lanes */
+  .bx-t-domains {
+    grid-column: 1 / -1;
+  }
+
+  /* Row 9 (7 / 5): MCP matrix + Grokbot architecture */
   .bx-t-mcp {
     grid-column: span 7;
   }
@@ -707,7 +700,7 @@ p.bx-subhead {
     grid-column: span 5;
   }
 
-  /* Row 8: Security & infrastructure (5) + Roles, warehouses & cost (7) */
+  /* Row 10 (5 / 7): Security & infrastructure + Roles, warehouses & cost */
   .bx-t-infra {
     grid-column: span 5;
   }
@@ -2080,7 +2073,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-t-openmetadata:not(.is-expanded) .bx-conn-groups {
-  max-height: 22rem;
+  max-height: 15.5rem;
   overflow-y: auto;
   padding: 0.25rem 0.55rem 0.55rem;
   border: 1px solid #e2e5eb;
@@ -2196,8 +2189,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-conn-detail {
-  margin-top: 0.85rem;
-  padding: 0.9rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.8rem 0.9rem;
   border: 1px solid rgb(224, 227, 235);
   border-radius: 0.85rem;
   background: var(--body-color);
@@ -2226,12 +2219,24 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-size: 1rem;
 }
 
+@media (min-width: 640px) {
+  .bx-conn-detail .bx-stats {
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  }
+
+  .bx-conn-detail__dbs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
 .bx-om-erd {
-  margin-top: 0.75rem;
+  margin-top: 0.65rem;
 }
 
 .bx-om-erd__tabs {
-  margin: 0 0 0.55rem;
+  margin: 0 0 0.45rem;
 }
 
 .bx-om-erd__svg {
@@ -2240,11 +2245,11 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-conn-detail__dbs {
-  margin: 0.6rem 0;
+  margin: 0.5rem 0;
   padding-left: 1.1rem;
   color: var(--text-color);
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .bx-om-scale__label,

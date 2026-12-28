@@ -220,9 +220,11 @@ test('asymmetric bento layout places Household Data Infrastructure adjacent to O
   assert.match(css, /\.bx-grid \{[^}]*align-items:\s*stretch/)
   assert.match(css, /\.bx-t-openmetadata \{\s*grid-column:\s*span 7;/)
   assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*span 5;/)
-  assert.match(css, /\.bx-t-knowledge \{\s*grid-column:\s*span 5;/)
-  assert.match(css, /\.bx-t-graphragazure \{\s*grid-column:\s*span 7;/)
+  assert.match(css, /\.bx-t-knowledge,\s*\.bx-t-graphragazure,\s*\.bx-t-orchestration \{\s*grid-column:\s*1 \/ -1;/)
   assert.match(css, /\.bx-t-pipes \{\s*grid-column:\s*span 7;/)
+  assert.match(css, /\.bx-t-workflow \{\s*grid-column:\s*span 5;/)
+  assert.match(css, /\.bx-t-dbt \{\s*grid-column:\s*span 5;/)
+  assert.match(css, /\.bx-t-terraform \{\s*grid-column:\s*span 7;/)
 })
 
 test('OpenMetadata and Knowledge Graph default-select the first database ERD view and align with Snowflake nodes', () => {

@@ -22,8 +22,8 @@ const PROJECT_RAIL = [
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'orchestration', label: 'Agent Orchestration' },
-  { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
+  { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'airflow', label: 'Airflow DAGs' },
   { id: 'dbt', label: 'dbt layers' },
   { id: 'terraform', label: 'Terraform · infra' },
@@ -635,7 +635,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
-const INFRA_TILE_ORDER = ['workflow', 'pipes', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
+const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
 
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()

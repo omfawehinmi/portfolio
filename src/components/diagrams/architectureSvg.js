@@ -1072,15 +1072,16 @@ export function dDatabasePreview(dbId = 'ledger', inst = 'om', width = 620) {
     return `${out}…`
   }
 
+  const maxCols = String(inst).includes('open') ? 4 : 3
   const slots = picked.map((t) => {
     const orderedCols = [
       ...t.cols.filter((c) => c.key === 'pk' || c.key === 'fk'),
       ...t.cols.filter((c) => c.key !== 'pk' && c.key !== 'fk'),
-    ].slice(0, 4)
+    ].slice(0, maxCols)
     return {
       ...t,
       previewCols: orderedCols,
-      h: headH + orderedCols.length * rowH + 8,
+      h: headH + orderedCols.length * rowH + 6,
     }
   })
 

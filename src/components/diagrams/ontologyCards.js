@@ -46,9 +46,9 @@ export function cardOmWalkSvg(inst, layout, width) {
   if (W >= 480) {
     const pad = 8
     const gapX = 18
-    const gapY = 24
+    const gapY = 18
     const cw = Math.floor((W - 2 * pad - gapX) / 2)
-    const gh = 128
+    const gh = 110
     const top = 6
     const row2 = top + gh + gapY
     let o = ''
@@ -59,7 +59,7 @@ export function cardOmWalkSvg(inst, layout, width) {
       const x = pad + col * (cw + gapX)
       const y = row === 0 ? top : row2
       o += liamPublicGroup(x, y, cw, gh, `Step ${i + 1}`)
-      o += stepNode(step, i, x + 10, y + 28, cw - 20, 88)
+      o += stepNode(step, i, x + 10, y + 26, cw - 20, 74)
     })
     a += liamPublicArrow(`M${pad + cw + 2},${top + gh / 2} H${pad + cw + gapX - 3}`, true)
     const midY = top + gh + gapY / 2
