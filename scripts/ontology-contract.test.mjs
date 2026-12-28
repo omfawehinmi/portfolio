@@ -248,7 +248,7 @@ test('OpenMetadata and Knowledge Graph default-select the first database and ali
   assert.match(az, /header: 'Neo4j · Azure'/)
 })
 
-test('Knowledge Graph includes live Snowflake projection totals, coverage gaps, dual projection, and SPARQL 1.1 panel', () => {
+test('Knowledge Graph includes live Snowflake projection totals, coverage gaps, and dual projection', () => {
   const kg = read('src/components/KnowledgeGraphCard.jsx')
   const live = read('src/data/ontologyLive.js')
   const svg = read('src/components/diagrams/architectureSvg.js')
@@ -261,10 +261,8 @@ test('Knowledge Graph includes live Snowflake projection totals, coverage gaps, 
   assert.match(live, /~97K/)
   assert.match(live, /dbt health_build/)
   assert.match(live, /LedgerEmail/)
-  assert.match(live, /http:\/\/localhost:7878\/query/)
   assert.match(svg, /oxigraph:\{bg:/)
-  assert.match(kg, /SparqlQueryPanel/)
-  assert.match(kg, /application\/sparql-query/)
+  assert.doesNotMatch(kg, /SparqlQueryPanel/)
   assert.match(kg, /Oxigraph · SPARQL 1\.1 sidecar/)
   assert.match(kg, /Neo4j 5\.26 · Cypher \/ GraphRAG/)
   assert.match(kg, /bx-kg-gaps/)
