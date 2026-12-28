@@ -213,20 +213,21 @@ test('catalog connections carry a breakdown and a handoff', () => {
   assert.equal(liveServices.length, 17)
 })
 
-test('asymmetric bento layout places Household Data Infrastructure adjacent to OpenMetadata without stretching shorter cards', () => {
+test('bento layout gives large diagrams full-width rows and pairs compact cards without stretching', () => {
   const projects = read('src/components/Projects.jsx')
   const css = read('src/styles/bento.css')
   const diagram = read('src/components/diagrams/ArchitectureDiagram.jsx')
   assert.match(projects, /openMetadataTile[\s\S]*<LeadTile/)
   assert.match(css, /\.bx-grid \{[^}]*align-items:\s*start/)
   assert.doesNotMatch(css, /\.bx-grid > \.bx-tile \{\s*height:\s*100%/)
-  assert.match(css, /\.bx-t-openmetadata \{\s*grid-column:\s*span 7;/)
-  assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*span 5;/)
-  assert.match(css, /\.bx-t-knowledge,\s*\.bx-t-graphragazure,\s*\.bx-t-orchestration \{\s*grid-column:\s*1 \/ -1;/)
+  assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*1 \/ -1;/)
+  assert.match(css, /\.bx-t-openmetadata,[\s\S]*\.bx-t-security \{\s*grid-column:\s*1 \/ -1;/)
   assert.match(css, /\.bx-t-pipes \{\s*grid-column:\s*span 7;/)
   assert.match(css, /\.bx-t-workflow \{\s*grid-column:\s*span 5;/)
   assert.match(css, /\.bx-t-dbt \{\s*grid-column:\s*span 5;/)
   assert.match(css, /\.bx-t-terraform \{\s*grid-column:\s*span 7;/)
+  assert.match(css, /\.bx-t-grokbot \{\s*grid-column:\s*span 6;/)
+  assert.match(css, /\.bx-t-infra \{\s*grid-column:\s*span 6;/)
   assert.match(diagram, /domains:\s*\(_tall,\s*inst,\s*dbId\)\s*=>\s*dDatabase\(DIAG,\s*dbId \|\| 'ledger',\s*inst\)/)
 })
 

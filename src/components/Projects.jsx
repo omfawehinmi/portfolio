@@ -417,10 +417,14 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
       ) : (
         <>
           {diagramFirst ? (
-            <>
+            tile.id === 'security' ? (
+              <div className="bx-sec-split">
+                <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+                <RolesTable collapsed query={query} />
+              </div>
+            ) : (
               <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
-              {tile.id === 'security' ? <RolesTable collapsed query={query} /> : null}
-            </>
+            )
           ) : null}
           <FoldBody
             project={{ outcome: tile.lead || tile.body }}

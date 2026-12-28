@@ -767,7 +767,7 @@ export function dDbt(D, inst="", width=0){
     let ry=22;const ln=[];
     B.layers.forEach((l,i)=>{const n=node(l.cyl?'cyl':'box',rx,ry,rw,n2(l.t,l.s,9),{h:l.cyl?40:30,hero:!!l.hero,platform:l.dbt?'dbt':undefined});o+=n.g;ln.push(n);if(i<B.layers.length-1)a+=arrow(`M${rx+rw/2},${ry+n.h} V${ry+n.h+10}`,'c');ry+=n.h+12});
     const g0=ln[2],g1=ln[3];const gy=g0.y-6,gh=g1.y+g1.h+6-gy;
-    o=group(rx-6,gy,rw+12,gh,'',{})+o;o+=T(rx+rw+2,gy-3,'dbt builds',{sz:7.4,a:'end',c:LIAM.schema,mono:1});
+    o=group(rx-6,gy,rw+12,gh,'',{})+o;o+=T(rx+rw-2,gy-3,'dbt builds',{sz:7.4,a:'end',c:LIAM.schema,mono:1});
     const cards=B.triggers.map((t)=>lcard(pad,0,lw,t));const tot=cards.reduce((s2,c)=>s2+c.h,0)+(cards.length-1)*10;
     let ty=Math.max(22,Math.round(gy+gh/2-tot/2));const tgt=gy+gh/2;
     B.triggers.forEach((t)=>{const c=lcard(pad,ty,lw,t);o+=c.g;const my=ty+c.h/2;a+=arrow(`M${pad+lw},${my} C${pad+lw+20},${my} ${rx-26},${tgt} ${rx-9},${tgt}`,'c');ty+=c.h+10});
@@ -787,7 +787,7 @@ export function dDbt(D, inst="", width=0){
 export function dTerraform(D, inst="", width=0){
   begin(true,inst);setDensity(1);ID='tf'+inst;const F=D.terraform;let o='',a='';
   const narrow=(typeof window!=='undefined'&&window.innerWidth<560)||(width>0&&width<380);
-  const big=!narrow&&(inst==='open'||(width>0&&width<720));
+  const big=!narrow&&(inst==='open'||(width>0&&width<920));
   const pad=10,gx=22,cw=narrow?330:big?200:156,half=cw*3+gx*2;const W=narrow?350:big?pad*2+half:pad*2+half*2+36;
   let y=6;
   const row=(items,title,x0,y0,dash)=>{let yy=y0;o+=lab(x0,yy+5,title);yy+=14;const h=narrow?0:Math.max(...items.map((c)=>lcard(0,0,cw,c).h));

@@ -620,7 +620,7 @@ p.bx-subhead {
   }
 
   .bx-lead {
-    grid-column: span 5;
+    grid-column: 1 / -1;
     padding: 1.55rem 1.65rem;
     min-height: 0;
   }
@@ -639,17 +639,15 @@ p.bx-subhead {
     font-size: 1.55rem;
   }
 
-  /* Copy + stats on top, vertical Snowflake flow filling the adjacent 5-col bento slot. */
+  /* Full-width lead card: stats + summary above, horizontal 6-stage Snowflake flow at full clarity below. */
   .bx-leadbody {
     display: flex;
     flex-direction: column;
     gap: 1rem;
     margin-top: 0.5rem;
-    flex: 1 1 auto;
     min-height: 0;
   }
 
-  /* Stats cards, then the description at full width, then the flow below. */
   .bx-leadtext {
     display: flex;
     flex-direction: column;
@@ -657,7 +655,7 @@ p.bx-subhead {
   }
 
   .bx-leadtext > .bx-stats {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     margin-top: 0;
   }
 
@@ -668,19 +666,19 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  /* Row 1 (7 / 5): OpenMetadata + Household Data Infrastructure adjacent */
-  .bx-t-openmetadata {
-    grid-column: span 7;
-  }
-
-  /* Row 2-4 (12): Panoramic ontology diagrams get full width (never squeezed) */
+  /* Large / panoramic cards each own a full row so diagrams stay crystal clear and nothing stretches. */
+  .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-graphragazure,
-  .bx-t-orchestration {
+  .bx-t-orchestration,
+  .bx-t-airflow,
+  .bx-t-domains,
+  .bx-t-mcp,
+  .bx-t-security {
     grid-column: 1 / -1;
   }
 
-  /* Row 5 (7 / 5): Source feeds -> Data platform (large) + Ship path */
+  /* Bento pair A (7 / 5): Source feeds -> Data platform + CI / CD ship path */
   .bx-t-pipes {
     grid-column: span 7;
   }
@@ -689,12 +687,7 @@ p.bx-subhead {
     grid-column: span 5;
   }
 
-  /* Row 6 (12): Panoramic Airflow 19-DAG schedule map */
-  .bx-t-airflow {
-    grid-column: 1 / -1;
-  }
-
-  /* Row 7 (5 / 7): dbt layers + Terraform infra & recovery */
+  /* Bento pair B (5 / 7): dbt layers + Terraform infra & recovery */
   .bx-t-dbt {
     grid-column: span 5;
   }
@@ -703,27 +696,21 @@ p.bx-subhead {
     grid-column: span 7;
   }
 
-  /* Row 8 (12): Panoramic Databases 6-DB tabs & schema lanes */
-  .bx-t-domains {
-    grid-column: 1 / -1;
-  }
-
-  /* Row 9 (5 / 7): Grokbot architecture + Security & infrastructure (~650px each) */
+  /* Bento pair C (6 / 6): Grokbot architecture + Security & infrastructure */
   .bx-t-grokbot {
-    grid-column: span 5;
+    grid-column: span 6;
   }
 
   .bx-t-infra {
-    grid-column: span 7;
-  }
-
-  /* Row 10 (6 / 6): MCP matrix + Roles, warehouses & cost (both tall, matched height) */
-  .bx-t-mcp {
     grid-column: span 6;
   }
 
-  .bx-t-security {
-    grid-column: span 6;
+  /* Roles, warehouses & cost: warehouse lanes beside the Snowflake roles table on desktop */
+  .bx-sec-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    gap: 1.25rem;
+    align-items: start;
   }
 
   .bx-t-pipes .project-tile__outcome:not(.is-clamped),
@@ -2099,6 +2086,12 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 @media (min-width: 600px) {
   .bx-conn-list {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .bx-conn-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
