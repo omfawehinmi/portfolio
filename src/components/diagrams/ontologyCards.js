@@ -27,19 +27,19 @@ function stepNode(step, i, x, y, w, h) {
 export function cardOmWalkSvg(inst, layout, width) {
   liamPublicBegin(`omw${inst || ''}`)
   const W = Math.max(280, Math.round(width || (layout === 'wide' ? 1060 : layout === 'medium' ? 620 : 330)))
-  if (W >= 900) {
+  if (W >= 660) {
     const pad = 8
-    const gap = 16
+    const gap = W >= 900 ? 16 : 10
     const cw = (W - 2 * pad - 3 * gap) / 4
     const top = 6
-    const gh = 142
+    const gh = W >= 900 ? 142 : 126
     let o = ''
     let a = ''
     OM_WALK_STEPS.forEach((step, i) => {
       const x = pad + i * (cw + gap)
       o += liamPublicGroup(x, top, cw, gh, `Step ${i + 1}`)
-      o += stepNode(step, i, x + 10, top + 30, cw - 20, 96)
-      if (i < OM_WALK_STEPS.length - 1) a += liamPublicArrow(`M${x + cw + 3},${top + gh / 2} H${x + cw + gap - 4}`, !!OM_WALK_STEPS[i + 1].hero)
+      o += stepNode(step, i, x + 8, top + 28, cw - 16, gh - 38)
+      if (i < OM_WALK_STEPS.length - 1) a += liamPublicArrow(`M${x + cw + 2},${top + gh / 2} H${x + cw + gap - 3}`, !!OM_WALK_STEPS[i + 1].hero)
     })
     return liamPublicSvg(W, top + gh + 6, OM_WALK_ALT, a + o, 'bx-om-diagram')
   }

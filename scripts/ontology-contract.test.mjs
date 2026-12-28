@@ -213,11 +213,13 @@ test('catalog connections carry a breakdown and a handoff', () => {
   assert.equal(liveServices.length, 17)
 })
 
-test('asymmetric bento layout places Household Data Infrastructure adjacent to OpenMetadata with even bottom edges', () => {
+test('asymmetric bento layout places Household Data Infrastructure adjacent to OpenMetadata without stretching shorter cards', () => {
   const projects = read('src/components/Projects.jsx')
   const css = read('src/styles/bento.css')
+  const diagram = read('src/components/diagrams/ArchitectureDiagram.jsx')
   assert.match(projects, /openMetadataTile[\s\S]*<LeadTile/)
-  assert.match(css, /\.bx-grid \{[^}]*align-items:\s*stretch/)
+  assert.match(css, /\.bx-grid \{[^}]*align-items:\s*start/)
+  assert.doesNotMatch(css, /\.bx-grid > \.bx-tile \{\s*height:\s*100%/)
   assert.match(css, /\.bx-t-openmetadata \{\s*grid-column:\s*span 7;/)
   assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*span 5;/)
   assert.match(css, /\.bx-t-knowledge,\s*\.bx-t-graphragazure,\s*\.bx-t-orchestration \{\s*grid-column:\s*1 \/ -1;/)
@@ -225,6 +227,7 @@ test('asymmetric bento layout places Household Data Infrastructure adjacent to O
   assert.match(css, /\.bx-t-workflow \{\s*grid-column:\s*span 5;/)
   assert.match(css, /\.bx-t-dbt \{\s*grid-column:\s*span 5;/)
   assert.match(css, /\.bx-t-terraform \{\s*grid-column:\s*span 7;/)
+  assert.match(diagram, /domains:\s*\(_tall,\s*inst,\s*dbId\)\s*=>\s*dDatabase\(DIAG,\s*dbId \|\| 'ledger',\s*inst\)/)
 })
 
 test('OpenMetadata and Knowledge Graph default-select the first database and align with Snowflake nodes', () => {
@@ -236,6 +239,7 @@ test('OpenMetadata and Knowledge Graph default-select the first database and ali
   assert.match(svg, /webpage:\{bg:/)
   assert.match(svg, /const W=680,H=376/)
   assert.match(om, /useState\('household-prod-snowflake'\)/)
+  assert.doesNotMatch(om, /dDatabasePreview/)
   assert.match(kg, /useState\(SPOKES\[0\]\.cluster\)/)
   assert.match(kg, /bx-kg-liamnode/)
   assert.match(kg, /M1\.5,1\.5 L8\.5,5 L1\.5,8\.5 Z/)

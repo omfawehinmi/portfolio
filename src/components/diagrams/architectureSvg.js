@@ -500,23 +500,45 @@ export function dDatabase(D, dbId, inst=""){
   if(!model) return '';
   const isTile=String(inst||'').includes('tile')||inst==='t'||inst==='tile';
   // Tile: compact thumbnail (original card size). Popup: schema-column layout, denser nodes.
-  const scale=isTile?0.72:1;
-  const headH=isTile?Math.round(34*scale):20;
-  const rowH=isTile?Math.round(24*scale):13;
+  const scale=isTile?0.84:1;
+  const headH=isTile?Math.round(32*scale):20;
+  const rowH=isTile?Math.round(22*scale):13;
   const padX=isTile?Math.round(10*scale):6;
   const nameSz=isTile?Math.max(9,10.5*scale):7.6;
   const typeSz=isTile?Math.max(8,9.2*scale):6.6;
   const schemaSz=isTile?Math.max(7.5,8.5*scale):6.2;
-  const cardW=isTile?Math.round(200*scale):152;
-  const gapX=12, gapY=isTile?10:8;
+  const cardW=isTile?178:152;
+  const gapX=isTile?26:12, gapY=isTile?10:8;
   let laid=model.tables;
   let schemaLabels=[]; // [{schema,x,y}]
   if(isTile){
-    // Compact Style-A style strip for the card thumbnail - first ~5 tables only
-    const preview=model.tables.slice(0,5);
+    // Style-A ERD strip for the collapsed Databases card (5 connected tables with PK/FK edges)
+    let preview=model.tables.slice(0,5);
+    const firstIds=new Set(preview.map((t)=>t.id));
+    const hasEdge=(model.edges||[]).some((e)=>firstIds.has(e.from)&&firstIds.has(e.to));
+    if(!hasEdge&&(model.edges||[]).length){
+      const byId=Object.fromEntries(model.tables.map((t)=>[t.id,t]));
+      const deg={};
+      model.edges.forEach((e)=>{
+        if(byId[e.from]&&byId[e.to]){
+          deg[e.from]=(deg[e.from]||0)+1;
+          deg[e.to]=(deg[e.to]||0)+1;
+        }
+      });
+      const hub=Object.entries(deg).sort((a,b)=>b[1]-a[1])[0]?.[0];
+      const picked=[]; const seen=new Set();
+      const add=(tid)=>{if(tid&&byId[tid]&&!seen.has(tid)&&picked.length<5){seen.add(tid);picked.push(byId[tid]);}};
+      const nonRaw=(arr)=>[...arr.filter((tid)=>byId[tid].schema!=='RAW'),...arr.filter((tid)=>byId[tid].schema==='RAW')];
+      const inc=model.edges.filter((e)=>e.to===hub&&byId[e.from]).map((e)=>e.from);
+      const out=model.edges.filter((e)=>e.from===hub&&byId[e.to]).map((e)=>e.to);
+      nonRaw(inc).slice(0,2).forEach(add);
+      add(hub);
+      nonRaw(out).slice(0,2).forEach(add);
+      if(picked.length) preview=picked;
+    }
     laid=[];
     let x=16;
-    preview.forEach((t,i)=>{
+    preview.forEach((t)=>{
       laid.push({...t, x, y:44, w:cardW});
       x+=cardW+gapX;
     });

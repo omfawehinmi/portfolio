@@ -5,7 +5,6 @@ import {
   dAirflow,
   dTerraform,
   dDatabase,
-  dDatabaseLanes,
   dDbt,
   dGrokbot,
   dInfra,
@@ -23,9 +22,8 @@ const builders = {
   lead: (tall, inst, _variant, width) => dLead(DIAG, tall, inst, width),
   mcp: (_tall, inst) => dMcp(DIAG, inst),
   workflow: (_tall, inst, variant) => dWorkflow(DIAG, inst, variant),
-  // Per-DB Liam ERD (Style A green). Tile defaults to ledger; modal tabs pass dbId.
-  domains: (_tall, inst, dbId) =>
-    String(inst).includes('tile') ? dDatabaseLanes(DIAG, dbId || 'ledger', inst) : dDatabase(DIAG, dbId || 'ledger', inst),
+  // Per-DB Liam ERD (Style A green). Tile defaults to ledger; tabs pass dbId.
+  domains: (_tall, inst, dbId) => dDatabase(DIAG, dbId || 'ledger', inst),
   airflow: (_tall, inst) => dAirflow(DIAG, inst),
   terraform: (_tall, inst, _variant, width) => dTerraform(DIAG, inst, width),
   dbt: (_tall, inst, _variant, width) => dDbt(DIAG, inst, width),

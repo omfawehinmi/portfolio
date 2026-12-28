@@ -361,7 +361,7 @@ function ShipPathChips({ value, onChange, query = '' }) {
 function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query = '' }) {
   const variant = tile.id === 'workflow' ? ship : tile.id === 'domains' ? dbId : null
   return (
-    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--lanes' : ''}`}>
+    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}`}>
       {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} query={query} /> : null}
       {tile.id === 'mcp' ? (
         <McpMatrix query={query} />
@@ -635,7 +635,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
-const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
+const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'grokbot', 'infra', 'mcp', 'security']
 
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
