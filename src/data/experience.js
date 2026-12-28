@@ -2,7 +2,7 @@ export const work = [
   {
     side: 'left',
     title: 'Senior Data Engineer',
-    subtitle: 'NetApp',
+    subtitle: 'NetApp Inc.',
     years: 'Jan 2026 – Present',
     bullets: [
       'Engineered a SAP SuccessFactors (OData API) to Snowflake integration for a 12,000-employee workforce, with ETL pipelines, stored procedures, and scheduled migration tasks.',
