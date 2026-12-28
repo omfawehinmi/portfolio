@@ -159,6 +159,27 @@ body:has(dialog.project-dialog[open]) .bx-rail {
   display: none !important;
 }
 
+.bx-section-head {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: left;
+}
+
+.bx-section-head .section__title {
+  text-align: left;
+}
+
+.bx-section-head .section__title::after {
+  margin: 0.5rem 0 0;
+}
+
+.bx-section-head .section__subtitle {
+  display: block;
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+
 .bx-intro {
   max-width: 46rem;
   margin-inline: auto;

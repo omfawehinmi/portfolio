@@ -682,13 +682,14 @@ export default function Projects({ openId, onOpen }) {
 
   return (
     <section className="projects section" id="projects">
-      <SectionHeader title={COPY.section.title} subtitle={COPY.section.kicker} />
-
-      {/* Rail padding applies only to this shell - title stays flush above content. */}
+      {/* Rail padding applies only to this shell - title aligns cleanly with the left-aligned intro block. */}
       <div className="bx-with-rail">
         {railVisible ? <ProjectsJumpRail items={railItems} activeId={activeRail} /> : null}
 
         <div className="container bx">
+          <div className="bx-section-head">
+            <SectionHeader title={COPY.section.title} subtitle={COPY.section.kicker} />
+          </div>
           <p className="bx-intro">{COPY.section.intro}</p>
           <div className="bx-grid">
             <p className="bx-kicker bx-layer">Ontology layer</p>
