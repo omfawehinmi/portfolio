@@ -40,7 +40,7 @@ export const COPY = {
       { n: '6', label: 'Cortex Search services' },
     ],
     intro:
-      'This is the household data infrastructure I build and run: source feeds, Airflow workflows, dbt pipelines, a semantic layer, and the Snowflake warehouse those pipelines land in. OpenMetadata holds the glossary, Neo4j holds the knowledge graph, and GraphRAG reads that graph. Snowflake still has six production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. AUDIT holds add-only pipeline, security, CI/CD and app logs. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail and Google Drive feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
+      'This is the household data infrastructure I build and run: source feeds, Airflow workflows, dbt pipelines, a semantic layer, and the Snowflake warehouse those pipelines land in. OpenMetadata holds the glossary, Neo4j holds the knowledge graph, and GraphRAG reads that graph. Snowflake still has six production databases. HOUSEHOLD_LEDGER holds finance. MOONSHOTS holds the YouTube catalog for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. AGENTIC_WORKFORCE holds my AI agents and their chat history from Grokbot, Cursor and OpenAI. CONTROL holds shared procedures, queues and tests. HOUSEHOLD_HEALTH holds Epic MyChart records, loaded every Monday through SMART on FHIR R4. AUDIT holds add-only pipeline, security, CI/CD and app logs. Each database keeps its layers as schemas instead of splitting them into separate databases. Airflow runs every schedule, and Snowflake tasks are retired. Monarch, Gmail, and AWS S3 feed the ledger. Every bank account is set to send a Gmail alert for each transaction, so new charges show up early. YouTube feeds Moonshots. Grok bots and Cursor never get an open warehouse login: they connect through MCP servers that only expose semantic views, Cortex Search services and approved procedures.',
   },
   tiles: [
     {
@@ -128,19 +128,19 @@ export const COPY = {
       title: 'Source feeds into the data platform',
       svg: 'pipes',
       body:
-        'Each feed lands in its own product database, not a shared dump. Morning ingest runs once at 07:15 ET on INGEST_WH. Monarch and email load every day. YouTube loads on Mondays and then starts the sync for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. Epic MyChart loads on Mondays in the same window. Monarch comes in through EAI_MONARCH. Every bank account is set to send a Gmail alert for each transaction; those emails come in through EAI_GMAIL, get classified, and are matched to transactions by reconcile_pending. drive_poll picks up new Google Drive documents at the same minute without waking a warehouse, then doc_extract reads the text with pypdf and local Tesseract instead of Cortex OCR. Chat history from Grokbot, Cursor and OpenAI lands in AGENTIC_WORKFORCE through a daily capture and a nightly chat backup. Epic MyChart SMART on FHIR R4 records land in HOUSEHOLD_HEALTH, whose database, schemas, roles and grants are managed in Terraform. Every feed follows the same shape: extract and land, transform with dbt, then test. There is no S3 or Snowpipe path; that design was dropped.',
+        'Each feed lands in its own product database, not a shared dump. Morning ingest runs once at 07:15 ET on INGEST_WH. Monarch and email load every day. YouTube loads on Mondays and then starts the sync for Moonshots by Peter Diamandis and Market Mondays by Earn Your Leisure. Epic MyChart loads on Mondays in the same window. Monarch comes in through EAI_MONARCH. Every bank account is set to send a Gmail alert for each transaction; those emails come in through EAI_GMAIL, get classified, and are matched to transactions by reconcile_pending. Airflow transfers and polls documents in AWS S3 at the same minute without waking a warehouse, then doc_extract pulls new S3 files and reads the text with pypdf and local Tesseract instead of Cortex OCR. Chat history from Grokbot, Cursor and OpenAI lands in AGENTIC_WORKFORCE through a daily capture and a nightly chat backup. Epic MyChart SMART on FHIR R4 records land in HOUSEHOLD_HEALTH, whose database, schemas, roles and grants are managed in Terraform. Every feed follows the same shape: extract and land, transform with dbt, then test.',
     },
     {
       id: 'airflow',
       choices: [
         { t: 'Airflow instead of Snowflake tasks', d: 'Scheduling runs as Airflow DAGs instead of Snowflake tasks, which keeps warehouse time down.' },
-        { t: 'Drive polling on the load window', d: 'drive_poll runs on the 07:15 ET window, so new documents share the one INGEST_WH wake instead of starting their own.' },
+        { t: 'S3 document polling on the load window', d: 's3_poll runs on the 07:15 ET window against AWS S3, so new documents share the one INGEST_WH wake instead of starting their own.' },
       ],
       n: '4',
       title: 'Airflow: the production DAGs',
       svg: 'airflow',
       body:
-        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 22 DAG files, 19 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, drive_poll checks Google Drive. drive_poll has no Snowflake connection. It asks the Drive Changes API for everything since a saved page token, keeps PDFs and images in the watched snowflake_docs folders, and skips Google-native files. If nothing changed, it moves the token and stops, so an empty poll costs no warehouse time. If files changed, it starts doc_extract with their IDs and checksums, and moves the token only after that trigger succeeds, so a failed or missed run picks up the same changes next time. doc_extract downloads the files, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
+        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 22 DAG files, 19 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, s3_poll transfers and polls documents in AWS S3 with no Snowflake connection. It checks for new PDFs and images in the S3 bucket; if nothing changed it stops, so an empty poll costs no warehouse time. If files changed, it triggers doc_extract with their keys and checksums. doc_extract pulls the files from S3, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
     },
     {
       id: 'dbt',
@@ -170,7 +170,7 @@ export const COPY = {
           id: 'ledger',
           name: 'HOUSEHOLD_LEDGER',
           status: 'Production',
-          oneLine: 'Finance ledger from Monarch, Gmail and Google Drive Docs',
+          oneLine: 'Finance ledger from Monarch, Gmail, and AWS S3 documents',
           schemas: ['PUBLIC', 'RAW', 'CORE', 'CTRL', 'ANALYTICS', 'AI', 'STAGING', 'INTERMEDIATE'],
           detail:
             'Landing and conformed finance data. CTRL hosts MCP_HOUSEHOLD_LEDGER_GROK and MCP_HOUSEHOLD_LEDGER. ANALYTICS holds reporting grain and the 15 semantic views; Cortex Search CS_DOCUMENTS, CS_EMAIL_MESSAGES, CS_GAPS_IDEA, CS_PARSE_REVIEW sit on ledger text. Example path: DOCUMENTS_RAW → DOCUMENTS → FACT_DOCUMENT_STANDING → SV_DOCUMENT_STANDING / CS_DOCUMENTS.',
@@ -386,11 +386,11 @@ export const DIAG = {
     ],
   },
   pipes: {
-    title: 'Platform flow: Monarch, Gmail, Drive through Airflow into HOUSEHOLD_LEDGER',
+    title: 'Platform flow: Monarch, Gmail, AWS S3 through Airflow into HOUSEHOLD_LEDGER',
     layers: [
       {
         label: 'Sources',
-        nodes: [{ t: 'Monarch GraphQL' }, { t: 'Gmail · EAI_GMAIL' }, { t: 'Google Drive Docs' }],
+        nodes: [{ t: 'Monarch GraphQL' }, { t: 'Gmail · EAI_GMAIL' }, { t: 'AWS S3 Docs' }],
       },
       {
         label: 'Extract and land',
@@ -757,7 +757,7 @@ DIAG.airflow = {
     { id: 'ledger', t: 'LEDGER_WH', s: '06:00 ET dbt window', logo: 'snowflake' },
     { id: 'ingest', t: 'INGEST_WH', s: '07:15 ET load window', logo: 'snowflake' },
     { id: 'yt', t: 'YT_SYNC_WH', s: 'Mondays', logo: 'snowflake' },
-    { id: 'docs', side: 1, t: 'Google Drive documents', s: 'poll needs no warehouse' },
+    { id: 'docs', side: 1, t: 'AWS S3 documents', s: 'poll needs no warehouse' },
     { id: 'pc', side: 1, t: 'Airflow only, no warehouse', s: 'checks and backups' },
     { id: 'manual', side: 1, t: 'Manual only', s: 'no schedule' },
   ],
@@ -771,8 +771,8 @@ DIAG.airflow = {
     { id: 'moonshots_eyl_sync', lane: 'ingest', col: 1, ncol: 1, after: 'pipeline_load_window', trigger: 'window step', by: 'pipeline_load_window', runs: 'Mondays', writes: 'MOONSHOTS captions', logo: 'youtube' },
     { id: 'epic_fhir_load_manual', lane: 'ingest', col: 1, ncol: 1, after: 'pipeline_load_window', trigger: 'window step', by: 'pipeline_load_window', runs: 'Mondays', also: 'also on demand', writes: 'HOUSEHOLD_HEALTH RAW, then dbt' },
     { id: 'moonshots_yt_sync_daily', lane: 'yt', col: 2, ncol: 1, after: 'pipeline_load_window', trigger: 'parent DAG', by: 'pipeline_load_window', runs: 'Mondays', writes: 'MOONSHOTS, embeddings', logo: 'youtube' },
-    { id: 'drive_poll', lane: 'docs', col: 0, at: '07:15', trigger: 'schedule', by: 'cron 15 7 * * *', runs: 'Daily', writes: 'starts doc_extract if new', logo: 'drive' },
-    { id: 'doc_extract', lane: 'docs', col: 1, ncol: 1, after: 'drive_poll', trigger: 'parent DAG', by: 'drive_poll', runs: 'New files', writes: 'document text on INGEST_WH', logo: 'drive' },
+    { id: 's3_poll', lane: 'docs', col: 0, at: '07:15', trigger: 'schedule', by: 'cron 15 7 * * *', runs: 'Daily', writes: 'starts doc_extract if new', logo: 's3' },
+    { id: 'doc_extract', lane: 'docs', col: 1, ncol: 1, after: 's3_poll', trigger: 'parent DAG', by: 's3_poll', runs: 'New files', writes: 'document text on INGEST_WH', logo: 's3' },
     { id: 'nightly_app_backup', lane: 'pc', col: 0, at: '19:33', trigger: 'schedule', by: 'cron 33 19 * * *', runs: 'Daily', writes: 'pushes the app backups' },
     { id: 'pc_usage_check', lane: 'pc', col: 1, ncol: 1, at: '09:17', trigger: 'schedule', by: '13:17 · 17:17', runs: 'Weekdays', writes: 'emails on a threshold' },
     { id: 'platform_smoke', lane: 'manual', col: 0, trigger: 'manual', by: 'read-only connection check', runs: 'On demand', writes: 'counts only' },

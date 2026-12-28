@@ -158,7 +158,7 @@ export const projects = [
       'household-tools',
     ],
     summary: [
-      'HOUSEHOLD_LEDGER is the warehouse I operate. Monarch is the system of record for posted accounts and transactions. Gmail card alerts land early through EAI_GMAIL. Google Drive Docs land through drive_poll / doc_extract. Agents answer from semantic views and Cortex Search services catalogs instead of inventing missing figures.',
+      'HOUSEHOLD_LEDGER is the warehouse I operate. Monarch is the system of record for posted accounts and transactions. Gmail card alerts land early through EAI_GMAIL. AWS S3 documents land through Airflow / doc_extract. Agents answer from semantic views and Cortex Search services catalogs instead of inventing missing figures.',
       'AGENT_HOUSEHOLD_FINANCE and AGENT_LEDGER_OPS sit on top. Cursor uses MCP_HOUSEHOLD_LEDGER (write). Grok finance bots use MCP_HOUSEHOLD_LEDGER_GROK (read-only). Same account, split catalogs.',
     ],
     points: [
@@ -192,16 +192,16 @@ export const projects = [
     icon: 'uil-file-alt',
     title: 'Document stage embedding',
     outcome:
-      'PDFs and Drive files land on DOCUMENTS_STAGE; proc_document_extract pulls dues and rates; CS_DOCUMENTS makes them searchable.',
+      'PDFs and S3 files land on DOCUMENTS_STAGE; proc_document_extract pulls dues and rates; CS_DOCUMENTS makes them searchable.',
     modalTitle: 'Documents: DOCUMENTS_STAGE → CORE → CS_DOCUMENTS',
     summary: [
-      'Loan contracts, statements, and rate letters do not live cleanly in Monarch. drive_poll spots new files; doc_extract downloads them and runs pypdf then local Tesseract (no Cortex OCR); proc_document_extract writes dues and rates into CORE.',
+      'Loan contracts, statements, and rate letters do not live cleanly in Monarch. Airflow syncs and polls new files in AWS S3; doc_extract pulls them and runs pypdf then local Tesseract (no Cortex OCR); proc_document_extract writes dues and rates into CORE.',
       'CS_DOCUMENTS and SV_DOCUMENT_STANDING let the agent cite a standing document instead of inventing a rate.',
     ],
     points: [
       'DOCUMENTS_STAGE / DOCUMENTS_DOWNLOAD_STAGE are the file system of record inside the account.',
       'Extracted fields feed SV_DOCUMENT_STANDING and SV_LIABILITIES_DUES.',
-      'Intake is Airflow drive_poll → doc_extract → Snowflake stages, not object storage pipes.',
+      'Intake is Airflow S3 transfer & poll → doc_extract → Snowflake stages.',
     ],
   },
   {
@@ -300,7 +300,7 @@ export const highlights = [
     projectId: 'private-platform',
     icon: 'uil-chart-line',
     label: 'Household Snowflake Data Architecture and MCP',
-    detail: 'Monarch, Gmail, Drive → Snowflake; MCP_HOUSEHOLD_LEDGER write / _GROK read on semantic views and Cortex Search services.',
+    detail: 'Monarch, Gmail, AWS S3 → Snowflake; MCP_HOUSEHOLD_LEDGER write / _GROK read on semantic views and Cortex Search services.',
   },
   {
     projectId: 'semantic-hr',
