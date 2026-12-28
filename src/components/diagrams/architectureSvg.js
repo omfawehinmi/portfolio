@@ -747,17 +747,15 @@ export function dDbt(D, inst="", width=0){
 export function dTerraform(D, inst="", width=0){
   begin(true,inst);setDensity(1);ID='tf'+inst;const F=D.terraform;let o='',a='';
   const narrow=(typeof window!=='undefined'&&window.innerWidth<560)||(width>0&&width<380);
-  const big=!narrow&&(inst==='open'||(width>0&&width<920));
-  const pad=10,gx=22,cw=narrow?330:big?200:156,half=cw*3+gx*2;const W=narrow?350:big?pad*2+half:pad*2+half*2+36;
+  const pad=10,gx=26,cw=narrow?330:236,half=cw*3+gx*2;const W=narrow?350:pad*2+half;
   let y=6;
   const row=(items,title,x0,y0,dash)=>{let yy=y0;o+=lab(x0,yy+5,title);yy+=14;const h=narrow?0:Math.max(...items.map((c)=>lcard(0,0,cw,c).h));
     items.forEach((c,k)=>{const cx=narrow?x0:x0+k*(cw+gx);const r=lcard(cx,yy,cw,{...c,logo:k===0&&!dash?'terraform':c.logo},{h,dash});o+=r.g;
       if(!narrow&&k>0&&!dash)a+=arrow(`M${cx-gx+3},${yy+h/2} H${cx-3}`,'c');
       if(narrow){if(k<items.length-1&&!dash)a+=arrow(`M${W/2},${yy+r.h} V${yy+r.h+8}`,'c');yy+=r.h+10}});
-    return narrow?yy+6:yy+h+16};
-  if(narrow||big){y=row(F.apply,'Plan to apply',pad,y,false);y=row(F.recover,'How it comes back',pad,y,true)}
-  else{const xR=pad+half+36;const e1=row(F.apply,'Plan to apply',pad,y,false);const e2=row(F.recover,'How it comes back',xR,y,true);
-    o+=`<line x1="${pad+half+18}" y1="${y}" x2="${pad+half+18}" y2="${Math.max(e1,e2)-16}" stroke="${LIAM.border}" stroke-dasharray="3 3"/>`;y=Math.max(e1,e2)}
+    return narrow?yy+6:yy+h+18};
+  y=row(F.apply,'Plan to apply',pad,y,false);
+  y=row(F.recover,'How it comes back',pad,y,true);
   return svg(W,y-8,F.title,a+o)};
 
 export function dRearch(inst=""){
