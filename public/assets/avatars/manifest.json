@@ -1,0 +1,87 @@
+{
+  "amina": {
+    "name": "Amina",
+    "title": "Household Admin",
+    "file": "assets/avatars/amina.png"
+  },
+  "art": {
+    "name": "Art",
+    "title": "Growth Desk",
+    "file": "assets/avatars/art.png"
+  },
+  "courtland": {
+    "name": "Courtland",
+    "title": "DevOps & Security",
+    "file": "assets/avatars/courtland.png"
+  },
+  "cynthia": {
+    "name": "Cynthia",
+    "title": "Moonshot & Architecture Advisory",
+    "file": "assets/avatars/cynthia.png"
+  },
+  "dami": {
+    "name": "Dami",
+    "title": "Lab Chief of Staff",
+    "file": "assets/avatars/dami.png"
+  },
+  "elias": {
+    "name": "Elias",
+    "title": "Migration Support · Controls Perception Desk",
+    "file": "assets/avatars/elias.png"
+  },
+  "eta": {
+    "name": "Eta",
+    "title": "Household COO",
+    "file": "assets/avatars/eta.png"
+  },
+  "ibrahim": {
+    "name": "Ibrahim",
+    "title": "Platform Desk",
+    "file": "assets/avatars/ibrahim.png"
+  },
+  "ismael": {
+    "name": "Ismael",
+    "title": "Migration Support · Soft Robotics",
+    "file": "assets/avatars/ismael.png"
+  },
+  "koirede": {
+    "name": "Koirede",
+    "title": "Newsroom",
+    "file": "assets/avatars/koirede.png"
+  },
+  "laila": {
+    "name": "Laila",
+    "title": "Global Sourcing Lead",
+    "file": "assets/avatars/laila.png"
+  },
+  "lilian": {
+    "name": "Lilian",
+    "title": "Design Desk",
+    "file": "assets/avatars/lilian.png"
+  },
+  "maryam": {
+    "name": "Maryam",
+    "title": "Funding Desk",
+    "file": "assets/avatars/maryam.png"
+  },
+  "ola": {
+    "name": "Ola",
+    "title": "Robotics Desk",
+    "file": "assets/avatars/ola.png"
+  },
+  "richard": {
+    "name": "Richard",
+    "title": "Brand Desk",
+    "file": "assets/avatars/richard.png"
+  },
+  "stephen": {
+    "name": "Stephen",
+    "title": "Household CFO",
+    "file": "assets/avatars/stephen.png"
+  },
+  "zainab": {
+    "name": "Zainab",
+    "title": "Comms",
+    "file": "assets/avatars/zainab.png"
+  }
+}
