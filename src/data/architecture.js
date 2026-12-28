@@ -57,14 +57,17 @@ export const COPY = {
       n: '12',
       title: 'Knowledge Graph',
       stats: [
-        { n: '30', label: 'classes' },
-        { n: '23', label: 'predicates' },
-        { n: '6', label: 'source databases' },
+        { n: '2,419,113', label: 'Snowflake nodes (V_GRAPH_NODE)' },
+        { n: '2,078,468', label: 'Snowflake edges (V_GRAPH_EDGE)' },
+        { n: '~89K / ~97K', label: 'local Neo4j Slice 1B sample' },
+        { n: '30 / 23', label: 'classes / predicates (6 DBs)' },
+        { n: '7', label: 'bridge keys' },
+        { n: '1', label: 'cross-DB bridge (tested_in_pipeline)' },
       ],
       lead:
-        'This card shows a hub and spoke graph. The six production databases keep their own domain tables. The Control ontology schema is the semantic hub for 30 classes and 23 predicates, and those triples project into a local Neo4j graph that GraphRAG reads.',
+        'CONTROL.ONTOLOGY in Snowflake is the semantic hub across 6 production databases: 30 classes, 23 predicates, 7 bridge keys, and 1 cross-DB bridge predicate (tested_in_pipeline). Live Snowflake views project 2,419,113 nodes (V_GRAPH_NODE) and 2,078,468 edges/triples (V_GRAPH_EDGE) into both Neo4j 5.26 (local Slice 1B sample ~89K nodes / ~97K edges) and a Dockerized Oxigraph SPARQL 1.1 sidecar.',
       body:
-        'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a domain pill to show only that database section. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
+        'HOUSEHOLD_LEDGER (12 classes / 9 predicates), MOONSHOTS (6 / 5), AGENTIC_WORKFORCE (5 / 4), HOUSEHOLD_HEALTH (5 planned / 4), CONTROL (1), and AUDIT (1) keep their domain tables while CONTROL.ONTOLOGY holds the class list, predicate list, source objects, and 7 bridge keys. V_GRAPH_NODE (2,419,113 nodes) and V_GRAPH_EDGE (2,078,468 edges/triples) project into two targets: Neo4j 5.26 for Cypher and GraphRAG (currently loaded with the local Slice 1B sample of ~89K nodes and ~97K edges) and a Dockerized Oxigraph SPARQL 1.1 sidecar being built in household-platform. Coverage gaps are tracked explicitly: all 5 HOUSEHOLD_HEALTH classes are typed empty placeholder branches until dbt health_build lands, and LedgerEmail currently has 0 predicates. Select any database pill to filter the graph, select any class to inspect its edges, or run a SPARQL 1.1 query against the local Oxigraph sidecar below.',
     },
     {
       id: 'graphragazure',

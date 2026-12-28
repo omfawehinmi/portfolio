@@ -757,10 +757,9 @@ export default function Projects({ openId, onOpen }) {
               />
             ))}
             <div className="bx-layer-head">
-              <span className="bx-layer-rule" aria-hidden="true" />
-              <h3>Data Infrastructure</h3>
+              <p className="bx-kicker">Pipelines, warehouse &amp; operations</p>
               <p className="bx-layer-copy">
-                Workflows, pipelines, and the semantic layer that the ontology sits on. Snowflake holds the warehouse. Cortex Search and MCP stay in the stack.
+                Source feeds, CI/CD ship paths, Airflow DAGs, dbt layers, Terraform, database ERDs, MCP servers, and access controls.
               </p>
             </div>
             {restTiles.map((tile) => (

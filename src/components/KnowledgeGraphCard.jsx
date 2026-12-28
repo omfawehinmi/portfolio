@@ -3,22 +3,26 @@ import {
   CLASS_SOURCE_DATABASE,
   ONTOLOGY_CLASSES,
   ONTOLOGY_CLUSTERS,
+  ONTOLOGY_COVERAGE_GAPS,
+  ONTOLOGY_DATABASE_SHAPE,
   ONTOLOGY_PREDICATES,
+  ONTOLOGY_PROJECTION_METRICS,
   PREDICATE_SOURCE_DATABASE,
+  SPARQL_SAMPLE_QUERIES,
 } from '../data/ontologyLive.js'
 import { classRole, classSubtitle, KG_CLASS_MARKS, KG_CLUSTER_MARKS, KG_TONES } from '../data/kgClassMarks.js'
 import LiamNodePop from './diagrams/LiamNodePop.jsx'
 import { badgeSize, LIAM, PLATFORM } from './diagrams/architectureSvg.js'
 import { matchesQuery } from './CardSearch.jsx'
 
-const SPOKES = [
-  { name: 'HOUSEHOLD_LEDGER', cluster: 'ledger' },
-  { name: 'MOONSHOTS', cluster: 'moonshots' },
-  { name: 'AGENTIC_WORKFORCE', cluster: 'workforce' },
-  { name: 'CONTROL', cluster: 'control' },
-  { name: 'HOUSEHOLD_HEALTH', cluster: 'health' },
-  { name: 'AUDIT', cluster: 'audit' },
-]
+// Six Snowflake spokes: HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, HOUSEHOLD_HEALTH, CONTROL, AUDIT.
+const SPOKES = ONTOLOGY_DATABASE_SHAPE
+
+function spokeShapeLabel(spoke) {
+  if (spoke.status === 'planned') return `${spoke.classes} planned / ${spoke.predicates}p`
+  if (spoke.predicates > 0) return `${spoke.classes}c / ${spoke.predicates}p`
+  return `${spoke.classes}c`
+}
 
 const KEY_PREDICATES = new Set(['posted_to', 'has_video', 'authored', 'patient_has_encounter', 'tested_in_pipeline'])
 
@@ -177,6 +181,223 @@ function ClassBadge({ x, y, w, h, mark }) {
   )
 }
 
+function formatSparqlValue(cell) {
+  if (!cell || cell.value == null) return ''
+  const raw = String(cell.value)
+  return raw.replace(/^https?:\/\/ontology\.fawehinmi\.io\//, 'ont:')
+}
+
+function SparqlQueryPanel() {
+  const defaultEndpoint = ONTOLOGY_PROJECTION_METRICS.oxigraph.defaultEndpoint
+  const [endpoint, setEndpoint] = useState(defaultEndpoint)
+  const [sampleId, setSampleId] = useState(SPARQL_SAMPLE_QUERIES[0].id)
+  const [sparql, setSparql] = useState(SPARQL_SAMPLE_QUERIES[0].sparql)
+  const [status, setStatus] = useState('idle') // 'idle' | 'running' | 'live' | 'offline' | 'error'
+  const [result, setResult] = useState(null)
+  const [message, setMessage] = useState('')
+
+  const activeSample = SPARQL_SAMPLE_QUERIES.find((item) => item.id === sampleId) || SPARQL_SAMPLE_QUERIES[0]
+
+  const selectSample = (sample) => {
+    setSampleId(sample.id)
+    setSparql(sample.sparql)
+    if (status === 'live' || status === 'error') {
+      setStatus('idle')
+      setResult(null)
+      setMessage('')
+    }
+  }
+
+  const runQuery = async () => {
+    const trimmedUrl = endpoint.trim()
+    const trimmedQuery = sparql.trim()
+    if (!trimmedUrl || !trimmedQuery) return
+    setStatus('running')
+    setMessage('')
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null
+    const timer = controller ? setTimeout(() => controller.abort(), 6000) : null
+    try {
+      const response = await fetch(trimmedUrl, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/sparql-query',
+          Accept: 'application/sparql-results+json',
+        },
+        body: trimmedQuery,
+        signal: controller?.signal,
+      })
+      if (!response.ok) {
+        const text = await response.text().catch(() => '')
+        setStatus('error')
+        setResult(null)
+        setMessage(`Endpoint returned HTTP ${response.status}${text ? ` · ${text.slice(0, 120)}` : ''}`)
+        return
+      }
+      const data = await response.json()
+      if (typeof data.boolean === 'boolean') {
+        setResult({ cols: ['result'], rows: [[String(data.boolean)]] })
+      } else {
+        const cols = data.head?.vars || []
+        const bindings = data.results?.bindings || []
+        const rows = bindings.slice(0, 25).map((row) => cols.map((col) => formatSparqlValue(row[col])))
+        setResult({ cols, rows, total: bindings.length })
+      }
+      setStatus('live')
+    } catch {
+      setStatus('offline')
+      setResult(null)
+      setMessage(
+        `Local Oxigraph container not reachable at ${trimmedUrl}. Start the Dockerized Oxigraph SPARQL 1.1 sidecar from household-platform or point the endpoint URL to a running instance.`,
+      )
+    } finally {
+      if (timer) clearTimeout(timer)
+    }
+  }
+
+  const statusLabel =
+    status === 'live'
+      ? 'Live Oxigraph'
+      : status === 'running'
+        ? 'Running…'
+        : status === 'offline'
+          ? 'Oxigraph offline'
+          : status === 'error'
+            ? 'Query error'
+            : 'Local sidecar'
+
+  return (
+    <section
+      className="bx-sparql"
+      aria-label="SPARQL 1.1 query panel"
+      onClick={(event) => event.stopPropagation()}
+    >
+      <div className="bx-sparql__head">
+        <div className="bx-sparql__title">
+          <span className="bx-sparql__badge" style={{ background: PLATFORM.oxigraph.bg, borderColor: PLATFORM.oxigraph.stroke }} aria-hidden="true">
+            <img className="bx-kg-logo" src={PLATFORM.oxigraph.src} alt="" />
+          </span>
+          <div>
+            <strong>SPARQL 1.1 query panel · Oxigraph sidecar</strong>
+            <span>Runs directly against your local Dockerized Oxigraph endpoint with graceful offline fallback.</span>
+          </div>
+        </div>
+        <span className={`bx-sparql__status bx-sparql__status--${status}`}>{statusLabel}</span>
+      </div>
+
+      <div className="bx-sparql__controls">
+        <label className="bx-sparql__endpoint">
+          <span>Endpoint</span>
+          <input
+            type="url"
+            value={endpoint}
+            onChange={(event) => setEndpoint(event.target.value)}
+            placeholder={defaultEndpoint}
+            aria-label="Oxigraph SPARQL 1.1 endpoint URL"
+          />
+        </label>
+        <div className="bx-sparql__samples" role="group" aria-label="Sample SPARQL queries">
+          {SPARQL_SAMPLE_QUERIES.map((sample) => (
+            <button
+              key={sample.id}
+              type="button"
+              className={`bx-sparql__chip${sampleId === sample.id ? ' is-active' : ''}`}
+              onClick={() => selectSample(sample)}
+              title={sample.description}
+            >
+              {sample.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="bx-sparql__editor">
+        <textarea
+          rows={7}
+          value={sparql}
+          onChange={(event) => setSparql(event.target.value)}
+          spellCheck={false}
+          aria-label="SPARQL 1.1 query"
+        />
+        <div className="bx-sparql__actions">
+          <span className="bx-sparql__hint">{activeSample.description}</span>
+          <button
+            type="button"
+            className="bx-sparql__run"
+            onClick={runQuery}
+            disabled={status === 'running'}
+          >
+            {status === 'running' ? 'Running…' : 'Run SPARQL'}
+          </button>
+        </div>
+      </div>
+
+      {status === 'live' && result ? (
+        <div className="bx-sparql__out" aria-live="polite">
+          <p className="bx-sparql__meta">
+            Returned {result.total ?? result.rows.length} row{(result.total ?? result.rows.length) === 1 ? '' : 's'}
+            {result.total > result.rows.length ? ` (showing first ${result.rows.length})` : ''}.
+          </p>
+          {result.cols.length ? (
+            <div className="bx-sparql__tablewrap">
+              <table className="bx-sparql__table">
+                <thead>
+                  <tr>
+                    {result.cols.map((col) => (
+                      <th key={col}>?{col}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {result.rows.length ? (
+                    result.rows.map((row, idx) => (
+                      <tr key={idx}>
+                        {row.map((cell, ci) => (
+                          <td key={ci}>{cell || '—'}</td>
+                        ))}
+                      </tr>
+                    ))
+                  ) : (
+                    <tr>
+                      <td colSpan={result.cols.length}>0 rows returned.</td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          ) : null}
+        </div>
+      ) : (
+        <div className={`bx-sparql__fallback${status === 'offline' || status === 'error' ? ' is-alert' : ''}`} aria-live="polite">
+          <p>
+            {message ||
+              `Ready for local Oxigraph at ${defaultEndpoint}. When offline on the public site, the preview below shows the expected result shape for "${activeSample.label}".`}
+          </p>
+          <div className="bx-sparql__tablewrap">
+            <table className="bx-sparql__table bx-sparql__table--preview">
+              <thead>
+                <tr>
+                  {activeSample.previewCols.map((col) => (
+                    <th key={col}>?{col}</th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {activeSample.previewRows.map((row, idx) => (
+                  <tr key={idx}>
+                    {row.map((cell, ci) => (
+                      <td key={ci}>{cell}</td>
+                    ))}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function KnowledgeGraphCard({ query = '' }) {
   const hostRef = useRef(null)
   const [width, setWidth] = useState(1040)
@@ -238,7 +459,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
         onMouseLeave={() => setActiveId(lockedId)}
       >
         <figure className="bx-kg-hub">
-          <figcaption>Snowflake hub and spoke</figcaption>
+          <figcaption>Snowflake hub and dual projection</figcaption>
           <div className="bx-kg-spokes" role="tablist" aria-label="Ontology domains">
             {SPOKES.map((spoke) => {
               const selected = domain === spoke.cluster
@@ -250,6 +471,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   type="button"
                   role="tab"
                   aria-selected={selected}
+                  title={`${spoke.name} · ${spokeShapeLabel(spoke)}`}
                   className={selected ? 'is-selected' : domain ? 'is-dim' : ''}
                   style={{ borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' }}
                   onClick={(event) => {
@@ -263,6 +485,7 @@ export default function KnowledgeGraphCard({ query = '' }) {
                   }}
                 >
                   <span className="bx-kg-spoke__label">{spoke.name}</span>
+                  <span className="bx-kg-spoke__shape">{spokeShapeLabel(spoke)}</span>
                   <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
                     <img className="bx-kg-logo" src={mark.src} alt="" />
                   </span>
@@ -287,13 +510,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
             className="bx-kg-hubcore bx-kg-liamnode nd"
             tabIndex={0}
             role="button"
-            data-note-title="Control ontology schema"
-            data-note-text="The Control ontology schema in Snowflake is the semantic hub. It holds the class list, the predicate list, the source objects, and the bridge keys."
+            data-note-title="CONTROL.ONTOLOGY semantic hub"
+            data-note-text="CONTROL.ONTOLOGY in Snowflake holds 30 classes, 23 predicates, 7 bridge keys, and 1 cross-DB bridge predicate (tested_in_pipeline). Live Snowflake views project 2,419,113 nodes and 2,078,468 edges into both Neo4j 5.26 and Oxigraph."
           >
-            <span className="bx-kg-liamnode__head">Snowflake · CONTROL</span>
+            <span className="bx-kg-liamnode__head">Snowflake · CONTROL.ONTOLOGY</span>
             <span className="bx-kg-liamnode__body">
-              <strong>Control ontology schema</strong>
-              <span>Class list, predicate list, source objects, and bridge keys.</span>
+              <strong>Control ontology schema · 30 classes · 23 predicates · 7 bridge keys</strong>
+              <span>6 production databases, 1 cross-DB bridge (tested_in_pipeline), projecting dual targets below.</span>
             </span>
             <span
               className="bx-kg-liamnode__plat"
@@ -309,13 +532,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
               className="bx-kg-liamnode nd"
               tabIndex={0}
               role="button"
-              data-note-title="Graph node and edge views"
-              data-note-text="Snowflake views project domain tables from all six databases into ontology node and edge shapes."
+              data-note-title="Snowflake live projection views"
+              data-note-text="V_GRAPH_NODE projects 2,419,113 live nodes and V_GRAPH_EDGE projects 2,078,468 live edges/triples across all populated Snowflake domains."
             >
-              <span className="bx-kg-liamnode__head">Snowflake · Views</span>
+              <span className="bx-kg-liamnode__head">Snowflake · V_GRAPH_NODE / V_GRAPH_EDGE</span>
               <span className="bx-kg-liamnode__body">
-                <strong>Graph node and edge views</strong>
-                <span>Domain tables projected to ontology shapes.</span>
+                <strong>2,419,113 nodes · 2,078,468 edges</strong>
+                <span>Full live Snowflake projection views feeding both graph engines.</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
@@ -329,33 +552,13 @@ export default function KnowledgeGraphCard({ query = '' }) {
               className="bx-kg-liamnode nd"
               tabIndex={0}
               role="button"
-              data-note-title="Neo4j node and edge views"
-              data-note-text="Snowflake export views align directly with the Neo4j property graph labels and predicates."
+              data-note-title="Neo4j 5.26 property graph"
+              data-note-text="Neo4j 5.26 backs Cypher traversal and GraphRAG. Local Slice 1B sample holds ~89K nodes and ~97K edges, distinct from the full 2.4M-node Snowflake projection."
             >
-              <span className="bx-kg-liamnode__head">Snowflake · Export</span>
+              <span className="bx-kg-liamnode__head">Neo4j 5.26 · Cypher / GraphRAG</span>
               <span className="bx-kg-liamnode__body">
-                <strong>Neo4j node and edge views</strong>
-                <span>Aligned to property-graph labels and edges.</span>
-              </span>
-              <span
-                className="bx-kg-liamnode__plat"
-                style={{ background: PLATFORM.snowflake.bg, borderColor: PLATFORM.snowflake.stroke }}
-                aria-hidden="true"
-              >
-                <img className="bx-kg-logo" src={PLATFORM.snowflake.src} alt="" />
-              </span>
-            </div>
-            <div
-              className="bx-kg-liamnode nd"
-              tabIndex={0}
-              role="button"
-              data-note-title="Local Neo4j graph"
-              data-note-text="Local Neo4j stores the projected property graph with 30 classes and 23 predicates for GraphRAG."
-            >
-              <span className="bx-kg-liamnode__head">Neo4j · Graph</span>
-              <span className="bx-kg-liamnode__body">
-                <strong>Local Neo4j, 30 classes and 23 predicates</strong>
-                <span>Property graph store backing GraphRAG.</span>
+                <strong>Property graph · Slice 1B sample (~89K / ~97K)</strong>
+                <span>Cypher traversal &amp; GraphRAG target (local Slice 1B subset).</span>
               </span>
               <span
                 className="bx-kg-liamnode__plat"
@@ -363,6 +566,26 @@ export default function KnowledgeGraphCard({ query = '' }) {
                 aria-hidden="true"
               >
                 <img className="bx-kg-logo" src={PLATFORM.neo4j.src} alt="" />
+              </span>
+            </div>
+            <div
+              className="bx-kg-liamnode nd"
+              tabIndex={0}
+              role="button"
+              data-note-title="Oxigraph SPARQL 1.1 sidecar"
+              data-note-text="Dockerized Oxigraph RDF triple store being built in household-platform for standards-based SPARQL 1.1 queries over CONTROL.ONTOLOGY triples."
+            >
+              <span className="bx-kg-liamnode__head">Oxigraph · SPARQL 1.1 sidecar</span>
+              <span className="bx-kg-liamnode__body">
+                <strong>Dockerized RDF triple store</strong>
+                <span>SPARQL 1.1 projection (in progress in household-platform).</span>
+              </span>
+              <span
+                className="bx-kg-liamnode__plat"
+                style={{ background: PLATFORM.oxigraph.bg, borderColor: PLATFORM.oxigraph.stroke }}
+                aria-hidden="true"
+              >
+                <img className="bx-kg-logo" src={PLATFORM.oxigraph.src} alt="" />
               </span>
             </div>
           </div>
@@ -535,6 +758,17 @@ export default function KnowledgeGraphCard({ query = '' }) {
             )}
           </div>
         ) : null}
+
+        <aside className="bx-kg-gaps" aria-label="Ontology coverage gaps">
+          <strong>Coverage gaps</strong>
+          <ul>
+            {ONTOLOGY_COVERAGE_GAPS.map((gap) => (
+              <li key={gap}>{gap}</li>
+            ))}
+          </ul>
+        </aside>
+
+        <SparqlQueryPanel />
 
         <div className="bx-card-links">
           <a className="bx-moretoggle" href="#project-graphragazure" onClick={(event) => event.stopPropagation()}>

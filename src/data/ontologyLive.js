@@ -8,10 +8,113 @@ export const ONTOLOGY_COUNTS = {
   predicates: 23,
   prodDatabases: 6,
   devDatabases: 7,
+  bridgeKeys: 7,
+  crossDbPredicates: 1,
   dagFiles: 22,
   semanticViews: 15,
   dbtModels: 59,
+  snowflakeNodes: 2419113,
+  snowflakeEdges: 2078468,
 }
+
+export const ONTOLOGY_PROJECTION_METRICS = {
+  snowflake: {
+    label: 'Snowflake CONTROL.ONTOLOGY (live projection)',
+    nodes: '2,419,113',
+    nodesView: 'V_GRAPH_NODE',
+    edges: '2,078,468',
+    edgesView: 'V_GRAPH_EDGE',
+  },
+  neo4jSample: {
+    label: 'Local Neo4j 5.26 (Slice 1B sample)',
+    nodes: '~89K',
+    edges: '~97K',
+    note: 'Curated local Slice 1B property-graph sample; full totals live in Snowflake V_GRAPH_NODE / V_GRAPH_EDGE.',
+  },
+  oxigraph: {
+    label: 'Oxigraph SPARQL 1.1 sidecar',
+    defaultEndpoint: 'http://localhost:7878/query',
+    note: 'Dockerized RDF triple store projected from CONTROL.ONTOLOGY (being built in household-platform).',
+  },
+}
+
+export const ONTOLOGY_DATABASE_SHAPE = [
+  { name: 'HOUSEHOLD_LEDGER', cluster: 'ledger', classes: 12, predicates: 9, status: 'live' },
+  { name: 'MOONSHOTS', cluster: 'moonshots', classes: 6, predicates: 5, status: 'live' },
+  { name: 'AGENTIC_WORKFORCE', cluster: 'workforce', classes: 5, predicates: 4, status: 'live' },
+  { name: 'HOUSEHOLD_HEALTH', cluster: 'health', classes: 5, predicates: 4, status: 'planned' },
+  { name: 'CONTROL', cluster: 'control', classes: 1, predicates: 0, status: 'live' },
+  { name: 'AUDIT', cluster: 'audit', classes: 1, predicates: 0, status: 'live' },
+]
+
+export const ONTOLOGY_COVERAGE_GAPS = [
+  'HOUSEHOLD_HEALTH: all 5 classes (HealthPatient, HealthEncounter, HealthCondition, HealthObservation, HealthCoverage) are typed empty placeholder branches until dbt health_build lands.',
+  'LedgerEmail currently has 0 declared predicates in CONTROL.ONTOLOGY.',
+]
+
+export const SPARQL_SAMPLE_QUERIES = [
+  {
+    id: 'triples',
+    label: 'Count triples',
+    description: 'Total RDF triples loaded into the local Oxigraph store.',
+    sparql: `SELECT (COUNT(*) AS ?triples)
+WHERE {
+  ?s ?p ?o .
+}`,
+    previewCols: ['triples'],
+    previewRows: [['2,078,468 (full Snowflake V_GRAPH_EDGE scale)']],
+  },
+  {
+    id: 'classes',
+    label: 'Top classes',
+    description: 'Count projected instances by rdf:type across the 30 ontology classes.',
+    sparql: `PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
+SELECT ?type (COUNT(?s) AS ?nodes)
+WHERE {
+  ?s rdf:type ?type .
+}
+GROUP BY ?type
+ORDER BY DESC(?nodes)
+LIMIT 10`,
+    previewCols: ['type', 'nodes'],
+    previewRows: [
+      ['ont:LedgerTransaction', 'HOUSEHOLD_LEDGER'],
+      ['ont:TranscriptSegment', 'MOONSHOTS'],
+      ['ont:ChatgptMessage', 'AGENTIC_WORKFORCE'],
+    ],
+  },
+  {
+    id: 'bridge',
+    label: 'Cross-DB bridge',
+    description: 'Inspect the cross-database tested_in_pipeline bridge from CONTROL to AUDIT.',
+    sparql: `PREFIX ont: <https://ontology.fawehinmi.io/>
+SELECT ?testResult ?pipelineEvent
+WHERE {
+  ?testResult ont:tested_in_pipeline ?pipelineEvent .
+}
+LIMIT 10`,
+    previewCols: ['testResult', 'pipelineEvent'],
+    previewRows: [['ont:ControlTestResult/*', 'ont:AuditPipelineEvent/*']],
+  },
+  {
+    id: 'predicates',
+    label: 'Predicate counts',
+    description: 'Distribution of the 23 declared predicates in the loaded graph.',
+    sparql: `SELECT ?predicate (COUNT(*) AS ?edges)
+WHERE {
+  ?s ?predicate ?o .
+}
+GROUP BY ?predicate
+ORDER BY DESC(?edges)
+LIMIT 12`,
+    previewCols: ['predicate', 'edges'],
+    previewRows: [
+      ['ont:posted_to', 'HOUSEHOLD_LEDGER'],
+      ['ont:has_segment', 'MOONSHOTS'],
+      ['ont:conversation_has_message', 'AGENTIC_WORKFORCE'],
+    ],
+  },
+]
 
 export const ONTOLOGY_CLASSES = [
   { id: 'LedgerInstitution', label: 'Institution', cluster: 'ledger' },
