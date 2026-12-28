@@ -266,7 +266,7 @@ export function dGrokbot(D, inst=""){
   G.people.forEach((p,k)=>{const from=ppl.cards[k];(p.to||[]).forEach((t,m)=>{const to=srv.cards[t];const tx=to.mx+((p.to.length>1?(m?-14:14):0))+(t===0?(k-1)*12:0);
     a+=arrow(`M${from.mx},${ppl.bottom+3} C${from.mx},${ppl.bottom+18} ${tx},${srv.top-16} ${tx},${srv.top-3}`,'c')})});
   const mi=G.people.findIndex((p)=>p.go),ei=G.people.findIndex((p)=>p.t==='Eta');
-  if(mi>0&&ei>=0){const m=ppl.cards[mi],e=ppl.cards[ei];a+=arrow(`M${m.mx-22},${m.y+21} H${e.mx+25}`,'w')}
+  if(mi>0&&ei>=0){const m=ppl.cards[mi],e=ppl.cards[ei];a+=arrow(`M${m.mx-25},${m.y+24} H${e.mx+28}`,'w')}
   const fam=row(srv.bottom+18,'What each server offers',G.families);
   srv.cards.forEach((c,k)=>a+=arrow(`M${c.mx},${srv.bottom+3} V${fam.top+11}`,'c'));
   const cx=row(fam.bottom+18,'Cortex in SQL',[G.cortex]);
@@ -697,16 +697,40 @@ const FIGS={
   Cynthia:()=>`<path d="M8.6,12 C7.4,24 9,25 11.2,24.6 L20.8,24.6 C23,25 24.6,24 23.4,12 Z" fill="#6b3f2a"/>`+bust('#fdb022',SKIN2)+`<path d="M9.4,12.4 C8.6,4.2 23.4,4.2 22.6,12.4 C20.4,7.4 13.2,7 9.4,12.4 Z" fill="#6b3f2a"/>`+eyes()+`<circle cx="9.7" cy="14.6" r="0.9" fill="${LIAM.green}"/><circle cx="22.3" cy="14.6" r="0.9" fill="${LIAM.green}"/>`,
 };
 const figure=(name,x,y,size)=>{const f=FIGS[name];return f?`<g pointer-events="none" transform="translate(${x},${y}) scale(${size/32})">${f()}</g>`:''};
+const avatarHref=(slug)=>`${(typeof import.meta!=='undefined'&&import.meta.env?.BASE_URL)||'/'}assets/avatars/${slug}.webp`;
 let FIGN=0;
 /** People node: a character token with a name pill and role, no card. */
 const pcard=(x,y,w,c,o={})=>{
   const tsz=9.2,ssz=8,lh=1.25,cid=`${ID}fc${FIGN++}`,dash=!!c.go;
-  const d=38,cx=x+w/2,cy=y+d/2+2;const tl=wrapW(c.t,w-6,tsz,600),sl=c.s?wrapW(c.s,w-4,ssz,400):[];
+  const d=44,cx=x+w/2,cy=y+d/2+2;const tl=wrapW(c.t,w-6,tsz,600),sl=c.s?wrapW(c.s,w-4,ssz,400):[];
   const pw=Math.min(w,meas(tl[0],tsz,600)/0.9+16);let g='',ty=y+d+8;
   g+=`<rect x="${cx-pw/2}" y="${ty}" width="${pw}" height="${tsz*lh+5}" rx="${(tsz*lh+5)/2}" fill="#fff" stroke="${dash?LIAM.conn:LIAM.green}"${dash?' stroke-dasharray="3 3"':''}/>`+T(cx,ty+(tsz*lh+5)/2,tl[0],{sz:tsz,w:600,c:INK});ty+=tsz*lh+7;
   sl.forEach((l)=>{g+=T(cx,ty+ssz*lh/2,l,{sz:ssz,c:LIAM.schema});ty+=ssz*lh});
   const h=Math.max(o.h||0,ty-y+2);
-  const tok=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/><circle cx="${cx}" cy="${cy}" r="${d/2}" fill="#fff" stroke="${LIAM.border}" filter="url(#${ID}sh)"/><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}" fill="${LIAM.soft}"/><g clip-path="url(#${cid})">${figure(c.t,cx-(d-5)/2,cy-(d-5)/2+2,d-5)}</g>`;
+  let tok=`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="transparent"/>`;
+  if(Array.isArray(c.avatars)&&c.avatars.length){
+    const slots=[
+      {dx:-15,dy:-7,r:10.5,slug:c.avatars[2]||c.avatars[0]},
+      {dx:15,dy:-7,r:10.5,slug:c.avatars[3]||c.avatars[1]||c.avatars[0]},
+      {dx:-18,dy:5,r:11.5,slug:c.avatars[1]||c.avatars[0]},
+      {dx:18,dy:5,r:11.5,slug:c.avatars[4]||c.avatars[0]},
+      {dx:0,dy:2,r:14,slug:c.avatars[0]},
+    ];
+    slots.forEach((s,idx)=>{
+      const sx=cx+s.dx,sy=cy+s.dy,scid=`${cid}s${idx}`;
+      tok+=`<clipPath id="${scid}"><circle cx="${sx}" cy="${sy}" r="${s.r-1.2}"/></clipPath>`
+        +`<circle cx="${sx}" cy="${sy}" r="${s.r}" fill="#fff" stroke="${LIAM.border}" stroke-width="0.9" filter="url(#${ID}sh)"/>`
+        +`<image href="${avatarHref(s.slug)}" x="${sx-(s.r-1.2)}" y="${sy-(s.r-1.2)}" width="${(s.r-1.2)*2}" height="${(s.r-1.2)*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${scid})" pointer-events="none"/>`;
+    });
+  }else if(c.avatar){
+    const rIn=d/2-2.2;
+    tok+=`<circle cx="${cx}" cy="${cy}" r="${d/2}" fill="#fff" stroke="${LIAM.border}" filter="url(#${ID}sh)"/>`
+      +`<clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${rIn}"/></clipPath>`
+      +`<circle cx="${cx}" cy="${cy}" r="${rIn}" fill="#0b1d36"/>`
+      +`<image href="${avatarHref(c.avatar)}" x="${cx-rIn}" y="${cy-rIn}" width="${rIn*2}" height="${rIn*2}" preserveAspectRatio="xMidYMid slice" clip-path="url(#${cid})" pointer-events="none"/>`;
+  }else{
+    tok+=`<circle cx="${cx}" cy="${cy}" r="${d/2}" fill="#fff" stroke="${LIAM.border}" filter="url(#${ID}sh)"/><clipPath id="${cid}"><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${d/2-2.5}" fill="${LIAM.soft}"/><g clip-path="url(#${cid})">${figure(c.t,cx-(d-5)/2,cy-(d-5)/2+2,d-5)}</g>`;
+  }
   const bk=d/2*0.72,badge=c.logo&&PLATFORM[c.logo]?platformBadge(cx+bk-w+BADGE/2+4,cy+bk-BADGE/2+4,w,BADGE,c.logo):'';
   return {h,g:`<g class="nd" data-node="${esc(c.t)}" data-b="${cx-d/2-4},${y},${d+8},${h},9,6" data-shape="box">${tok}${g}${badge}</g>`}};
 
