@@ -10,9 +10,9 @@ export const ONTOLOGY_COUNTS = {
   devDatabases: 7,
   bridgeKeys: 7,
   crossDbPredicates: 1,
-  dagFiles: 22,
+  dagFiles: 25,
   semanticViews: 15,
-  dbtModels: 59,
+  dbtModels: 84,
   snowflakeNodes: 2419113,
   snowflakeEdges: 2078468,
 }

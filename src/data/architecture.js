@@ -15,7 +15,7 @@ export const COPY = {
   lead: {
     title: 'Household Data Infrastructure, Semantic Layer, and MCP',
     oneLine:
-      'OpenMetadata glossary · Neo4j graph · 15 semantic views · 6 prod Snowflake databases · 3 MCP servers · 22 Airflow DAG files · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
+      'OpenMetadata glossary · Neo4j graph · 15 semantic views · 6 prod Snowflake databases · 3 MCP servers · 25 Airflow DAG files · 6 Cortex Search services. Agents hit MCP catalogs, not an open warehouse login.',
     tags: [
       'OpenMetadata',
       'Neo4j',
@@ -34,7 +34,7 @@ export const COPY = {
     stats: [
       { n: '6', label: 'prod databases' },
       { n: '3', label: 'MCP servers' },
-      { n: '22', label: 'Airflow DAG files' },
+      { n: '25', label: 'Airflow DAG files' },
       { n: '11', label: 'warehouses' },
       { n: '15', label: 'semantic views' },
       { n: '6', label: 'Cortex Search services' },
@@ -140,7 +140,7 @@ export const COPY = {
       title: 'Airflow: the production DAGs',
       svg: 'airflow',
       body:
-        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 22 DAG files, 19 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, s3_poll transfers and polls documents in AWS S3 with no Snowflake connection. It checks for new PDFs and images in the S3 bucket; if nothing changed it stops, so an empty poll costs no warehouse time. If files changed, it triggers doc_extract with their keys and checksums. doc_extract pulls the files from S3, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
+        'Airflow runs every production schedule, and Snowflake tasks are retired. Of 25 DAG files, 19 run in production and 3 are dev twins with no schedule. Four schedules start the day. At 06:00 ET ledger_dbt_daily builds the ledger models on LEDGER_WH, then runs hr_dbt_daily and agentic_workforce_dbt_daily and waits for each, so all three share one warehouse window. At 07:15 ET pipeline_load_window wakes INGEST_WH once and runs the Gmail, Monarch and, on Mondays, Epic MyChart and Earn Your Leisure loads back to back before suspending it, then starts moonshots_yt_sync_daily on Mondays. monarch_load, ledger_email_alerts, epic_fhir_load_manual and moonshots_eyl_sync also stay as DAGs for on-demand runs. Also at 07:15 ET, s3_poll transfers and polls documents in AWS S3 with no Snowflake connection. It checks for new PDFs and images in the S3 bucket; if nothing changed it stops, so an empty poll costs no warehouse time. If files changed, it triggers doc_extract with their keys and checksums. doc_extract pulls the files from S3, reads the PDF text layer or runs Tesseract inside Airflow, and loads the text through two owner\'s-rights procedures on INGEST_WH. Two Airflow checks run without a warehouse: nightly_app_backup at 19:33 ET and pc_usage_check three times on weekdays. platform_smoke, moonshots_transcript_backfill and ledger_email_pull_poll run only by hand. Code reaches the scheduler only from a tagged release that a person pulls onto the Airflow host.',
     },
     {
       id: 'dbt',
@@ -148,7 +148,7 @@ export const COPY = {
       title: 'dbt: layers, semantic views, and what starts them',
       svg: 'dbt',
       body:
-        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds 59 models across staging, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS as the semantic layer that analysts, MCP tools, and the ontology read. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
+        'RAW holds data exactly as it landed. CORE holds clean business objects and is often written in the same step as RAW. dbt builds 84 models across staging, marts and ANALYTICS on top of CORE, and the 15 semantic views sit on ANALYTICS as the semantic layer that analysts, MCP tools, and the ontology read. Three things start a dbt run. The schedule: at 06:00 ET, ledger_dbt_daily runs dbt on LEDGER_WH, then triggers hr_dbt_daily and agentic_workforce_dbt_daily and waits for both, so everything fits in one LEDGER_WH window. GitHub: every pull request builds the project on DuckDB and in a temporary per-PR schema, and a merge to main publishes the production manifest so later pull requests only build what changed. Manual runs: dev copies target hl_dev and the *_DEV databases and never run on a schedule. The databases, schemas and warehouse dbt builds into come from Terraform, which has its own block.',
     },
     {
       id: 'terraform',
