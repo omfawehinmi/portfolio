@@ -22,12 +22,12 @@ let pdfjsPromise = null
 async function loadPdfJs() {
   if (!pdfjsPromise) {
     pdfjsPromise = Promise.all([
-      import('pdfjs-dist'),
-      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+      import('pdfjs-dist/legacy/build/pdf.min.mjs'),
+      import('pdfjs-dist/legacy/build/pdf.worker.min.mjs'),
     ])
       .then(([pdfjs, workerMod]) => {
-        if (pdfjs.GlobalWorkerOptions && workerMod?.default) {
-          pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default
+        if (workerMod?.WorkerMessageHandler) {
+          globalThis.pdfjsWorker = workerMod
         }
         return pdfjs
       })
@@ -140,7 +140,8 @@ export default function PdfViewerModal({ pdf, onClose }) {
         }
 
         if (!cancelled) setStatus('ready')
-      } catch {
+      } catch (err) {
+        console.warn('PDF.js inline render fell back to iframe:', err)
         if (!cancelled) setStatus('fallback')
       }
     })()
@@ -247,16 +248,15 @@ export default function PdfViewerModal({ pdf, onClose }) {
               src={viewerSrc}
               title={pdf.title}
             />
-          ) : (
-            <div className="pdf-modal__scroll">
-              {status === 'loading' ? (
-                <p className="pdf-modal__status" role="status">
-                  Rendering PDF…
-                </p>
-              ) : null}
-              <div ref={pagesRef} className="pdf-modal__pages" />
-            </div>
-          )}
+          ) : null}
+          <div className="pdf-modal__scroll" hidden={status === 'fallback'}>
+            {status === 'loading' ? (
+              <p className="pdf-modal__status" role="status">
+                Rendering PDF…
+              </p>
+            ) : null}
+            <div ref={pagesRef} className="pdf-modal__pages" />
+          </div>
         </div>
       </div>
     </dialog>
