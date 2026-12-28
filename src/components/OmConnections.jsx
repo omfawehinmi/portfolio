@@ -145,15 +145,11 @@ export default function OmConnections({ query = '', expanded = false }) {
                 </li>
               ))}
             </ul>
-            <ul className="bx-conn-detail__dbs">
-              {active.assets.map((line) => (
-                <li key={line}>{line}</li>
-              ))}
-            </ul>
-            <p>{active.handoff}</p>
-            <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
-              {active.hrefLabel}
-            </a>
+            {active.href && active.href !== '#project-openmetadata' ? (
+              <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
+                {active.hrefLabel}
+              </a>
+            ) : null}
           </div>
         ) : (
           <p className="bx-conn-detail">No connection matches that search.</p>
