@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Icon from './ui/Icon.jsx'
 
 function filenameFromUrl(url) {
@@ -18,9 +18,28 @@ export function titleFromPdfLink(link) {
   return file.replace(/\.pdf$/i, '').replace(/[-_]+/g, ' ')
 }
 
+let pdfjsPromise = null
+async function loadPdfJs() {
+  if (!pdfjsPromise) {
+    pdfjsPromise = Promise.all([
+      import('pdfjs-dist'),
+      import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
+    ]).then(([pdfjs, workerMod]) => {
+      if (pdfjs.GlobalWorkerOptions) {
+        pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default
+      }
+      return pdfjs
+    })
+  }
+  return pdfjsPromise
+}
+
 export default function PdfViewerModal({ pdf, onClose }) {
   const dialogRef = useRef(null)
   const openerRef = useRef(null)
+  const pagesRef = useRef(null)
+  const [status, setStatus] = useState('idle') // idle | loading | ready | fallback
+  const [pageCount, setPageCount] = useState(0)
 
   useEffect(() => {
     const dialog = dialogRef.current
@@ -47,6 +66,85 @@ export default function PdfViewerModal({ pdf, onClose }) {
     if (prev && typeof prev.focus === 'function') {
       prev.focus()
       openerRef.current = null
+    }
+  }, [pdf])
+
+  useEffect(() => {
+    if (!pdf?.url) {
+      setStatus('idle')
+      setPageCount(0)
+      return undefined
+    }
+
+    let cancelled = false
+    let docTask = null
+    setStatus('loading')
+    setPageCount(0)
+
+    const container = pagesRef.current
+    if (container) container.innerHTML = ''
+
+    ;(async () => {
+      try {
+        const pdfjs = await loadPdfJs()
+        if (cancelled) return
+        const res = await fetch(pdf.url)
+        if (!res.ok) throw new Error(`HTTP ${res.status}`)
+        const buffer = await res.arrayBuffer()
+        if (cancelled) return
+
+        docTask = pdfjs.getDocument({ data: new Uint8Array(buffer) })
+        const doc = await docTask.promise
+        if (cancelled) {
+          doc.destroy?.()
+          return
+        }
+
+        setPageCount(doc.numPages)
+        const host = pagesRef.current
+        if (!host) return
+        host.innerHTML = ''
+
+        const availableWidth = Math.max(320, Math.min(920, (host.clientWidth || 860) - 32))
+        const dpr = Math.min(window.devicePixelRatio || 1, 2)
+
+        for (let num = 1; num <= doc.numPages; num += 1) {
+          if (cancelled) break
+          const page = await doc.getPage(num)
+          if (cancelled) break
+          const baseViewport = page.getViewport({ scale: 1 })
+          const cssScale = availableWidth / baseViewport.width
+          const viewport = page.getViewport({ scale: cssScale * dpr })
+
+          const wrap = document.createElement('div')
+          wrap.className = 'pdf-modal__page'
+
+          const canvas = document.createElement('canvas')
+          canvas.className = 'pdf-modal__canvas'
+          canvas.width = Math.floor(viewport.width)
+          canvas.height = Math.floor(viewport.height)
+          canvas.style.width = `${Math.floor(baseViewport.width * cssScale)}px`
+          canvas.style.height = `${Math.floor(baseViewport.height * cssScale)}px`
+          canvas.setAttribute('aria-label', `${pdf.title} — page ${num} of ${doc.numPages}`)
+
+          const ctx = canvas.getContext('2d')
+          if (!ctx) throw new Error('2D canvas unavailable')
+          await page.render({ canvasContext: ctx, viewport }).promise
+          if (cancelled) break
+
+          wrap.appendChild(canvas)
+          host.appendChild(wrap)
+        }
+
+        if (!cancelled) setStatus('ready')
+      } catch {
+        if (!cancelled) setStatus('fallback')
+      }
+    })()
+
+    return () => {
+      cancelled = true
+      docTask?.destroy?.()
     }
   }, [pdf])
 
@@ -78,7 +176,10 @@ export default function PdfViewerModal({ pdf, onClose }) {
               <h2 id="pdf-modal-title" className="pdf-modal__title">
                 {pdf.title}
               </h2>
-              <span className="pdf-modal__file">{filename}</span>
+              <span className="pdf-modal__file">
+                {filename}
+                {pageCount > 0 ? ` · ${pageCount} ${pageCount === 1 ? 'page' : 'pages'}` : ''}
+              </span>
             </div>
           </div>
 
@@ -114,7 +215,7 @@ export default function PdfViewerModal({ pdf, onClose }) {
         </header>
 
         <div className="pdf-modal__mobile-bar" role="note">
-          <span>On mobile? Open the PDF full-screen or download it directly.</span>
+          <span>Prefer native view? Open full-screen or download directly.</span>
           <div className="pdf-modal__mobile-actions">
             <a
               href={pdf.url}
@@ -137,11 +238,22 @@ export default function PdfViewerModal({ pdf, onClose }) {
         </div>
 
         <div className="pdf-modal__body">
-          <iframe
-            className="pdf-modal__frame"
-            src={viewerSrc}
-            title={pdf.title}
-          />
+          {status === 'fallback' ? (
+            <iframe
+              className="pdf-modal__frame"
+              src={viewerSrc}
+              title={pdf.title}
+            />
+          ) : (
+            <div className="pdf-modal__scroll">
+              {status === 'loading' ? (
+                <p className="pdf-modal__status" role="status">
+                  Rendering PDF…
+                </p>
+              ) : null}
+              <div ref={pagesRef} className="pdf-modal__pages" />
+            </div>
+          )}
         </div>
       </div>
     </dialog>
