@@ -48,8 +48,12 @@ export default function About() {
           </div>
 
           <div className="about__buttons">
-            <a download="" href={publicUrl('assets/pdf/Michael-Fawehinmi-Resume.pdf')} className="button button--flex">
-              Download resume <Icon name="uil-download-alt" className="button__icon" />
+            <a
+              href={publicUrl('assets/pdf/Michael-Fawehinmi-Resume.pdf')}
+              data-pdf-title="Michael Fawehinmi — Resume"
+              className="button button--flex"
+            >
+              View resume <Icon name="uil-file-alt" className="button__icon" />
             </a>
             <a href={profile.myorglab} target="_blank" rel="noreferrer" className="button button--flex button--ghost">
               MyOrgLab <Icon name="uil-external-link-alt" className="button__icon" />

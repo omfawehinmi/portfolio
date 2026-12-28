@@ -42,15 +42,44 @@ function node(x, y, w, h, item) {
   })
 }
 
-function hubHeight(cols, rows, nodeH) {
-  return 28 + rows * nodeH + Math.max(0, rows - 1) * 10 + 12
+function hubHeight(rows, nodeH) {
+  return 54 + rows * nodeH + Math.max(0, rows - 1) * 10 + 14
 }
 
 function drawHub(x, y, w, cols, nodeH) {
+  const twoSide = cols >= 4
+  const gap = 10
+  if (twoSide) {
+    const innerPad = 14
+    const colGap = 20
+    const halfW = Math.floor((w - innerPad * 2 - colGap) / 2)
+    const nw = Math.floor((halfW - gap) / 2)
+    const rows = 2
+    const h = hubHeight(rows, nodeH)
+    let o = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12" fill="#f4fbf7" stroke="#12b76a" stroke-width="1.6" stroke-dasharray="5 4"/>`
+    o += `<text x="${x + w / 2}" y="${y + 18}" text-anchor="middle" dominant-baseline="middle" font-family="Poppins, sans-serif" font-size="12" font-weight="600" letter-spacing="0.5" fill="#0f7a4c">CENTRAL HUB · GITHUB AND SNOWFLAKE HUB</text>`
+    const leftX = x + innerPad
+    const rightX = leftX + halfW + colGap
+    const subY = y + 36
+    o += `<text x="${leftX}" y="${subY}" text-anchor="start" dominant-baseline="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#5b6472">GITHUB · SKILLS, RULES &amp; PRS</text>`
+    o += `<text x="${rightX}" y="${subY}" text-anchor="start" dominant-baseline="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="10" font-weight="600" fill="#5b6472">SNOWFLAKE · INDEX, GUARDRAILS &amp; LOGS</text>`
+    o += `<line x1="${leftX + halfW + colGap / 2}" y1="${y + 30}" x2="${leftX + halfW + colGap / 2}" y2="${y + h - 12}" stroke="#c9e9d7" stroke-width="1.2" stroke-dasharray="3 3"/>`
+    GITHUB.forEach((item, i) => {
+      const col = i % 2
+      const row = Math.floor(i / 2)
+      o += node(leftX + col * (nw + gap), y + 48 + row * (nodeH + 10), nw, nodeH, item)
+    })
+    SNOW.forEach((item, i) => {
+      const col = i % 2
+      const row = Math.floor(i / 2)
+      const sw = row === 1 ? halfW : nw
+      o += node(rightX + (row === 1 ? 0 : col * (nw + gap)), y + 48 + row * (nodeH + 10), sw, nodeH, item)
+    })
+    return { o, h, cx: x + w / 2, bottom: y + h }
+  }
   const items = [...GITHUB, ...SNOW]
   const rows = Math.ceil(items.length / cols)
-  const h = hubHeight(cols, rows, nodeH)
-  const gap = 10
+  const h = 28 + rows * nodeH + Math.max(0, rows - 1) * 10 + 12
   const inner = w - 24
   const nw = Math.floor((inner - gap * (cols - 1)) / cols)
   let o = liamPublicGroup(x, y, w, h, 'GitHub and Snowflake hub')
@@ -67,7 +96,21 @@ function drawHub(x, y, w, cols, nodeH) {
   return { o, h, cx: x + w / 2, bottom: y + h }
 }
 
-function drawSpokes(hub, runtimes, busY) {
+function drawSpokes(hub, runtimes, busY, radial = false) {
+  if (radial) {
+    const anchorY = hub.bottom + 14
+    let a = `<circle cx="${hub.cx}" cy="${anchorY}" r="5.5" fill="#12b76a" stroke="#ffffff" stroke-width="2"/>`
+    a += liamPublicLine(`M${hub.cx},${hub.bottom} V${anchorY - 5}`)
+    runtimes.forEach((item) => {
+      const dx = item.cx - hub.cx
+      const c1x = hub.cx + dx * 0.45
+      const c1y = anchorY + 12
+      const c2x = item.cx
+      const c2y = item.top - 30
+      a += liamPublicArrow(`M${hub.cx},${anchorY + 5} C${c1x},${c1y} ${c2x},${c2y} ${item.cx},${item.top - 4}`, true)
+    })
+    return a
+  }
   let a = liamPublicArrow(`M${hub.cx},${hub.bottom + 2} V${busY}`, true)
   if (runtimes.length > 1) {
     a += liamPublicLine(`M${runtimes[0].cx},${busY} H${runtimes[runtimes.length - 1].cx}`)
@@ -80,24 +123,29 @@ function drawSpokes(hub, runtimes, busY) {
 
 function wide(W) {
   const pad = 8
-  const hubW = Math.min(W - 2 * pad, 920)
+  const hubW = Math.min(W - 2 * pad, 860)
   const hubX = Math.round((W - hubW) / 2)
   const hubY = 6
-  const hub = drawHub(hubX, hubY, hubW, 4, 78)
-  const runY = hub.bottom + 52
+  const hub = drawHub(hubX, hubY, hubW, 4, 74)
+  const spokeGroupY = hub.bottom + 56
   const gap = 12
-  const rw = Math.floor((W - 2 * pad - gap * 4) / 5)
-  const rh = 86
+  const innerPad = 12
+  const rw = Math.floor((W - 2 * pad - innerPad * 2 - gap * 4) / 5)
+  const rh = 84
+  const runY = spokeGroupY + 14
+  const spokeGroupH = 14 + rh + 34
   const placed = RUNTIMES.map((item, i) => {
-    const x = pad + i * (rw + gap)
+    const x = pad + innerPad + i * (rw + gap)
     return { item, x, y: runY, w: rw, h: rh, cx: x + rw / 2, top: runY }
   })
   let o = hub.o
-  let a = drawSpokes(hub, placed, hub.bottom + 24)
+  o += `<rect x="${pad}" y="${spokeGroupY}" width="${W - 2 * pad}" height="${spokeGroupH}" rx="10" fill="none" stroke="#e2e5eb" stroke-width="1" stroke-dasharray="4 3"/>`
+  o += `<text x="${W / 2}" y="${runY + rh + 20}" text-anchor="middle" dominant-baseline="middle" font-family="Poppins, sans-serif" font-size="11.5" font-weight="500" letter-spacing="0.4" fill="#5b6472">SPOKES · 5 AGENT RUNTIMES LOADING THE SAME HUB PACK</text>`
+  let a = drawSpokes(hub, placed, hub.bottom + 28, true)
   placed.forEach((slot) => {
     o += node(slot.x, slot.y, slot.w, slot.h, slot.item)
   })
-  return liamPublicSvg(W, runY + rh + 8, ALT, a + o, 'bx-orch-diagram')
+  return liamPublicSvg(W, spokeGroupY + spokeGroupH + 8, ALT, a + o, 'bx-orch-diagram')
 }
 
 function medium(W) {

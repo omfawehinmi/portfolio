@@ -68,7 +68,7 @@ Future diagram cards must reuse the `architectureSvg.js` primitives and must not
 
 ## Opening paragraph
 
-The paragraph under Built for life, not just the office is a centered block with a readable max width. The text inside stays left-aligned. The block is not flush to the far left edge, and the text is not center-aligned.
+The Projects title, subtitle, and paragraph under Built for life, not just the office sit in a left-aligned block with a readable max width, aligned cleanly under the hero buttons and bento column left edge. The text inside stays left-aligned.
 
 ## Ontology layer
 

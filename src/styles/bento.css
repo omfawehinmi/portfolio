@@ -137,9 +137,8 @@
 /* Wide screens: rail stays expanded in the left gutter; tiles only shift when the gutter is too narrow for it. */
 @media (min-width: 1440px) {
   .bx-with-rail {
-    --bx-rail-open: 10.5rem;
-    /* 11.75rem clears the open rail plus a 1.5rem gap, net of the container's own 1rem padding. */
-    padding-left: max(var(--bx-rail-width), min(11.75rem, calc(23.5rem + 1200px - 100%)));
+    --bx-rail-open: 9.75rem;
+    padding-left: max(var(--bx-rail-width), min(10.75rem, calc(21.5rem + 1200px - 100%)));
   }
 
   .bx-rail__list,
@@ -160,9 +159,30 @@ body:has(dialog.project-dialog[open]) .bx-rail {
   display: none !important;
 }
 
+.bx-section-head {
+  width: 100%;
+  max-width: 46rem;
+  margin-inline: 0;
+  text-align: left;
+}
+
+.bx-section-head .section__title {
+  text-align: left;
+}
+
+.bx-section-head .section__title::after {
+  margin: 0.5rem 0 0;
+}
+
+.bx-section-head .section__subtitle {
+  display: block;
+  text-align: left;
+  margin-bottom: 0.75rem;
+}
+
 .bx-intro {
   max-width: 46rem;
-  margin-inline: auto;
+  margin-inline: 0;
   margin-block: 0 0.25rem;
   text-align: left;
   color: var(--text-color);
@@ -340,12 +360,12 @@ p.bx-subhead {
   max-height: min(26rem, 52vh);
 }
 
-/* Domains tile thumbnail - original compact card size (not an enlarged clip) */
+/* Domains tile ERD strip renders cleanly at full width */
 .bx-t-domains .bx-fig .bx-svg,
 .bx-t-domains .bx-fig svg.bx-arch--liam {
   width: 100%;
   height: auto;
-  max-height: min(16rem, 36vh);
+  max-height: none;
   object-fit: contain;
   object-position: left top;
 }
@@ -451,7 +471,8 @@ p.bx-subhead {
   line-height: 1.5;
 }
 
-.bx-lead {
+.bx-lead,
+.bx-tile--blue {
   border: 2px solid var(--first-color);
   background: linear-gradient(180deg, #eef9fd, var(--container-color) 70%);
 }
@@ -591,22 +612,22 @@ p.bx-subhead {
 }
 
 @media (min-width: 1024px) {
-  /* Content-sized rows: column spans only - never lock height that clips copy. */
+  /* Asymmetric bento grid: content-sized cards with no empty bottom stretch. */
   .bx-grid {
     grid-template-columns: repeat(12, minmax(0, 1fr));
     grid-auto-rows: auto;
-    grid-auto-flow: dense;
+    grid-auto-flow: row;
     align-items: start;
   }
 
   .bx-lead {
-    grid-column: span 12;
-    padding: 1.85rem 2rem;
+    grid-column: 1 / -1;
+    padding: 1.55rem 1.65rem;
     min-height: 0;
   }
 
   .bx-tile--hero {
-    padding: 1.75rem 1.9rem;
+    padding: 1.55rem 1.65rem;
   }
 
   .bx-t-workflow,
@@ -616,25 +637,22 @@ p.bx-subhead {
   }
 
   .bx-h1 {
-    font-size: 1.9rem;
+    font-size: 1.55rem;
   }
 
-  /* Wide: copy row on top, diagram full tile width below (side-by-side shrank the diagram). */
+  /* Full-width lead card: stats + summary above, horizontal 6-stage Snowflake flow at full clarity below. */
   .bx-leadbody {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
     margin-top: 0.5rem;
-    flex: 1 1 auto;
     min-height: 0;
-    align-items: start;
   }
 
-  /* Stats cards, then the description at full width, then the flow below. */
   .bx-leadtext {
     display: flex;
     flex-direction: column;
-    gap: 0.9rem;
+    gap: 0.85rem;
   }
 
   .bx-leadtext > .bx-stats {
@@ -649,28 +667,34 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  .bx-t-workflow,
-  .bx-t-pipes,
-  .bx-t-grokbot,
-  .bx-t-infra,
-  .bx-t-security,
+  /* Top ontology & foundation cards + Airflow, dbt, Terraform, Databases ERD, and MCP matrix get full rows so wide diagrams stay crystal clear. */
   .bx-t-openmetadata,
   .bx-t-knowledge,
+  .bx-t-graphragazure,
   .bx-t-orchestration,
-  .bx-t-graphragazure {
-    grid-column: span 12;
+  .bx-t-airflow,
+  .bx-t-dbt,
+  .bx-t-terraform,
+  .bx-t-domains,
+  .bx-t-mcp {
+    grid-column: 1 / -1;
+  }
+
+  /* Balanced bento pair (6 / 6): Source feeds -> Data platform + CI / CD ship path */
+  .bx-t-pipes,
+  .bx-t-workflow {
+    grid-column: span 6;
+  }
+
+  /* Classic bento block below MCP servers: Roles & cost (span 6, 2 rows left) beside Security & infra (top right) + Grokbot (bottom right). */
+  .bx-t-security,
+  .bx-t-infra,
+  .bx-t-grokbot {
+    grid-column: span 6;
   }
 
   .bx-grid > .bx-t-security:not(.is-expanded) {
     grid-row: span 2;
-  }
-
-  .bx-t-airflow,
-  .bx-t-dbt,
-  .bx-t-domains,
-  .bx-t-mcp,
-  .bx-t-terraform {
-    grid-column: span 12;
   }
 
   .bx-t-pipes .project-tile__outcome:not(.is-clamped),
@@ -694,15 +718,15 @@ p.bx-subhead {
     max-height: min(22rem, 44vh);
   }
 
-  /* Domains thumb stays original compact size even when the tile is hero */
+  /* Domains ERD strip renders cleanly at full width */
   .bx-t-domains .bx-fig svg,
   .bx-t-domains .bx-fig svg.bx-arch--liam {
-    max-height: min(16rem, 36vh);
+    max-height: none;
     object-fit: contain;
   }
 
   .bx-lead .bx-leadfig svg {
-    max-height: min(24rem, 48vh);
+    max-height: none;
   }
 
   .bx-tile .bx-fig {
@@ -722,10 +746,13 @@ p.bx-subhead {
     object-position: top center;
   }
 
-  .bx-lead .bx-leadfig svg {
-    max-height: none;
-  }
-
+  .bx-lead .bx-leadfig svg,
+  .bx-t-domains .bx-fig svg,
+  .bx-t-pipes .bx-fig svg,
+  .bx-t-workflow .bx-fig svg,
+  .bx-t-airflow .bx-fig svg,
+  .bx-t-dbt .bx-fig svg,
+  .bx-t-terraform .bx-fig svg,
   .bx-t-security .bx-fig svg,
   .bx-t-infra .bx-fig svg,
   .bx-t-grokbot .bx-fig svg {
@@ -859,7 +886,8 @@ p.bx-subhead {
 }
 
 #projects.is-flow-hidden,
-#projects.is-flow-hidden .bx-kg-arrow {
+#projects.is-flow-hidden .bx-kg-arrow,
+#projects.is-flow-hidden .bx-az-anim {
   animation-play-state: paused;
 }
 
@@ -953,11 +981,13 @@ p.bx-subhead {
   }
 
   #projects,
-  #projects .bx-kg-arrow {
+  #projects .bx-kg-arrow,
+  #projects .bx-az-anim {
     animation: none;
   }
 
-  #projects .edge-flow {
+  #projects .edge-flow,
+  #projects .bx-az-actor {
     display: none;
   }
 }
@@ -1064,86 +1094,58 @@ body:has(dialog.project-dialog[open]) .scrollup {
   }
 }
 
-/* Domains DB switcher - Liam Style A chrome (not childish pills / cyan wash) */
+/* Unified Snowflake database switcher buttons — shared with Knowledge Graph domain buttons */
 .bx-dbtabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0.25rem 0 0.9rem;
+  justify-content: flex-start;
+  gap: 0.45rem;
+  margin: 0.65rem 0 0.75rem;
   list-style: none;
   padding: 0;
 }
 
 .bx-dbtab {
-  appearance: none;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.6rem;
   border: 1px solid #e2e5eb;
-  background: #ffffff;
-  color: #1a1f2c;
+  border-left-width: 3px;
   border-radius: 8px;
-  padding: 0.55rem 0.8rem 0.5rem;
-  text-align: left;
+  background: #ffffff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
+  color: var(--title-color);
+  font-size: 12px;
+  font-family: inherit;
+  appearance: none;
   cursor: pointer;
-  min-width: 10rem;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
   transition: border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
 }
 
-.bx-dbtab strong {
-  display: block;
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.72rem;
-  font-weight: 600;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
-  color: #1a1f2c;
-}
-
-.bx-dbtab span {
-  display: block;
-  margin-top: 0.2rem;
-  font-size: 0.68rem;
+.bx-dbtab__label {
   font-weight: 500;
-  color: #6b7280;
-  letter-spacing: 0.01em;
 }
 
-.bx-dbtab.is-active {
+.bx-dbtab.is-active,
+.bx-dbtab:hover {
   border-color: #12b76a;
-  border-width: 1.5px;
-  background: #ffffff;
-  box-shadow: 0 1px 3px rgba(16, 24, 40, 0.08), inset 0 0 0 1px rgba(18, 183, 106, 0.12);
+  box-shadow: 0 2px 6px rgba(18, 183, 106, 0.16);
 }
 
-.bx-dbtab.is-active strong {
-  color: #0f7a4c;
+.bx-dbtab.is-active .bx-dbtab__label {
+  font-weight: 600;
 }
 
-.bx-dbtab:hover,
 .bx-dbtab:focus-visible {
-  border-color: #86d4ad;
-  outline: none;
-  box-shadow: 0 2px 4px rgba(16, 24, 40, 0.1);
+  border-color: #12b76a;
+  outline: 2px solid #12b76a;
+  outline-offset: 2px;
 }
 
-/* Tile thumbnail strip - same Liam language, compact */
 .bx-dbtabs--tile {
-  margin: 0.55rem 0 0.65rem;
-  gap: 0.35rem;
-}
-
-.bx-dbtabs--tile .bx-dbtab {
-  min-width: 0;
-  padding: 0.4rem 0.55rem 0.35rem;
-  flex: 1 1 auto;
-}
-
-.bx-dbtabs--tile .bx-dbtab strong {
-  font-size: 0.62rem;
-}
-
-.bx-dbtabs--tile .bx-dbtab span {
-  font-size: 0.58rem;
-  margin-top: 0.1rem;
+  margin: 0.6rem 0 0.7rem;
 }
 
 /* Schema chips inside Domains panel - Liam header-bar chips, not oval pills */
@@ -1285,6 +1287,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-grid > .bx-tile.is-expanded {
   grid-column: 1 / -1;
+  height: auto;
   cursor: default;
 }
 
@@ -1328,7 +1331,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   position: relative;
   display: flex;
   justify-content: flex-end;
-  margin-top: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.75rem;
 }
 
 .bx-choices__btn {
@@ -1376,6 +1380,12 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   box-shadow: 0 6px 20px rgba(16, 24, 40, 0.14);
   cursor: auto;
   text-align: left;
+}
+
+.bx-t-graphragazure .bx-choices__card {
+  width: min(30rem, calc(100vw - 3rem));
+  max-height: min(34rem, 72vh);
+  overflow-y: auto;
 }
 
 .bx-choices__card::after {
@@ -1435,17 +1445,29 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   color: #5b6475;
 }
 
-.bx-tile.is-expanded .bx-fig--erd {
-  max-height: min(48rem, 80vh);
+.bx-t-domains .bx-fig--erd {
+  max-height: min(46rem, 78vh);
   overflow: auto;
+  border: 1px solid #e2e5eb;
+  border-radius: 10px;
+  padding: 0.4rem;
+  background: #fbfcfd;
+  overscroll-behavior: contain;
 }
 
+.bx-t-domains .bx-fig--erd .bx-svg,
+.bx-t-domains .bx-fig--erd svg.bx-arch--liam,
 .bx-tile.is-expanded .bx-fig--erd .bx-svg,
 .bx-tile.is-expanded .bx-fig--erd svg.bx-arch--liam {
   width: 100%;
-  min-width: 1060px;
+  min-width: 840px;
   max-height: none;
   height: auto;
+}
+
+.bx-tile.is-expanded .bx-fig--erd {
+  max-height: none;
+  overflow: visible;
 }
 
 .bx-shipchips {
@@ -1839,39 +1861,31 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-layer {
   grid-column: 1 / -1;
   margin: 0.25rem 0 0;
-  text-align: center;
+  text-align: left;
 }
 
 .bx-layer-head {
   grid-column: 1 / -1;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 0.55rem;
-  margin: 1.1rem 0 0.15rem;
+  align-items: flex-start;
+  gap: 0.2rem;
+  margin: 0.65rem 0 0.05rem;
+  padding-top: 0.5rem;
+  border-top: 1px solid #e6ebf2;
 }
 
-.bx-layer-rule {
-  display: block;
-  width: 1px;
-  height: 28px;
-  background: var(--text-color-light, #6a777c);
-}
-
-.bx-layer-head h3 {
+.bx-layer-head .bx-kicker {
   margin: 0;
-  color: var(--title-color);
-  font-size: 1.15rem;
-  font-weight: 600;
 }
 
 .bx-layer-copy {
   margin: 0;
-  max-width: 42rem;
+  max-width: 48rem;
   text-align: left;
   color: var(--text-color);
-  font-size: 0.92rem;
-  line-height: 1.5;
+  font-size: 0.85rem;
+  line-height: 1.45;
 }
 
 .bx-fold-actions {
@@ -1888,7 +1902,9 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-t-openmetadata .bx-fig svg,
 .bx-t-knowledge .bx-fig svg,
 .bx-t-orchestration .bx-fig svg,
-.bx-t-graphragazure .bx-fig svg {
+.bx-t-graphragazure .bx-fig svg,
+.bx-t-pipes .bx-fig svg,
+.bx-t-workflow .bx-fig svg {
   max-height: none;
 }
 
@@ -1906,28 +1922,737 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 .bx-t-graphragazure {
   cursor: default;
-  /* Full ontology-layer width so the process-flow diagram keeps the whole row. */
-  grid-column: 1 / -1;
 }
 
-/* Each ontology card keeps the full row in the locked order. */
-.bx-grid > .bx-t-openmetadata,
-.bx-grid > .bx-t-knowledge,
 .bx-grid > .bx-t-orchestration {
   grid-column: 1 / -1;
 }
 
-@media (min-width: 1024px) {
-  .bx-grid > .bx-t-graphragazure {
-    grid-column: span 12;
-  }
-}
-
 .bx-azure-arch,
-.bx-azure-flow {
+.bx-azure-flow,
+.bx-azure-stage {
   display: block;
   width: 100%;
   height: auto;
+}
+
+.bx-azure-stage {
+  --az-dur: 13.5s;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+.bx-azure-stage .bx-az-anim {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+/* ACT 1: Document appears at Box 1, hops over to Box 2 with no edges, then turns into yellow chunks */
+.bx-azure-stage .bx-az-doc {
+  animation: bx-az-doc var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+@keyframes bx-az-doc {
+  0%,
+  0.8% {
+    opacity: 0;
+    transform: translate(0, 4px) scale(0.65);
+  }
+  3.5%,
+  6% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  9.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 0.5), -17px) rotate(6deg) scale(1.02);
+  }
+  13% {
+    opacity: 1;
+    transform: translate(var(--az-dx), 0) rotate(0deg) scale(0.92);
+  }
+  15.2%,
+  100% {
+    opacity: 0;
+    transform: translate(var(--az-dx), 0) scale(0.45);
+  }
+}
+
+/* ACT 2a: Vector DB appears at Box 3 right before chunks fly in, fills, then breaks apart into 5 nodes */
+.bx-azure-stage .bx-az-db {
+  animation: bx-az-db var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-db {
+  0%,
+  17.5% {
+    opacity: 0;
+    transform: scale(0.72);
+  }
+  21%,
+  41% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  42.8% {
+    opacity: 0.95;
+    transform: scale(1.08);
+  }
+  45.2%,
+  100% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+}
+
+.bx-azure-stage .bx-az-db-layer--1 {
+  animation: bx-az-db-l1 var(--az-dur) ease-out infinite;
+}
+
+.bx-azure-stage .bx-az-db-layer--2 {
+  animation: bx-az-db-l2 var(--az-dur) ease-out infinite;
+}
+
+.bx-azure-stage .bx-az-db-layer--3 {
+  animation: bx-az-db-l3 var(--az-dur) ease-out infinite;
+}
+
+@keyframes bx-az-db-l1 {
+  0%,
+  28.5% {
+    opacity: 0;
+  }
+  31.5%,
+  45% {
+    opacity: 0.92;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bx-az-db-l2 {
+  0%,
+  31.5% {
+    opacity: 0;
+  }
+  34.5%,
+  45% {
+    opacity: 0.9;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes bx-az-db-l3 {
+  0%,
+  37% {
+    opacity: 0;
+  }
+  40%,
+  45% {
+    opacity: 0.92;
+  }
+  46%,
+  100% {
+    opacity: 0;
+  }
+}
+
+/* ACT 2b: 4 yellow chunks emerge from document at Box 2, then take off ONE BY ONE into the DB */
+.bx-azure-stage .bx-az-chunk--1 {
+  animation: bx-az-chunk-1 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-chunk--2 {
+  animation: bx-az-chunk-2 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-chunk--3 {
+  animation: bx-az-chunk-3 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-chunk--4 {
+  animation: bx-az-chunk-4 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+@keyframes bx-az-chunk-1 {
+  0%,
+  13.8% {
+    opacity: 0;
+    transform: translate(11px, 6px) scale(0.45);
+  }
+  17.5%,
+  22% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  25.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 0.5 + 6px), -19px) rotate(8deg) scale(0.92);
+  }
+  28.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) + 13px), -10px) rotate(0deg) scale(0.68);
+  }
+  30.2%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) + 13px), 2px) scale(0.24);
+  }
+}
+
+@keyframes bx-az-chunk-2 {
+  0%,
+  14.4% {
+    opacity: 0;
+    transform: translate(-11px, 6px) scale(0.45);
+  }
+  18%,
+  25% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  28.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 0.5 - 6px), -19px) rotate(7deg) scale(0.92);
+  }
+  31.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) - 13px), -10px) rotate(0deg) scale(0.68);
+  }
+  33.2%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) - 13px), 2px) scale(0.24);
+  }
+}
+
+@keyframes bx-az-chunk-3 {
+  0%,
+  15% {
+    opacity: 0;
+    transform: translate(11px, -6px) scale(0.45);
+  }
+  18.5%,
+  28% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  31.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 0.5 + 6px), -25px) rotate(8deg) scale(0.92);
+  }
+  34.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) + 13px), -22px) rotate(0deg) scale(0.68);
+  }
+  36.2%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) + 13px), -10px) scale(0.24);
+  }
+}
+
+@keyframes bx-az-chunk-4 {
+  0%,
+  15.6% {
+    opacity: 0;
+    transform: translate(-11px, -6px) scale(0.45);
+  }
+  19%,
+  31% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg) scale(1);
+  }
+  34.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 0.5 - 6px), -25px) rotate(7deg) scale(0.92);
+  }
+  37.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) - 13px), -22px) rotate(0deg) scale(0.68);
+  }
+  39.2%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) - 13px), -10px) scale(0.24);
+  }
+}
+
+/* ACT 3 & 4: 5 circles break out of DB at Box 3 -> move ONE BY ONE to Box 4 -> detach ONE BY ONE into Search bar at Box 5 */
+.bx-azure-stage .bx-az-node--1 {
+  animation: bx-az-node-1 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-node--2 {
+  animation: bx-az-node-2 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-node--3 {
+  animation: bx-az-node-3 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-node--4 {
+  animation: bx-az-node-4 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-node--5 {
+  animation: bx-az-node-5 var(--az-dur) cubic-bezier(0.36, 0.06, 0.28, 1) infinite;
+}
+
+@keyframes bx-az-node-1 {
+  0%,
+  42.5% {
+    opacity: 0;
+    transform: translate(8px, 6px) scale(0.3);
+  }
+  45.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  46.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  51.5%,
+  73.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) - 12px), -5px) scale(1);
+  }
+  77.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 2 - 28px), 6px) scale(0.62);
+  }
+  78.8%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * 2 - 22px), 8px) scale(0.2);
+  }
+}
+
+@keyframes bx-az-node-2 {
+  0%,
+  42.5% {
+    opacity: 0;
+    transform: translate(6px, -6px) scale(0.3);
+  }
+  45.5%,
+  48.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  53.5%,
+  75% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) - 10px), 6px) scale(1);
+  }
+  79% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 2 - 30px), -6px) scale(0.62);
+  }
+  80.3%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * 2 - 24px), -8px) scale(0.2);
+  }
+}
+
+@keyframes bx-az-node-3 {
+  0%,
+  42.5% {
+    opacity: 0;
+    transform: translate(0, 0) scale(0.3);
+  }
+  45.5%,
+  50.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  55.5%,
+  72% {
+    opacity: 1;
+    transform: translate(var(--az-dx), 0) scale(1);
+  }
+  76% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 2 - 38px), 0) scale(0.62);
+  }
+  77.3%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * 2 - 32px), 0) scale(0.2);
+  }
+}
+
+@keyframes bx-az-node-4 {
+  0%,
+  42.5% {
+    opacity: 0;
+    transform: translate(-8px, 5px) scale(0.3);
+  }
+  45.5%,
+  52.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  57.5%,
+  69% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) + 11px), -7px) scale(1);
+  }
+  73% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 2 - 48px), 4px) scale(0.62);
+  }
+  74.3%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * 2 - 42px), 6px) scale(0.2);
+  }
+}
+
+@keyframes bx-az-node-5 {
+  0%,
+  42.5% {
+    opacity: 0;
+    transform: translate(-7px, -5px) scale(0.3);
+  }
+  45.5%,
+  54.5% {
+    opacity: 1;
+    transform: translate(0, 0) scale(1);
+  }
+  59.5%,
+  70.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) + 10px), 7px) scale(1);
+  }
+  74.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * 2 - 47px), -5px) scale(0.62);
+  }
+  75.8%,
+  100% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * 2 - 41px), -7px) scale(0.2);
+  }
+}
+
+/* Graph edges connect the 5 circles at Box 4, then disappear as nodes enter the search bar */
+.bx-azure-stage .bx-az-graph-edge {
+  stroke-dasharray: 100 100;
+  animation: bx-az-graph-edge var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-graph-edge {
+  0%,
+  57.5% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  62.5%,
+  69% {
+    opacity: 0.95;
+    stroke-dashoffset: 0;
+  }
+  74.5%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ACT 4a: Search bar appears at Box 5 with live typing, absorbs the 5 nodes, then clears as APIM takes over */
+.bx-azure-stage .bx-az-search-wrap {
+  animation: bx-az-search-wrap var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-search-wrap {
+  0%,
+  61.5% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+  64.5%,
+  83.5% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  86%,
+  100% {
+    opacity: 0;
+    transform: scale(0.88);
+  }
+}
+
+.bx-azure-stage .bx-az-search-box {
+  animation: bx-az-search-box var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-search-box {
+  0%,
+  71% {
+    stroke: #94a3b8;
+    stroke-width: 1.4;
+  }
+  74%,
+  83% {
+    stroke: #12b76a;
+    stroke-width: 2;
+  }
+  86%,
+  100% {
+    stroke: #94a3b8;
+    stroke-width: 1.4;
+  }
+}
+
+.bx-azure-stage .bx-az-search-lens {
+  animation: bx-az-search-lens var(--az-dur) ease-out infinite;
+}
+
+@keyframes bx-az-search-lens {
+  0%,
+  72% {
+    transform: scale(1);
+  }
+  75%,
+  79% {
+    transform: scale(1.16);
+  }
+  83%,
+  100% {
+    transform: scale(1);
+  }
+}
+
+.bx-azure-stage .bx-az-type-reveal {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: bx-az-type-reveal var(--az-dur) steps(11, end) infinite;
+}
+
+@keyframes bx-az-type-reveal {
+  0%,
+  64% {
+    transform: scaleX(0);
+  }
+  70.5%,
+  86% {
+    transform: scaleX(1);
+  }
+  87%,
+  100% {
+    transform: scaleX(0);
+  }
+}
+
+.bx-azure-stage .bx-az-caret {
+  animation: bx-az-caret var(--az-dur) linear infinite;
+}
+
+@keyframes bx-az-caret {
+  0%,
+  63.5% {
+    opacity: 0;
+    transform: translateX(0);
+  }
+  64% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+  70.5% {
+    opacity: 1;
+    transform: translateX(60px);
+  }
+  72% {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  74% {
+    opacity: 1;
+    transform: translateX(60px);
+  }
+  76% {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+  78%,
+  100% {
+    opacity: 0;
+    transform: translateX(60px);
+  }
+}
+
+/* ACT 5: Connector to APIM arrow -> APIM shoots 3 little lines that land as written text on the Answer paper */
+.bx-azure-stage .bx-az-srch-apim-line {
+  stroke-dasharray: 100 100;
+  animation: bx-az-srch-apim var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-srch-apim {
+  0%,
+  80% {
+    opacity: 0;
+    stroke-dashoffset: 100;
+  }
+  83% {
+    opacity: 0.95;
+    stroke-dashoffset: 0;
+  }
+  85.5%,
+  100% {
+    opacity: 0;
+    stroke-dashoffset: 0;
+  }
+}
+
+.bx-azure-stage .bx-az-apim {
+  animation: bx-az-apim var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-apim {
+  0%,
+  81.5% {
+    opacity: 0;
+    transform: scale(0.76);
+  }
+  84%,
+  91.5% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  94%,
+  100% {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+.bx-azure-stage .bx-az-paper {
+  animation: bx-az-paper var(--az-dur) ease-in-out infinite;
+}
+
+@keyframes bx-az-paper {
+  0%,
+  83.5% {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  86%,
+  97.2% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  99.5%,
+  100% {
+    opacity: 0;
+    transform: scale(0.92);
+  }
+}
+
+.bx-azure-stage .bx-az-paper-badge {
+  animation: bx-az-paper-badge var(--az-dur) ease-out infinite;
+}
+
+@keyframes bx-az-paper-badge {
+  0%,
+  92% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  94.5%,
+  97.2% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  99.5%,
+  100% {
+    opacity: 0;
+    transform: scale(0.85);
+  }
+}
+
+.bx-azure-stage .bx-az-out-line--1 {
+  animation: bx-az-out-l1 var(--az-dur) cubic-bezier(0.32, 0.06, 0.25, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-out-line--2 {
+  animation: bx-az-out-l2 var(--az-dur) cubic-bezier(0.32, 0.06, 0.25, 1) infinite;
+}
+
+.bx-azure-stage .bx-az-out-line--3 {
+  animation: bx-az-out-l3 var(--az-dur) cubic-bezier(0.32, 0.06, 0.25, 1) infinite;
+}
+
+@keyframes bx-az-out-l1 {
+  0%,
+  84.5% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * -1 + 22px), 10px) scaleX(0.32);
+  }
+  85.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * -1 + 26px), 9px) scaleX(0.45);
+  }
+  89%,
+  97.2% {
+    opacity: 1;
+    transform: translate(0, 0) scaleX(1);
+  }
+  99.5%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+@keyframes bx-az-out-l2 {
+  0%,
+  86.5% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * -1 + 31px), 1px) scaleX(0.3);
+  }
+  87.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * -1 + 35px), 1px) scaleX(0.45);
+  }
+  91%,
+  97.2% {
+    opacity: 1;
+    transform: translate(0, 0) scaleX(1);
+  }
+  99.5%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scaleX(1);
+  }
+}
+
+@keyframes bx-az-out-l3 {
+  0%,
+  88.5% {
+    opacity: 0;
+    transform: translate(calc(var(--az-dx) * -1 + 31px), -7px) scaleX(0.38);
+  }
+  89.5% {
+    opacity: 1;
+    transform: translate(calc(var(--az-dx) * -1 + 35px), -6px) scaleX(0.5);
+  }
+  93%,
+  97.2% {
+    opacity: 1;
+    transform: translate(0, 0) scaleX(1);
+  }
+  99.5%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0) scaleX(1);
+  }
 }
 
 .bx-azure-fig {
@@ -1935,32 +2660,34 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-azure-infra-bar {
+  position: relative;
   display: block;
   margin: 0.15rem 0 0;
   overflow: hidden;
   border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #ffffff;
-  box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06);
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: inherit;
   text-decoration: none;
 }
 
 .bx-azure-infra-bar:hover,
 .bx-azure-infra-bar:focus-visible {
-  border-color: #98a2b3;
+  border-color: #12b76a;
   outline: 2px solid var(--title-color);
   outline-offset: 2px;
 }
 
 .bx-azure-infra-bar__head {
   display: block;
-  padding: 0.45rem 0.85rem;
-  background: #f3f5f8;
-  color: #5b6472;
-  font-size: max(0.75rem, 12px);
-  font-weight: 500;
-  letter-spacing: 0.04em;
+  padding: 0.6rem 0.85rem 0;
+  background: transparent;
+  color: #0f7a4c;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
 }
 
@@ -1970,7 +2697,7 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   align-items: center;
   justify-content: space-between;
   gap: 0.45rem 1rem;
-  padding: 0.7rem 0.85rem 0.8rem;
+  padding: 0.3rem 2.75rem 0.7rem 0.85rem;
 }
 
 .bx-azure-infra-bar__copy {
@@ -1984,6 +2711,25 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-size: max(0.82rem, 12px);
   font-weight: 600;
   white-space: nowrap;
+}
+
+.bx-azure-infra-bar__plat {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border: 1px solid #29b5e8;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bx-azure-infra-bar__plat img {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
 }
 
 .bx-azure-fig figcaption {
@@ -2020,20 +2766,37 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   line-height: 1.45;
 }
 
+.bx-conn-groups {
+  margin-top: 0.4rem;
+}
+
 .bx-conn-list {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 1fr;
   gap: 0.4rem;
+}
+
+@media (min-width: 600px) {
+  .bx-conn-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .bx-conn-list {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 .bx-conn-card {
   display: flex;
   flex-wrap: nowrap;
   align-items: center;
-  gap: 0.7rem;
+  gap: 0.55rem;
   width: 100%;
-  min-height: 56px;
-  padding: 0.4rem 0.75rem;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0.4rem 0.65rem;
   border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #fff;
@@ -2053,16 +2816,18 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 .bx-conn-card__icon {
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
+  border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #f3f5f8;
-  flex: 0 0 36px;
+  flex: 0 0 34px;
 }
 
 .bx-conn-card__icon img {
-  width: 22px;
-  height: 22px;
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
 }
 
 .bx-conn-card__copy {
@@ -2070,12 +2835,14 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.08rem;
 }
 
 .bx-conn-card__copy strong {
   color: var(--title-color);
-  font-size: 0.92rem;
+  font-size: 0.84rem;
+  line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .bx-conn-card__meta {
@@ -2083,27 +2850,44 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   flex-direction: column;
   align-items: flex-end;
   flex: 0 0 auto;
-  min-width: 4.5rem;
+  min-width: 3.4rem;
   color: var(--text-color);
   text-align: right;
 }
 
 .bx-conn-card__meta strong {
   color: var(--title-color);
-  font-size: 0.92rem;
+  font-size: 0.86rem;
 }
 
 .bx-conn-card__meta span {
-  font-size: max(0.8rem, 12px);
-  line-height: 1.3;
+  font-size: max(0.75rem, 12px);
+  line-height: 1.25;
 }
 
 .bx-conn-detail {
-  margin-top: 0.85rem;
-  padding: 0.9rem 1rem;
+  margin-top: 0.75rem;
+  padding: 0.8rem 0.9rem;
   border: 1px solid rgb(224, 227, 235);
   border-radius: 0.85rem;
   background: var(--body-color);
+}
+
+.bx-conn-detail__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  margin-bottom: 0.35rem;
+}
+
+.bx-conn-detail__head h5 {
+  margin: 0 0 0.2rem;
+  color: var(--title-color);
+  font-size: 1rem;
+}
+
+.bx-conn-detail__head p {
+  margin: 0;
 }
 
 .bx-conn-detail h5 {
@@ -2112,12 +2896,24 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   font-size: 1rem;
 }
 
+@media (min-width: 640px) {
+  .bx-conn-detail .bx-stats {
+    grid-template-columns: repeat(auto-fit, minmax(5.5rem, 1fr));
+  }
+
+  .bx-conn-detail__dbs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.25rem;
+  }
+}
+
 .bx-conn-detail__dbs {
-  margin: 0.6rem 0;
+  margin: 0.5rem 0;
   padding-left: 1.1rem;
   color: var(--text-color);
-  font-size: 0.8rem;
-  line-height: 1.45;
+  font-size: 0.78rem;
+  line-height: 1.4;
 }
 
 .bx-om-scale__label,
@@ -2126,9 +2922,9 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   align-items: baseline;
   justify-content: space-between;
   gap: 0.75rem;
-  margin: 0.85rem 0 0.4rem;
+  margin: 0.75rem 0 0.35rem;
   color: var(--title-color);
-  font-size: 0.95rem;
+  font-size: 0.92rem;
 }
 
 .bx-conn-group h4 span {
@@ -2165,48 +2961,72 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   border-radius: 0.85rem;
 }
 
-.bx-kg-hub figcaption,
-.bx-kg-hubcore {
+.bx-kg-hub figcaption {
   margin: 0;
-  color: var(--title-color);
-  font-size: 0.95rem;
-  font-weight: 600;
-  text-align: center;
+  color: #0f7a4c;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-align: left;
 }
 
-.bx-kg-spokes,
-.bx-kg-project {
+.bx-kg-spokes {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
+  justify-content: flex-start;
   gap: 0.45rem;
   margin-top: 0.55rem;
 }
 
-.bx-kg-spokes span,
-.bx-kg-spokes button,
-.bx-kg-project span {
+.bx-kg-spokes button {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
-  padding: 0.35rem 0.55rem;
+  gap: 0.45rem;
+  padding: 0.35rem 0.5rem 0.35rem 0.6rem;
   border: 1px solid #e2e5eb;
+  border-left-width: 3px;
   border-radius: 8px;
   background: #fff;
   box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
   color: var(--title-color);
   font-size: 12px;
-}
-
-.bx-kg-spokes button {
   appearance: none;
   cursor: pointer;
   font-family: inherit;
-  border-left-width: 3px;
+}
+
+.bx-kg-spokes button.bx-kg-all {
+  border-left-width: 1px;
+  color: #5b6472;
+  font-weight: 500;
+}
+
+.bx-kg-spoke__label {
+  font-weight: 500;
+}
+
+.bx-kg-spoke__badge {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e2e5eb;
+  border-radius: 50%;
+  flex: none;
 }
 
 .bx-kg-spokes button.is-selected,
-.bx-kg-spokes button:hover,
+.bx-kg-spokes button:hover {
+  border-color: #12b76a;
+  box-shadow: 0 2px 6px rgba(18, 183, 106, 0.16);
+}
+
+.bx-kg-spokes button.is-selected .bx-kg-spoke__label {
+  font-weight: 600;
+}
+
 .bx-kg-spokes button:focus-visible {
   border-color: #12b76a;
   outline: 2px solid #12b76a;
@@ -2214,27 +3034,90 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-kg-spokes button.is-dim {
-  opacity: 0.42;
+  opacity: 0.48;
 }
 
 .bx-kg-logo {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   flex: none;
   object-fit: contain;
 }
 
-.bx-kg-hubcore {
+/* Style A node cards for the Knowledge Graph hub and Snowflake/Neo4j projection strip */
+.bx-kg-liamnode {
+  position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  margin-top: 0.35rem;
-  padding: 0.55rem 0.7rem;
-  border: 1.5px solid #12b76a;
+  flex-direction: column;
+  overflow: hidden;
+  border: 1px solid #e2e5eb;
   border-radius: 8px;
   background: #ffffff;
+  box-shadow: 0 1.5px 4px rgba(16, 24, 40, 0.10);
+  text-align: left;
+}
+
+.bx-kg-hubcore.bx-kg-liamnode {
+  margin-top: 0.35rem;
+  border: 1.5px solid #12b76a;
   box-shadow: 0 3px 8px rgba(16, 24, 40, 0.14);
+}
+
+.bx-kg-liamnode__head {
+  display: block;
+  padding: 0.55rem 2.25rem 0 0.75rem;
+  background: transparent;
+  border-bottom: 0;
+  color: #5b6472;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.bx-kg-hubcore .bx-kg-liamnode__head {
+  color: #0f7a4c;
+}
+
+.bx-kg-liamnode__body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  padding: 0.2rem 2.25rem 0.6rem 0.75rem;
+}
+
+.bx-kg-liamnode__body strong {
+  color: #1a1f2c;
+  font-size: max(0.84rem, 12px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.bx-kg-liamnode__body span {
+  color: #5b6472;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.bx-kg-liamnode__plat {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border: 1px solid #e2e5eb;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.bx-kg-project {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 0.5rem;
+  margin-top: 0.35rem;
 }
 
 .bx-kg-arrow {
@@ -2254,15 +3137,40 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   cursor: pointer;
 }
 
-.bx-kg-detail {
-  padding: 0.75rem 0.85rem;
-  border: 1px solid rgb(224, 227, 235);
-  border-radius: 0.85rem;
-  background: var(--body-color);
+.bx-card-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.35rem;
+  margin-top: 0.35rem;
 }
 
-.bx-kg-detail p,
-.bx-kg-legend,
+.bx-card-links .bx-moretoggle {
+  margin-top: 0;
+  min-height: 36px;
+}
+
+.bx-kg-detail {
+  margin-top: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+
+.bx-kg-detail p {
+  margin: 0.15rem 0 0;
+  color: var(--text-color);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+.bx-kg-legend {
+  margin: 0.35rem 0 0;
+  color: #667085;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+
 .bx-kg-hubnote {
   margin: 0.25rem 0 0;
   color: var(--text-color);
@@ -2291,6 +3199,48 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   border-radius: 3px;
 }
 
+.bx-kg-spoke__shape {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 10.5px;
+  color: #5b6472;
+  white-space: nowrap;
+}
+
+.bx-kg-gaps {
+  margin-top: 0.6rem;
+  padding: 0.65rem 0.8rem;
+  border: 1px solid #e2e5eb;
+  border-left: 3px solid #d97706;
+  border-radius: 8px;
+  background: #fffdf7;
+  text-align: left;
+}
+
+.bx-kg-gaps strong {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #b45309;
+}
+
+.bx-kg-gaps ul {
+  margin: 0;
+  padding-left: 1.05rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.bx-kg-gaps li {
+  color: var(--text-color);
+  font-size: 0.78rem;
+  line-height: 1.42;
+}
+
 @media (max-width: 767px) {
   .bx-conn-card {
     flex-wrap: wrap;
@@ -2301,6 +3251,10 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   }
 
   .bx-om-scale {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bx-t-knowledge .bx-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }

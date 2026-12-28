@@ -47,11 +47,12 @@ test('the section intro opens with the ontology layer, and section copy has no c
   const layerCopy = projects.match(/<p className="bx-layer-copy">([\s\S]*?)<\/p>/)[1]
   assert.doesNotMatch(layerCopy, /:/)
   const css = read('src/styles/bento.css')
+  assert.match(css, /\.bx-section-head \{[^}]*margin-inline:\s*0/)
   assert.match(css, /\.bx-intro \{[^}]*max-width:\s*46rem/)
-  assert.match(css, /\.bx-intro \{[^}]*margin-inline:\s*auto/)
+  assert.match(css, /\.bx-intro \{[^}]*margin-inline:\s*0/)
   assert.match(css, /\.bx-intro \{[^}]*text-align:\s*left/)
   assert.match(css, /\.bx-layer-copy \{[^}]*text-align:\s*left/)
-  assert.match(read('DESIGN.md'), /centered block with a readable max width/)
+  assert.match(read('DESIGN.md'), /left-aligned block with a readable max width/)
 })
 
 test('knowledge graph domain pills can filter the class graph', () => {
@@ -179,11 +180,11 @@ test('catalog connections carry a breakdown and a handoff', () => {
     'Household Local Neo4j',
     'Household Platform Airflow',
     'Household Local Ontology Runtime',
-    'Household Local Portfolio 5180',
-    'Household Local Knowledge Graph Explorer 5173',
-    'Household Local MyOrgLab 5190',
-    'Household Local SOF Financial Services 3002',
-    'Power BI HR Local',
+    'Portfolio',
+    'Knowledge Graph Explorer',
+    'Client Portal Dashboard',
+    'Client Financial Dashboard',
+    'Power BI HR',
     'Household Website S3',
     'Household Prod Snowflake MCP',
     'Household Local kg-api',
@@ -194,6 +195,16 @@ test('catalog connections carry a breakdown and a handoff', () => {
   ]) {
     assert.ok(names.includes(name), name)
   }
+  const dashboards = CATALOG_GROUPS.find((group) => group.id === 'dashboards')?.connections || []
+  assert.equal(dashboards.length, 5)
+  for (const item of dashboards) {
+    assert.doesNotMatch(item.name, /household\s+local/i, item.name)
+    assert.doesNotMatch(item.name, /\b\d{4}\b/, item.name)
+  }
+  assert.equal(dashboards.find((item) => item.id === 'powerbi-hr-local')?.logo, 'powerbi')
+  for (const id of ['portfolio-5180', 'kg-explorer-5173', 'myorglab-5190', 'sof-3002']) {
+    assert.equal(dashboards.find((item) => item.id === id)?.logo, 'webpage', id)
+  }
   assert.equal(CATALOG_SCALE.find((stat) => stat.label === 'connected services')?.n, '17')
   assert.deepEqual(
     CATALOG_GROUPS.map((group) => group.id),
@@ -201,4 +212,95 @@ test('catalog connections carry a breakdown and a handoff', () => {
   )
   const liveServices = CATALOG_GROUPS.filter((group) => group.id !== 'governance').flatMap((group) => group.connections)
   assert.equal(liveServices.length, 17)
+})
+
+test('layout combines full-width ontology/ERD cards with cohesive bento rows below source feeds and MCP', () => {
+  const projects = read('src/components/Projects.jsx')
+  const css = read('src/styles/bento.css')
+  const diagram = read('src/components/diagrams/ArchitectureDiagram.jsx')
+  assert.match(projects, /openMetadataTile[\s\S]*<LeadTile/)
+  assert.match(projects, /isBlue = tile\.id === 'graphragazure' \|\| tile\.id === 'domains'/)
+  assert.match(css, /\.bx-grid \{[^}]*align-items:\s*start/)
+  assert.doesNotMatch(css, /\.bx-grid > \.bx-tile \{\s*height:\s*100%/)
+  assert.match(css, /\.bx-lead \{[^}]*grid-column:\s*1 \/ -1;/)
+  assert.match(css, /\.bx-t-openmetadata,[\s\S]*\.bx-t-dbt,[\s\S]*\.bx-t-terraform,[\s\S]*\.bx-t-mcp \{\s*grid-column:\s*1 \/ -1;/)
+  assert.match(css, /\.bx-t-pipes,\s*\.bx-t-workflow \{\s*grid-column:\s*span 6;/)
+  assert.match(css, /\.bx-t-security,\s*\.bx-t-infra,\s*\.bx-t-grokbot \{\s*grid-column:\s*span 6;/)
+  assert.match(css, /\.bx-grid > \.bx-t-security:not\(\.is-expanded\) \{\s*grid-row:\s*span 2;/)
+  assert.match(diagram, /domains:\s*\(_tall,\s*inst,\s*dbId\)\s*=>\s*dDatabase\(DIAG,\s*dbId \|\| 'ledger',\s*inst\)/)
+})
+
+test('OpenMetadata and Knowledge Graph default-select the first database and align with Snowflake nodes', () => {
+  const om = read('src/components/OmConnections.jsx')
+  const kg = read('src/components/KnowledgeGraphCard.jsx')
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  const az = read('src/components/diagrams/GraphRagAzureDiagram.jsx')
+  assert.match(svg, /powerbi:\{bg:/)
+  assert.match(svg, /webpage:\{bg:/)
+  assert.match(svg, /const W=680,H=376/)
+  assert.match(om, /useState\('household-prod-snowflake'\)/)
+  assert.doesNotMatch(om, /dDatabasePreview/)
+  assert.match(kg, /useState\(SPOKES\[0\]\.cluster\)/)
+  assert.match(kg, /bx-kg-liamnode/)
+  assert.match(kg, /M1\.5,1\.5 L8\.5,5 L1\.5,8\.5 Z/)
+  assert.match(az, /bx-azure-infra-bar__plat/)
+  assert.match(az, /header: 'AWS S3'/)
+  assert.match(az, /header: 'Neo4j · Azure'/)
+})
+
+test('Knowledge Graph includes live Snowflake projection totals, coverage gaps, and dual projection', () => {
+  const kg = read('src/components/KnowledgeGraphCard.jsx')
+  const live = read('src/data/ontologyLive.js')
+  const svg = read('src/components/diagrams/architectureSvg.js')
+  const kgTile = COPY.tiles.find((tile) => tile.id === 'knowledge')
+  assert.match(live, /2,419,113/)
+  assert.match(live, /2,078,468/)
+  assert.match(live, /V_GRAPH_NODE/)
+  assert.match(live, /V_GRAPH_EDGE/)
+  assert.match(live, /~89K/)
+  assert.match(live, /~97K/)
+  assert.match(live, /dbt health_build/)
+  assert.match(live, /LedgerEmail/)
+  assert.match(svg, /oxigraph:\{bg:/)
+  assert.doesNotMatch(kg, /SparqlQueryPanel/)
+  assert.match(kg, /Oxigraph · SPARQL 1\.1 sidecar/)
+  assert.match(kg, /Neo4j 5\.26 · Cypher \/ GraphRAG/)
+  assert.match(kg, /bx-kg-gaps/)
+  assert.match(`${kgTile.lead} ${kgTile.body}`, /2,419,113/)
+  assert.match(`${kgTile.lead} ${kgTile.body}`, /2,078,468/)
+  assert.match(`${kgTile.lead} ${kgTile.body}`, /tested_in_pipeline/)
+  assert.doesNotMatch(kg, /\/Users\/|C:\\\\|\/home\//)
+  assert.doesNotMatch(live, /\/Users\/|C:\\\\|\/home\//)
+})
+
+test('PDF links open in an in-browser PDF viewer modal with Download, New tab, and mobile fallback', () => {
+  const app = read('src/App.jsx')
+  const modal = read('src/components/PdfViewerModal.jsx')
+  const home = read('src/components/Home.jsx')
+  const about = read('src/components/About.jsx')
+  assert.match(app, /PdfViewerModal/)
+  assert.match(app, /\\\.pdf/)
+  assert.match(modal, /<dialog/)
+  assert.match(modal, /showModal/)
+  assert.match(modal, /download=\{filename\}/)
+  assert.match(modal, /target="_blank"/)
+  assert.match(modal, /pdf-modal__mobile-bar/)
+  assert.match(modal, /<iframe/)
+  assert.doesNotMatch(home, /download=""/)
+  assert.doesNotMatch(about, /download=""/)
+})
+
+test('Azure GraphRAG card includes public-safe Design choices covering scale-to-zero, CPU BGE, APIM, S3 guardrails, and Entra ID', () => {
+  const azureTile = COPY.tiles.find((tile) => tile.id === 'graphragazure')
+  assert.ok(Array.isArray(azureTile.choices) && azureTile.choices.length === 5)
+  const joined = azureTile.choices.map((c) => `${c.t} ${c.d}`).join(' ')
+  assert.match(joined, /minReplicas = 0/)
+  assert.match(joined, /60s idle cooldown/)
+  assert.match(joined, /BGE/)
+  assert.match(joined, /GPT-4\.1/)
+  assert.match(joined, /GPT-4\.1-mini/)
+  assert.match(joined, /\$10\/mo/)
+  assert.match(joined, /Microsoft Entra ID/)
+  assert.match(joined, /East US/)
+  assert.doesNotMatch(joined, /\/Users\/|C:\\\\|\/home\/|@/)
 })

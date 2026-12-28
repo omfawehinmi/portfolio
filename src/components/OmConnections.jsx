@@ -25,15 +25,22 @@ function iconSrc(logo) {
   return MARKS[logo] || MARKS.pipeline
 }
 
-export default function OmConnections({ query = '' }) {
+function iconStyle(logo) {
+  const plat = PLATFORM[logo]
+  if (!plat) return undefined
+  return { background: plat.bg, borderColor: plat.stroke }
+}
+
+export default function OmConnections({ query = '', expanded = false }) {
   const hostRef = useRef(null)
   const [openId, setOpenId] = useState('household-prod-snowflake')
   const [walk, setWalk] = useState('')
+
   useLayoutEffect(() => {
     const render = () => {
-      const width = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
-      if (width < 40) return
-      setWalk(cardOmWalkSvg('tile', cardLayout(), width))
+      const measured = Math.round(hostRef.current?.getBoundingClientRect().width || 0)
+      if (measured < 40) return
+      setWalk(cardOmWalkSvg(expanded ? 'open' : 'tile', cardLayout(measured), measured))
     }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(render)
     else render()
@@ -44,7 +51,7 @@ export default function OmConnections({ query = '' }) {
       window.removeEventListener('resize', render)
       if (observer) observer.disconnect()
     }
-  }, [])
+  }, [expanded])
 
   const groups = useMemo(
     () =>
@@ -62,85 +69,91 @@ export default function OmConnections({ query = '' }) {
   return (
     <LiamNodePop className="bx-omwalk">
       <div ref={hostRef} onClick={(event) => event.stopPropagation()}>
-      <p className="bx-om-scale__label">Scope and Scale</p>
-      <p className="bx-omwalk__lead">Live catalog counts. These are aggregate totals only.</p>
-      <ul className="bx-stats bx-om-scale">
-        {CATALOG_SCALE.map((stat) => (
-          <li key={stat.label}>
-            <strong>{stat.n}</strong>
-            <span>{stat.label}</span>
-          </li>
-        ))}
-      </ul>
-      {walk ? <div className="bx-svg" dangerouslySetInnerHTML={{ __html: walk }} /> : null}
-      <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a row to read that connection.</p>
-      {groups.map((group) => (
-        <section key={group.id} className="bx-conn-group">
-          <h4>
-            {group.label}
-            <span>{group.connections.length}</span>
-          </h4>
-          <div className="bx-conn-list">
-            {group.connections.map((item) => {
-              const selected = active?.id === item.id
-              const metric = item.breakdown[0]
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  className={`nd bx-conn-card${selected ? ' is-selected' : ''}`}
-                  aria-pressed={selected}
-                  data-note-title={item.name}
-                  data-note-text={`${item.serviceType}. ${item.cadence}`}
-                  onClick={(event) => {
-                    stop(event)
-                    setOpenId(item.id)
-                  }}
-                >
-                  <span className="bx-conn-card__icon" aria-hidden="true">
-                    <img src={iconSrc(item.logo)} alt="" />
-                  </span>
-                  <span className="bx-conn-card__copy">
-                    <strong>{item.name}</strong>
-                    <span>{item.serviceType}</span>
-                  </span>
-                  {metric ? (
-                    <span className="bx-conn-card__meta">
-                      <strong>{metric.n}</strong>
-                      <span>{metric.label}</span>
-                    </span>
-                  ) : null}
-                </button>
-              )
-            })}
-          </div>
-        </section>
-      ))}
-      {active ? (
-        <div className="bx-conn-detail" aria-live="polite">
-          <h5>{active.name}</h5>
-          <p>{active.cadence}</p>
-          <ul className="bx-stats">
-            {active.breakdown.map((metric) => (
-              <li key={metric.label}>
-                <strong>{metric.n}</strong>
-                <span>{metric.label}</span>
-              </li>
-            ))}
-          </ul>
-          <ul className="bx-conn-detail__dbs">
-            {active.assets.map((line) => (
-              <li key={line}>{line}</li>
-            ))}
-          </ul>
-          <p>{active.handoff}</p>
-          <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
-            {active.hrefLabel}
-          </a>
+        <p className="bx-om-scale__label">Scope and Scale</p>
+        <p className="bx-omwalk__lead">Live catalog counts. These are aggregate totals only.</p>
+        <ul className="bx-stats bx-om-scale">
+          {CATALOG_SCALE.map((stat) => (
+            <li key={stat.label}>
+              <strong>{stat.n}</strong>
+              <span>{stat.label}</span>
+            </li>
+          ))}
+        </ul>
+        {walk ? <div className="bx-svg" dangerouslySetInnerHTML={{ __html: walk }} /> : null}
+        <p className="bx-omwalk__lead">Connections follow the OpenMetadata Connections page, grouped by service type. Select a row to read that connection.</p>
+        <div className="bx-conn-groups">
+          {groups.map((group) => (
+            <section key={group.id} className="bx-conn-group">
+              <h4>
+                {group.label}
+                <span>{group.connections.length}</span>
+              </h4>
+              <div className="bx-conn-list">
+                {group.connections.map((item) => {
+                  const selected = active?.id === item.id
+                  const metric = item.breakdown[0]
+                  return (
+                    <button
+                      key={item.id}
+                      type="button"
+                      className={`nd bx-conn-card${selected ? ' is-selected' : ''}`}
+                      aria-pressed={selected}
+                      data-logo={item.logo}
+                      data-note-title={item.name}
+                      data-note-text={`${item.serviceType}. ${item.cadence}`}
+                      onClick={(event) => {
+                        stop(event)
+                        setOpenId(item.id)
+                      }}
+                    >
+                      <span className="bx-conn-card__icon" style={iconStyle(item.logo)} aria-hidden="true">
+                        <img src={iconSrc(item.logo)} alt="" />
+                      </span>
+                      <span className="bx-conn-card__copy">
+                        <strong>{item.name}</strong>
+                        <span>{item.serviceType}</span>
+                      </span>
+                      {metric ? (
+                        <span className="bx-conn-card__meta">
+                          <strong>{metric.n}</strong>
+                          <span>{metric.label}</span>
+                        </span>
+                      ) : null}
+                    </button>
+                  )
+                })}
+              </div>
+            </section>
+          ))}
         </div>
-      ) : (
-        <p className="bx-conn-detail">No connection matches that search.</p>
-      )}
+        {active ? (
+          <div className="bx-conn-detail" aria-live="polite">
+            <div className="bx-conn-detail__head">
+              <span className="bx-conn-card__icon" style={iconStyle(active.logo)} aria-hidden="true">
+                <img src={iconSrc(active.logo)} alt="" />
+              </span>
+              <div>
+                <h5>{active.name}</h5>
+                <p>{active.cadence}</p>
+              </div>
+            </div>
+            <ul className="bx-stats">
+              {active.breakdown.map((metric) => (
+                <li key={metric.label}>
+                  <strong>{metric.n}</strong>
+                  <span>{metric.label}</span>
+                </li>
+              ))}
+            </ul>
+            {active.href && active.href !== '#project-openmetadata' ? (
+              <a className="bx-moretoggle" href={active.href} onClick={(event) => event.stopPropagation()}>
+                {active.hrefLabel}
+              </a>
+            ) : null}
+          </div>
+        ) : (
+          <p className="bx-conn-detail">No connection matches that search.</p>
+        )}
       </div>
     </LiamNodePop>
   )

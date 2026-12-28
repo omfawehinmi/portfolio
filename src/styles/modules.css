@@ -167,6 +167,16 @@
   gap: 0.75rem;
 }
 
+.home__actions .button {
+  padding: 0.42rem 1.15rem;
+  line-height: 1.25;
+}
+
+.home__actions .button__icon {
+  font-size: 1.05rem;
+  line-height: 1;
+}
+
 .button--ghost {
   background: transparent;
   color: var(--first-color);
@@ -666,7 +676,70 @@
   }
 
   .home .container {
-    max-width: 1080px;
+    width: 100%;
+    max-width: 1200px;
+    padding: 0 1rem;
+    margin: 0 auto;
+    box-sizing: border-box;
+  }
+
+  .home__content {
+    position: relative;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+    column-gap: 2.5rem;
+    align-items: center;
+  }
+
+  .home__data {
+    grid-column: 1;
+    grid-row: 1;
+    text-align: left;
+  }
+
+  .home__description,
+  .home__about {
+    max-width: 560px;
+  }
+
+  .home__img {
+    grid-column: 2;
+    grid-row: 1;
+    order: 0;
+    width: 100%;
+    justify-self: center;
+    align-items: center;
+  }
+
+  .home__social {
+    grid-column: 1;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    transform: none;
+    margin-bottom: 0.25rem;
+  }
+}
+
+@media screen and (min-width: 1024px) {
+  .home__social {
+    position: absolute;
+    left: -3.5rem;
+    top: 50%;
+    transform: translateY(-50%);
+    display: grid;
+    row-gap: 0.75rem;
+    margin-bottom: 0;
+  }
+
+  .home__blob {
+    width: min(100%, 460px);
+    height: auto;
+  }
+}
+
+@media screen and (min-width: 1440px) {
+  .home__social {
+    left: -4.25rem;
   }
 }
 
@@ -771,7 +844,39 @@ body {
 }
 
 .home__blob {
-  width: min(100%, 360px) !important;
+  width: min(100%, 400px);
+  height: auto;
+}
+
+.home__blob--masked {
+  position: relative;
+  aspect-ratio: 200 / 187;
+  background-color: var(--first-color);
+  overflow: hidden;
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 187'%3E%3Cpath fill='%23000' d='M190.312 36.4879C206.582 62.1187 201.309 102.826 182.328 134.186C163.346 165.547 130.807 187.559 100.226 186.353C69.6454 185.297 41.0228 161.023 21.7403 129.362C2.45775 97.8511 -7.48481 59.1033 6.67581 34.5279C20.9871 10.1032 59.7028 -0.149132 97.9666 0.00163737C136.23 0.303176 174.193 10.857 190.312 36.4879Z'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 187'%3E%3Cpath fill='%23000' d='M190.312 36.4879C206.582 62.1187 201.309 102.826 182.328 134.186C163.346 165.547 130.807 187.559 100.226 186.353C69.6454 185.297 41.0228 161.023 21.7403 129.362C2.45775 97.8511 -7.48481 59.1033 6.67581 34.5279C20.9871 10.1032 59.7028 -0.149132 97.9666 0.00163737C136.23 0.303176 174.193 10.857 190.312 36.4879Z'/%3E%3C/svg%3E");
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.home__blob-photo {
+  position: absolute;
+  left: 50%;
+  top: 5%;
+  transform: translateX(-46%);
+  width: 90%;
+  height: auto;
+  max-width: none;
+  display: block;
+  pointer-events: none;
+}
+
+@media screen and (min-width: 1024px) {
+  .home__blob {
+    width: min(100%, 460px);
+  }
 }
 .skills__content,
 .skills__header {
@@ -806,8 +911,8 @@ body {
   background-color: var(--first-color-alt);
 }
 /* --first-color-alt (#1689b5) with navy text is 4.25:1; use the lighter
-   lighter accent for hover (navy on #5cc8ef is 8.9:1+). */
-
+   accent for hover (navy on #5cc8ef is 8.9:1+). */
+.button:hover:not(.button--light-text):not(.button--link):not(.button--ghost) {
   background-color: var(--button-hover-bg);
 }
 /* Text that was #29b5e8 (2.32:1 on light surfaces) uses the navy title color. */
@@ -824,12 +929,6 @@ body {
   color: var(--title-color);
 }
 
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 24px;
-  min-height: 24px;
-}
 .project-tile__kicker,
 .impact__kicker {
   font-size: max(0.75rem, 12px);
@@ -874,5 +973,269 @@ body {
 @media screen and (max-width: 767px) {
   .home__container {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==================== IN-BROWSER PDF VIEWER MODAL ==================== */
+dialog.pdf-modal {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(1040px, calc(100vw - 2.5rem));
+  height: min(90vh, 920px);
+  max-width: calc(100vw - 2.5rem);
+  max-height: calc(100vh - 2.5rem);
+  padding: 0;
+  border: 1px solid #d0d5dd;
+  border-radius: 14px;
+  background: #ffffff;
+  box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  overflow: hidden;
+  z-index: var(--z-modal);
+}
+
+dialog.pdf-modal::backdrop {
+  background: rgba(15, 23, 42, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+body:has(dialog.pdf-modal[open]) {
+  overflow: hidden;
+}
+
+body:has(dialog.pdf-modal[open]) .header,
+body:has(dialog.pdf-modal[open]) .scrollup {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.pdf-modal__shell {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background: #ffffff;
+}
+
+.pdf-modal__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.8rem 1rem;
+  border-bottom: 1px solid #e2e5eb;
+  background: #ffffff;
+  flex: none;
+}
+
+.pdf-modal__meta {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+}
+
+.pdf-modal__icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: #eef9fd;
+  border: 1px solid #bae6fd;
+  color: #0284c7;
+  font-size: 1.15rem;
+  flex: none;
+}
+
+.pdf-modal__titles {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pdf-modal__title {
+  margin: 0;
+  color: var(--title-color);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-modal__file {
+  color: #667085;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.72rem;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pdf-modal__actions {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex: none;
+}
+
+.pdf-modal__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 36px;
+  padding: 0 0.8rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.pdf-modal__btn--primary {
+  background: var(--first-color);
+  border: 1px solid var(--first-color);
+  color: #ffffff;
+}
+
+.pdf-modal__btn--primary:hover {
+  background: var(--first-color-alt);
+  border-color: var(--first-color-alt);
+  color: #ffffff;
+}
+
+.pdf-modal__btn--ghost {
+  background: #ffffff;
+  border: 1px solid #d0d5dd;
+  color: var(--title-color);
+}
+
+.pdf-modal__btn--ghost:hover {
+  border-color: #12b76a;
+  background: #f4fbf7;
+  color: #0f7a4c;
+}
+
+.pdf-modal__close {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border: 1px solid #e2e5eb;
+  border-radius: 8px;
+  background: #f8fafc;
+  color: var(--title-color);
+  font-size: 1.25rem;
+  cursor: pointer;
+}
+
+.pdf-modal__close:hover {
+  border-color: #cbd5e1;
+  background: #eef2f6;
+}
+
+.pdf-modal__close:focus-visible,
+.pdf-modal__btn:focus-visible {
+  outline: 2px solid var(--first-color);
+  outline-offset: 2px;
+}
+
+.pdf-modal__mobile-bar {
+  display: none;
+  flex-direction: column;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
+  border-bottom: 1px solid #e2e5eb;
+  background: #f8fafc;
+  color: #475467;
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.pdf-modal__mobile-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.pdf-modal__body {
+  flex: 1 1 auto;
+  min-height: 0;
+  background: #eef2f6;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.pdf-modal__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 1rem;
+  -webkit-overflow-scrolling: touch;
+}
+
+.pdf-modal__status {
+  margin: 2rem auto;
+  text-align: center;
+  color: #475467;
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.pdf-modal__pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+}
+
+.pdf-modal__page {
+  background: #ffffff;
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12);
+  overflow: hidden;
+  max-width: 100%;
+}
+
+.pdf-modal__canvas {
+  display: block;
+  max-width: 100%;
+  height: auto !important;
+}
+
+.pdf-modal__frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: #ffffff;
+}
+
+@media screen and (max-width: 767px) {
+  dialog.pdf-modal {
+    width: 100vw;
+    max-width: 100vw;
+    height: 100dvh;
+    max-height: 100dvh;
+    border: 0;
+    border-radius: 0;
+  }
+
+  .pdf-modal__header {
+    padding: 0.65rem 0.8rem;
+  }
+
+  .pdf-modal__actions .pdf-modal__btn {
+    display: none;
+  }
+
+  .pdf-modal__mobile-bar {
+    display: flex;
   }
 }

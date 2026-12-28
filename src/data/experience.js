@@ -2,12 +2,15 @@ export const work = [
   {
     side: 'left',
     title: 'Senior Data Engineer',
-    subtitle: 'NetApp · contract',
+    subtitle: 'NetApp Inc.',
     years: 'Jan 2026 – Present',
     bullets: [
-      'Engineered SuccessFactors OData → Snowflake: ETL, stored procedures, and scheduled migrations.',
-      'Landed SuccessFactors, Fieldglass, Eightfold, and Visier into Snowflake and One Model over API, SFTP, and custom connectors.',
-      'Shipped Streamlit apps for pipeline monitoring and Power BI DirectQuery models on certified Snowflake schemas.',
+      'Engineered a SAP SuccessFactors (OData API) to Snowflake integration for a 12,000-employee workforce, with ETL pipelines, stored procedures, and scheduled migration tasks.',
+      'Unified four workforce platforms (SuccessFactors, Fieldglass, Eightfold, Visier) into Snowflake and One Model via SFTP, API, and custom connectors.',
+      'Built Snowflake Cortex LLM agents for ~130 C-suite and HRBP users, orchestrating a master agent that delegates to specialized subagents exposed as MCP tools.',
+      'Authored complex SQL views across certified schema layers and architected Power BI service-account schemas with DirectQuery against Snowflake.',
+      'Built Streamlit applications for real-time pipeline monitoring, proxy connectivity management, and on-demand data refresh.',
+      'Delivered back-to-office, global giving, and compensation reference reporting across 12,000 employees, including commute distance and time modeling with the Google Maps API and Python traffic models.',
     ],
   },
   {
@@ -17,9 +20,11 @@ export const work = [
     subtitle: 'Novanta Corporation',
     years: 'Jan 2021 – Dec 2025',
     bullets: [
-      'Sole engineer on the Workday → Snowflake integration, planning through production: raw/stage/prod layers, row access policies, and dynamic masking for 3,500 employees.',
-      'Built Snowflake Cortex LLM apps and agents that encoded years of domain logic and eliminated all 50+ recurring Tier 0 and Tier 1 reporting requests.',
-      'Built the C-suite / CHRO Power BI library plus SharePoint integration via Microsoft Fabric and Snowflake Open Catalog.',
+      'Spearheaded the Workday-to-Snowflake integration as sole engineer from planning through production for 3,500 employees via Web Services and Public API, with raw/staging/production layers, row access policies, dynamic data masking, and nightly maintenance.',
+      'Built Snowflake Cortex LLM applications and agents (Cortex Analyst, Cortex Search) for ~15 C-suite and HRBP users—eliminating all 50+ recurring Tier 0 and Tier 1 reporting requests—alongside Amazon Bedrock prototypes.',
+      'Connected SharePoint to the enterprise data platform using Microsoft Fabric and Snowflake Open Catalog.',
+      'Created a Python toolset of statistical, algorithmic, and ML models (scikit-learn, PyTorch; training on Amazon SageMaker) supporting data-driven decision-making.',
+      'Delivered a library of 50+ Power BI dashboards for the C-suite and CHRO, quantifying the monetary impact of human capital movement and launching a business-level sensitivity analysis platform for capacity planning.',
     ],
   },
   {
@@ -28,8 +33,9 @@ export const work = [
     subtitle: 'Salesforce · contract',
     years: 'Jul 2020 – Dec 2020',
     bullets: [
-      'Led a SuccessFactors conversion app with validation, error handling, and Power BI reliability dashboards.',
-      'Implemented Workday web services and REST pipelines for enterprise workforce migration.',
+      'Defined integration architecture and solution requirements, translating business rules into data validation and processing logic.',
+      'Implemented Workday Web Services and REST API pipelines for enterprise-scale workforce data migration (ingestion, transformation, load).',
+      'Led design and delivery of a full-scale Python data conversion application for SAP SuccessFactors with validation, error handling, automated data quality assurance, and performance monitoring dashboards.',
     ],
   },
   {
@@ -39,8 +45,9 @@ export const work = [
     subtitle: 'Global Atlantic Financial Group',
     years: 'Dec 2017 – Jun 2020',
     bullets: [
-      'Solely designed and built the Greenhouse integration with Oracle HR systems via REST API; maintained and enhanced the existing SuccessFactors integration.',
-      'Owned GLM / GLMM / SARIMAX attrition models through versioning, drift, and CHRO-facing Power BI.',
+      'Solely designed and built the Greenhouse integration via REST API endpoints connecting Oracle HR systems; maintained and enhanced the existing SuccessFactors integration and assessed vendor platform architectures.',
+      'Owned the end-to-end ML model lifecycle (versioning, monitoring, drift analysis) for GLM, GLMM, and SARIMAX attrition and growth models, surfacing predictive outputs to the C-suite and CHRO via executive dashboards.',
+      'Automated ingestion, processing, and reporting pipelines for Bureau of Labor Statistics and Johns Hopkins COVID-19 data, running biweekly cross-functional HR, IT, and vendor delivery alignment.',
     ],
   },
   {

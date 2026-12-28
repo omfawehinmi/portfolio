@@ -125,6 +125,9 @@ export const PLATFORM={
   python:{bg:'#EAF3FB', stroke:'#3776AB', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjggMTI4Ij48bGluZWFyR3JhZGllbnQgaWQ9InB5dGhvbi1vcmlnaW5hbC1hIiBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgeDE9IjcwLjI1MiIgeTE9IjEyMzcuNDc2IiB4Mj0iMTcwLjY1OSIgeTI9IjExNTEuMDg5IiBncmFkaWVudFRyYW5zZm9ybT0ibWF0cml4KC41NjMgMCAwIC0uNTY4IC0yOS4yMTUgNzA3LjgxNykiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzVBOUZENCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzMwNjk5OCIvPjwvbGluZWFyR3JhZGllbnQ+PGxpbmVhckdyYWRpZW50IGlkPSJweXRob24tb3JpZ2luYWwtYiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHgxPSIyMDkuNDc0IiB5MT0iMTA5OC44MTEiIHgyPSIxNzMuNjIiIHkyPSIxMTQ5LjUzNyIgZ3JhZGllbnRUcmFuc2Zvcm09Im1hdHJpeCguNTYzIDAgMCAtLjU2OCAtMjkuMjE1IDcwNy44MTcpIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNGRkQ0M0IiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNGRkU4NzMiLz48L2xpbmVhckdyYWRpZW50PjxwYXRoIGZpbGw9InVybCgjcHl0aG9uLW9yaWdpbmFsLWEpIiBkPSJNNjMuMzkxIDEuOTg4Yy00LjIyMi4wMi04LjI1Mi4zNzktMTEuOCAxLjAwNy0xMC40NSAxLjg0Ni0xMi4zNDYgNS43MS0xMi4zNDYgMTIuODM3djkuNDExaDI0LjY5M3YzLjEzN0gyOS45NzdjLTcuMTc2IDAtMTMuNDYgNC4zMTMtMTUuNDI2IDEyLjUyMS0yLjI2OCA5LjQwNS0yLjM2OCAxNS4yNzUgMCAyNS4wOTYgMS43NTUgNy4zMTEgNS45NDcgMTIuNTE5IDEzLjEyNCAxMi41MTloOC40OTFWNjcuMjM0YzAtOC4xNTEgNy4wNTEtMTUuMzQgMTUuNDI2LTE1LjM0aDI0LjY2NWM2Ljg2NiAwIDEyLjM0Ni01LjY1NCAxMi4zNDYtMTIuNTQ4VjE1LjgzM2MwLTYuNjkzLTUuNjQ2LTExLjcyLTEyLjM0Ni0xMi44MzctNC4yNDQtLjcwNi04LjY0NS0xLjAyNy0xMi44NjYtMS4wMDh6TTUwLjAzNyA5LjU1N2MyLjU1IDAgNC42MzQgMi4xMTcgNC42MzQgNC43MjEgMCAyLjU5My0yLjA4MyA0LjY5LTQuNjM0IDQuNjktMi41NiAwLTQuNjMzLTIuMDk3LTQuNjMzLTQuNjktLjAwMS0yLjYwNCAyLjA3My00LjcyMSA0LjYzMy00LjcyMXoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTAuMjYpIi8+PHBhdGggZmlsbD0idXJsKCNweXRob24tb3JpZ2luYWwtYikiIGQ9Ik05MS42ODIgMjguMzh2MTAuOTY2YzAgOC41LTcuMjA4IDE1LjY1NS0xNS40MjYgMTUuNjU1SDUxLjU5MWMtNi43NTYgMC0xMi4zNDYgNS43ODMtMTIuMzQ2IDEyLjU0OXYyMy41MTVjMCA2LjY5MSA1LjgxOCAxMC42MjggMTIuMzQ2IDEyLjU0NyA3LjgxNiAyLjI5NyAxNS4zMTIgMi43MTMgMjQuNjY1IDAgNi4yMTYtMS44MDEgMTIuMzQ2LTUuNDIzIDEyLjM0Ni0xMi41NDd2LTkuNDEySDYzLjkzOHYtMy4xMzhoMzcuMDEyYzcuMTc2IDAgOS44NTItNS4wMDUgMTIuMzQ4LTEyLjUxOSAyLjU3OC03LjczNSAyLjQ2Ny0xNS4xNzQgMC0yNS4wOTYtMS43NzQtNy4xNDUtNS4xNjEtMTIuNTIxLTEyLjM0OC0xMi41MjFoLTkuMjY4ek03Ny44MDkgODcuOTI3YzIuNTYxIDAgNC42MzQgMi4wOTcgNC42MzQgNC42OTIgMCAyLjYwMi0yLjA3NCA0LjcxOS00LjYzNCA0LjcxOS0yLjU1IDAtNC42MzMtMi4xMTctNC42MzMtNC43MTkgMC0yLjU5NSAyLjA4My00LjY5MiA0LjYzMy00LjY5MnoiIHRyYW5zZm9ybT0idHJhbnNsYXRlKDAgMTAuMjYpIi8+PHJhZGlhbEdyYWRpZW50IGlkPSJweXRob24tb3JpZ2luYWwtYyIgY3g9IjE4MjUuNjc4IiBjeT0iNDQ0LjQ1IiByPSIyNi43NDMiIGdyYWRpZW50VHJhbnNmb3JtPSJtYXRyaXgoMCAtLjI0IC0xLjA1NSAwIDUzMi45NzkgNTU3LjU3NikiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNCOEI4QjgiIHN0b3Atb3BhY2l0eT0iLjQ5OCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzdGN0Y3RiIgc3RvcC1vcGFjaXR5PSIwIi8+PC9yYWRpYWxHcmFkaWVudD48cGF0aCBvcGFjaXR5PSIuNDQ0IiBmaWxsPSJ1cmwoI3B5dGhvbi1vcmlnaW5hbC1jKSIgZD0iTTk3LjMwOSAxMTkuNTk3YzAgMy41NDMtMTQuODE2IDYuNDE2LTMzLjA5MSA2LjQxNi0xOC4yNzYgMC0zMy4wOTItMi44NzMtMzMuMDkyLTYuNDE2IDAtMy41NDQgMTQuODE1LTYuNDE3IDMzLjA5Mi02LjQxNyAxOC4yNzUgMCAzMy4wOTEgMi44NzIgMzMuMDkxIDYuNDE3eiIvPjwvc3ZnPgo='},
   s3:{bg:'#FDECEA', stroke:'#E25444', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+CiAgPHBhdGggZmlsbD0iI0M0NEIzQyIgZD0iTTggMThjMC03LjIgMTAuNy0xMyAyNC0xM3MyNCA1LjggMjQgMTN2MjhjMCA3LjItMTAuNyAxMy0yNCAxM1M4IDUzLjIgOCA0NlYxOHoiLz4KICA8ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOCIgcng9IjI0IiByeT0iMTMiIGZpbGw9IiNGM0IyQTgiLz4KICA8ZWxsaXBzZSBjeD0iMzIiIGN5PSIxOCIgcng9IjE1IiByeT0iNy41IiBmaWxsPSIjN0IxRDEzIi8+CiAgPHBhdGggZmlsbD0iI2ZmZmZmZiIgZD0iTTE4IDMyLjVoMjh2NUgxOHptMCA5aDI4djVIMTh6Ii8+Cjwvc3ZnPgo='},
   openmetadata:{bg:'#F1F0FE', stroke:'#7147E8', src:'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDkiIHZpZXdCb3g9IjAgMCA0MCA0OSIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGcgY2xpcC1wYXRoPSJ1cmwoI2NsaXAwXzIzNjAxXzMxMDYyKSI+CjxtYXNrIGlkPSJtYXNrMF8yMzYwMV8zMTA2MiIgc3R5bGU9Im1hc2stdHlwZTpsdW1pbmFuY2UiIG1hc2tVbml0cz0idXNlclNwYWNlT25Vc2UiIHg9IjAiIHk9IjAiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0OSI+CjxwYXRoIGQ9Ik00MCAwSDBWNDguMzAxOUg0MFYwWiIgZmlsbD0id2hpdGUiLz4KPC9tYXNrPgo8ZyBtYXNrPSJ1cmwoI21hc2swXzIzNjAxXzMxMDYyKSI+CjxwYXRoIGQ9Ik0wLjAwMDYzMDE0IDkuODEyNUwwIDM4LjIzMzlDMC4wODU5NzIxIDQzLjgwMjQgOS4wMDc3IDQ4LjMwMzEgMjAgNDguMzAzMUMzMC45OTIzIDQ4LjMwMzEgMzkuOTEzNCA0My44MDI0IDM5Ljk5OTMgMzguMjMzOUw0MCA5LjgxMjVDMzkuOTE0IDE1LjM4MTEgMzAuOTkyMyAxOS44ODE4IDIwIDE5Ljg4MThDOS4wMDc3IDE5Ljg4MTggMC4wODY2MDIzIDE1LjM4MTEgMC4wMDA2MzAxNCA5LjgxMjVaIiBmaWxsPSJ1cmwoI3BhaW50MF9saW5lYXJfMjM2MDFfMzEwNjIpIi8+CjxwYXRoIGQ9Ik0yMCAyMC4zNzc0QzMxLjA0NTcgMjAuMzc3NCA0MCAxNS44MTU3IDQwIDEwLjE4ODZDNDAgNC41NjE2MiAzMS4wNDU3IDAgMjAgMEM4Ljk1NDM0IDAgMCA0LjU2MTYyIDAgMTAuMTg4NkMwIDE1LjgxNTcgOC45NTQzNCAyMC4zNzc0IDIwIDIwLjM3NzRaTTIwLjA3OTkgMTUuNDA1M0MyNS42MDI4IDE1LjQwNTMgMzAuMDggMTMuMTI0NSAzMC4wOCAxMC4zMTA5QzMwLjA4IDcuNDk3NDEgMjUuNjAyOCA1LjIxNjYgMjAuMDc5OSA1LjIxNjZDMTQuNTU3MSA1LjIxNjYgMTAuMDggNy40OTc0MSAxMC4wOCAxMC4zMTA5QzEwLjA4IDEzLjEyNDUgMTQuNTU3MSAxNS40MDUzIDIwLjA3OTkgMTUuNDA1M1oiIGZpbGwtcnVsZT0iZXZlbm9kZCIgY2xpcC1ydWxlPSJldmVub2RkIiBmaWxsPSIjOEQ2QUYxIi8+CjxwYXRoIGQ9Ik0xMy42ODQyIDM0LjQ5NjJWNDEuMDQ1OEMxMy42ODQyIDQxLjYyNTMgMTMuMDU4MiA0MS45ODg2IDEyLjU1NSA0MS43MDExTDcuMzAyMTggMzguNjk5NEM3LjA2NzAxIDM4LjU2NTEgNi45MjE4OCAzOC4zMTUgNi45MjE4OCAzOC4wNDQyVjIyLjc1NjlDNi45MjE4OCAyMi4xNjg0IDcuNTY1NDQgMjEuODA2NCA4LjA2ODQ2IDIyLjExMThMMTkuNjU2OCAyOS4xNTAyQzE5Ljg5NTEgMjkuMjk0OSAyMC4xOTM3IDI5LjI5NjUgMjAuNDMzNSAyOS4xNTQ0TDMyLjM0ODQgMjIuMDkxQzMyLjg1MTUgMjEuNzkyOCAzMy40ODggMjIuMTU1NCAzMy40ODggMjIuNzQwMlYzOC4zNDc1QzMzLjQ4OCAzOC42MjgyIDMzLjMzMjIgMzguODg1OCAzMy4wODM1IDM5LjAxNjFMMjcuODMwNiA0MS43Njc2QzI3LjMyODEgNDIuMDMwNyAyNi43MjU3IDQxLjY2NjMgMjYuNzI1NyA0MS4wOTlWMzQuNDYzNkMyNi43MjU3IDMzLjg4NTUgMjYuMTAyMiAzMy41MjIgMjUuNTk5MSAzMy44MDY5TDIwLjQyNTIgMzYuNzM2N0MyMC4xODk0IDM2Ljg3MDIgMTkuOTAwMiAzNi44NjcxIDE5LjY2NzQgMzYuNzI4NkwxNC44MjQ4IDMzLjg0NzZDMTQuMzIxNyAzMy41NDgyIDEzLjY4NDIgMzMuOTEwNyAxMy42ODQyIDM0LjQ5NjJaIiBmaWxsPSJ3aGl0ZSIvPgo8L2c+CjwvZz4KPGRlZnM+CjxsaW5lYXJHcmFkaWVudCBpZD0icGFpbnQwX2xpbmVhcl8yMzYwMV8zMTA2MiIgeDE9IjIwIiB5MT0iMTQuMTk3NSIgeDI9IjIwIiB5Mj0iNDguMzAzMSIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjMzUxOThFIi8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzhENkFGMSIvPgo8L2xpbmVhckdyYWRpZW50Pgo8Y2xpcFBhdGggaWQ9ImNsaXAwXzIzNjAxXzMxMDYyIj4KPHJlY3Qgd2lkdGg9IjQwIiBoZWlnaHQ9IjQ4LjMwMTkiIGZpbGw9IndoaXRlIi8+CjwvY2xpcFBhdGg+CjwvZGVmcz4KPC9zdmc+'},
+  powerbi:{bg:'#FFF8E6', stroke:'#E6AD10', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3QgeD0iMzgiIHk9IjYiIHdpZHRoPSIxNiIgaGVpZ2h0PSI1MiIgcng9IjMiIGZpbGw9IiNDODdFMEUiLz48cmVjdCB4PSIyNCIgeT0iMjAiIHdpZHRoPSIxNiIgaGVpZ2h0PSIzOCIgcng9IjMiIGZpbGw9IiNFNkFEMTAiLz48cmVjdCB4PSIxMCIgeT0iMzQiIHdpZHRoPSIxNiIgaGVpZ2h0PSIyNCIgcng9IjMiIGZpbGw9IiNGMkM4MTEiLz48L3N2Zz4='},
+  webpage:{bg:'#EFF6FF', stroke:'#2563EB', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PHJlY3QgeD0iNiIgeT0iMTAiIHdpZHRoPSI1MiIgaGVpZ2h0PSI0NCIgcng9IjYiIGZpbGw9IiNGRkZGRkYiIHN0cm9rZT0iIzI1NjNFQiIgc3Ryb2tlLXdpZHRoPSIzLjUiLz48cGF0aCBkPSJNNiAyMiBINTgiIHN0cm9rZT0iIzI1NjNFQiIgc3Ryb2tlLXdpZHRoPSIzIi8+PGNpcmNsZSBjeD0iMTUiIGN5PSIxNiIgcj0iMi4yIiBmaWxsPSIjRUY0NDQ0Ii8+PGNpcmNsZSBjeD0iMjIiIGN5PSIxNiIgcj0iMi4yIiBmaWxsPSIjRjU5RTBCIi8+PGNpcmNsZSBjeD0iMjkiIGN5PSIxNiIgcj0iMi4yIiBmaWxsPSIjMTBCOTgxIi8+PHJlY3QgeD0iMTMiIHk9IjI5IiB3aWR0aD0iMjIiIGhlaWdodD0iMTciIHJ4PSIyLjUiIGZpbGw9IiNEQkVBRkUiIHN0cm9rZT0iIzI1NjNFQiIgc3Ryb2tlLXdpZHRoPSIyIi8+PHBhdGggZD0iTTQwIDMxIEg1MSBNNDAgMzggSDUxIE00MCA0NSBINDciIHN0cm9rZT0iIzI1NjNFQiIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWxhcD0icm91bmQiLz48L3N2Zz4='},
+  oxigraph:{bg:'#F3E8FF', stroke:'#7C3AED', src:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+PGxpbmUgeDE9IjMyIiB5MT0iMTYiIHgyPSIxNiIgeTI9IjQ2IiBzdHJva2U9IiM3QzNBRUQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjMyIiB5MT0iMTYiIHgyPSI0OCIgeTI9IjQ2IiBzdHJva2U9IiM3QzNBRUQiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGxpbmUgeDE9IjE2IiB5MT0iNDYiIHgyPSI0OCIgeTI9IjQ2IiBzdHJva2U9IiM5MzMzRUEiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PGNpcmNsZSBjeD0iMzIiIGN5PSIxNiIgcj0iOS41IiBmaWxsPSIjN0MzQUVEIi8+PGNpcmNsZSBjeD0iMTYiIGN5PSI0NiIgcj0iOC41IiBmaWxsPSIjQTg1NUY3Ii8+PGNpcmNsZSBjeD0iNDgiIGN5PSI0NiIgcj0iOC41IiBmaWxsPSIjMTJCNzZBIi8+PC9zdmc+'},
 };
 const BADGE=14;
 const BADGE_MAX=22;
@@ -186,9 +189,10 @@ const begin=(compact,inst="",opts={})=>{
 // 1. Lead: zone overview, left to right. Data and read path in accent; the write path is ink and dashed.
 const CLIENT_MARKS=['person','grokbot'];
 const SOURCES=[['Monarch','monarch'],['Gmail','gmail'],['Drive','drive'],['YouTube','youtube']];
-export function dLead(D,tall, inst=""){
-  begin(false,inst,{lead:1});ID=(tall?'lT':'lW')+inst;const N=D.lead,K=D.code;let o='',a='';
- if(!tall){const W=752,H=316;
+export function dLead(D,tall, inst="", width=0){
+  const useTall = Boolean(tall) || (width > 0 && width < 580);
+  begin(false,inst,{lead:1});if(useTall)setDensity(1);ID=(useTall?'lT':'lW')+inst;const N=D.lead,K=D.code;let o='',a='';
+ if(!useTall){const W=752,H=316;
   [[12,'Sources'],[104,'Scheduler'],[244,'Snowflake'],[412,'Catalogs'],[550,'MCP servers'],[666,'Clients']].forEach(([x,t])=>o+=lab(x,20,t,C.sub));
   SOURCES.forEach(([t,p],i)=>o+=node('box',12,48+i*56,74,n2(t),{h:36,z:'src',platform:p}).g);
   const af=n2('Airflow','',10);const ah=node('box',104,0,80,af,{h:40}).h;o+=node('box',104,Math.round(141-ah/2),80,af,{h:40,z:'src',hero:1,platform:'airflow'}).g;
@@ -205,22 +209,22 @@ export function dLead(D,tall, inst=""){
   a+=arrow('M602,216 V262 Q602,266 598,266 H406 Q402,266 402,262 V164 Q402,160 398,160 H374','w');
   o+=tag(497,266,'write path',{light:1})+legend(12,300,['src','data','agent']);
   return svg(W,H,N.title,a+o)}
- const W=330;let y=10;const row=(label,h,f)=>{o+=lab(12,y+8,label,C.sub);f(y+18);y+=h+18+18};
- row('Sources',40,yy=>SOURCES.forEach(([t,p],i)=>o+=node('box',12+i*78,yy,72,n2(t),{h:40,z:'src',platform:p}).g));
- a+=arrow(`M165,${y-16} V${y-2}`,'c');
- row('Scheduler',38,yy=>o+=node('box',115,yy,100,n2('Airflow','',10),{h:38,z:'src',hero:1,platform:'airflow'}).g);
- a+=arrow(`M165,${y-16} V${y-2}`,'c');const sy=y;
- o+=group(6,y+12,318,82,'',{z:'data'});
- row('Snowflake',58,yy=>[['Landing schema',K.raw],['Conformed schema',K.core],['Analytics schema',K.analytics]].forEach(([t,k],i)=>o+=node('cyl',14+i*102,yy+4,96,n2(t,'',9.6,k,'data'),{h:52,z:'data',hero:i==1,platform:'snowflake'}).g));
- a+=arrow(`M250,${y-10} V${y-2}`,'c');
- row('Catalogs',42,yy=>{o+=node('box',12,yy,148,n2('Semantic views','',10,K.svOps,'data'),{h:42,z:'data'}).g+node('box',170,yy,148,n2('Cortex Search services','',10,K.cs,'data'),{h:42,z:'data'}).g});
- a+=arrow(`M86,${y-16} V${y-2}`,'c');const my=y;
- row('MCP servers',46,yy=>{o+=node('box',12,yy,148,n2('Read MCP server','',10,K.readSrv,'agent'),{h:46,z:'agent',hero:1,platform:'mcp'}).g+node('box',170,yy,148,n2('Write MCP server','',10,K.writeSrv,'agent'),{h:46,z:'agent',hero:1,platform:'mcp'}).g});
- a+=arrow(`M86,${y-16} V${y-2}`,'c')+arrow(`M244,${y-2} V${y-16}`,'w');
- row('Clients',40,yy=>{o+=node('box',12,yy,148,n2('Read clients'),{h:40,platform:CLIENT_MARKS}).g+node('box',170,yy,148,n2('Write client'),{h:40,platform:CLIENT_MARKS}).g});
- a+=arrow(`M318,${my+41} H322 Q326,${my+41} 326,${my+37} V${sy+104} Q326,${sy+100} 322,${sy+100} H200 Q196,${sy+100} 196,${sy+96} V${sy+82}`,'w');
+ const W=400;let y=10;const row=(label,h,f)=>{o+=lab(12,y+8,label,C.sub);f(y+20);y+=h+20+20};
+ row('Sources',44,yy=>SOURCES.forEach(([t,p],i)=>o+=node('box',12+i*95,yy,88,n2(t,'',10),{h:44,z:'src',platform:p}).g));
+ a+=arrow(`M200,${y-18} V${y-2}`,'c');
+ row('Scheduler',44,yy=>o+=node('box',130,yy,140,n2('Airflow','',10.5),{h:44,z:'src',hero:1,platform:'airflow'}).g);
+ a+=arrow(`M200,${y-18} V${y-2}`,'c');const sy=y;
+ o+=group(8,y+14,384,86,'',{z:'data'});
+ row('Snowflake',64,yy=>[['Landing schema',K.raw],['Conformed schema',K.core],['Analytics schema',K.analytics]].forEach(([t,k],i)=>o+=node('cyl',16+i*124,yy+4,116,n2(t,'',9.8,k,'data'),{h:56,z:'data',hero:i==1,platform:'snowflake'}).g));
+ a+=arrow(`M298,${y-12} V${y-2}`,'c');
+ row('Catalogs',48,yy=>{o+=node('box',12,yy,182,n2('Semantic views','',10,K.svOps,'data'),{h:48,z:'data',platform:'snowflake'}).g+node('box',206,yy,182,n2('Cortex Search services','',10,K.cs,'data'),{h:48,z:'data',platform:'snowflake'}).g});
+ a+=arrow(`M103,${y-18} V${y-2}`,'c');const my=y;
+ row('MCP servers',50,yy=>{o+=node('box',12,yy,182,n2('Read MCP server','',10,K.readSrv,'agent'),{h:50,z:'agent',hero:1,platform:'mcp'}).g+node('box',206,yy,182,n2('Write MCP server','',10,K.writeSrv,'agent'),{h:50,z:'agent',hero:1,platform:'mcp'}).g});
+ a+=arrow(`M103,${y-18} V${y-2}`,'c')+arrow(`M297,${y-2} V${y-18}`,'w');
+ row('Clients',46,yy=>{o+=node('box',12,yy,182,n2('Read clients','',10),{h:46,platform:CLIENT_MARKS}).g+node('box',206,yy,182,n2('Write client','',10),{h:46,platform:CLIENT_MARKS}).g});
+ a+=arrow(`M388,${my+45} H392 Q396,${my+45} 396,${my+41} V${sy+108} Q396,${sy+104} 392,${sy+104} H204 Q200,${sy+104} 200,${sy+100} V${sy+84}`,'w');
  o+=legend(12,y+2,['src','data','agent'],W-12);
- return svg(W,y+26,N.title,a+o)};
+ return svg(W,y+20,N.title,a+o)};
 
 // 2. MCP: three servers with agents + summarized tool families (not only the R/W split).
 export function dMcp(D, inst=""){
@@ -308,24 +312,58 @@ export function dErd(D, inst=""){
  o+='</g>';
  return svg(W,noteY+noteH+16,D.erd.title,a+o)};
 
-// 4. Pipelines: BPMN-style lanes with hairline separators and mono lane labels, events, gateway, tasks.
-export function dPipes(D, inst=""){
-  begin(true,inst);ID='p'+inst;const Pp=D.pipes,K=D.code;const W=400,H=284;let o='',a='';
- const lanes=[['Sources',0,60],['Airflow',60,120],['Snowflake',180,96]];
- lanes.forEach(([t,y],i)=>{if(i)o+=`<line x1="8" y1="${y}" x2="${W-8}" y2="${y}" stroke="${C.soft}"/>`;o+=lab(12,y+10,t,i<2?Z.src.k:Z.data.k)});
-  o+=discNode(22,32,11,'', '▶',{id:'start',glyphSz:9}).g;
-  const t1=node('box',44,18,170,n2('Source feeds','',8.8),{h:26,z:'src',platform:['youtube','drive','gmail','monarch']});o+=t1.g;
- o+=discNode(100,122,14,'','◇',{id:'gateway',glyphSz:11}).g;
- const ex=node('box',210,92,168,n2('Extract and land','',8.8,K.land,'src'),{h:28,z:'src'});o+=ex.g;
- const oc=node('box',210,132,168,n2(Pp.ocr.t,Pp.ocr.s,8.6,K.ocr,'src'),{h:28,z:'src'});o+=oc.g;
- o+=tag(154,108,'Monarch / Gmail',{light:1})+tag(154,158,'Google Drive Docs',{light:1});
- const ld=node('box',232,210,144,n2('RAW and CORE','',8.8,K.raw+', '+K.core,'data'),{h:34,z:'data',platform:'snowflake'});o+=ld.g;
- const db=node('box',140,216,78,n2(Pp.dbt.t,'',8.6),{h:26,z:'data',platform:'dbt'});o+=db.g;
- const ts=node('box',78,216,48,n2('Tests','',8.6),{h:26});o+=ts.g;
- o+=discNode(34,229,10,'', '●',{id:'end',glyphSz:8}).g+legend(14,270,['src','data']);
- a+=arrow('M29,32 H42','c')+arrow(`M104,${18+t1.h} V106`,'c')+arrow('M114,122 H120 Q124,122 124,118 V108 Q124,104 128,104 H208','c')+arrow('M100,136 V150 Q100,154 104,154 H208','c');
- a+=arrow('M378,106 H384 Q388,106 388,110 V225 Q388,229 384,229 H378','c')+arrow(`M294,${132+oc.h} V208`,'c')+arrow('M232,227 H220','c')+arrow('M140,229 H128','c')+arrow('M78,229 H44','c');
- return svg(W,H,Pp.title,a+o)};
+// 4. Pipelines: BPMN-style lanes with dashed Style A groups, readable typography, events, gateway, tasks.
+export function dPipes(D, inst="", width=0){
+  begin(false,inst);setDensity(1);ID='p'+inst;const Pp=D.pipes,K=D.code;let o='',a='';
+  const narrow = width > 0 && width < 440;
+  if(narrow){
+    const W=360,pad=10,iw=W-2*pad;
+    let y=8;
+    o+=group(pad,y,iw,84,'Sources',{z:'src'});
+    const s1=node('box',pad+10,y+24,iw-20,n2('Source feeds','Monarch · Gmail · Drive · YouTube · MyChart',10.5),{h:50,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
+    o+=s1.g; y+=84;
+    a+=arrow(`M${W/2},${y} V${y+16}`,'c'); y+=18;
+    o+=group(pad,y,iw,154,'Airflow',{z:'src'});
+    const ex=node('box',pad+10,y+24,iw-20,n2('Extract and land','',10.5,K.land,'src'),{h:54,z:'src',hero:1,platform:'airflow'});
+    const oc=node('box',pad+10,y+88,iw-20,n2(Pp.ocr.t,Pp.ocr.s,10,K.ocr,'src'),{h:56,z:'src',platform:'python'});
+    o+=ex.g+oc.g; y+=154;
+    a+=arrow(`M${W/2},${y} V${y+16}`,'c'); y+=18;
+    o+=group(pad,y,iw,166,'Snowflake',{z:'data'});
+    const ld=node('cyl',pad+10,y+24,iw-20,n2('RAW and CORE','',10.5,K.raw+', '+K.core,'data'),{h:54,z:'data',hero:1,platform:'snowflake'});
+    const halfW=Math.floor((iw-30)/2);
+    const db=node('box',pad+10,y+96,halfW,n2(Pp.dbt.t,'',10),{h:50,z:'data',platform:'dbt'});
+    const ts=node('box',pad+20+halfW,y+96,halfW,n2('Tests / QA','',10),{h:50});
+    o+=ld.g+db.g+ts.g;
+    a+=arrow(`M${pad+10+halfW/2},${y+78} V${y+94}`,'c')+arrow(`M${pad+10+halfW},${y+121} H${pad+18+halfW}`,'c');
+    return svg(W,y+174,Pp.title,a+o);
+  }
+  const W=680,H=376;
+  o+=group(8,6,664,90,'Sources',{z:'src'});
+  o+=discNode(36,56,15,'','▶',{id:'start',glyphSz:11}).g;
+  const t1=node('box',72,30,584,n2('Source feeds','Monarch · Gmail · Google Drive · YouTube · MyChart',12.5),{h:52,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
+  o+=t1.g;
+
+  o+=group(8,108,664,146,'Airflow',{z:'src'});
+  o+=discNode(124,185,18,'','◇',{id:'gateway',glyphSz:14}).g;
+  const ex=node('box',356,128,300,n2('Extract and land','',12.5,K.land,'src'),{h:52,z:'src',hero:1,platform:'airflow'});
+  const oc=node('box',356,192,300,n2(Pp.ocr.t,Pp.ocr.s,12,K.ocr,'src'),{h:52,z:'src',platform:'python'});
+  o+=ex.g+oc.g;
+  o+=tag(248,154,'Monarch / Gmail / MyChart',{light:1})+tag(248,218,'Google Drive Docs',{light:1});
+
+  o+=group(8,266,664,102,'Snowflake',{z:'data'});
+  const ld=node('cyl',442,292,214,n2('RAW and CORE','',12.5,K.raw+', '+K.core,'data'),{h:58,z:'data',hero:1,platform:'snowflake'});
+  const db=node('box',250,296,164,n2(Pp.dbt.t,'',12),{h:50,z:'data',platform:'dbt'});
+  const ts=node('box',110,296,112,n2('Tests / QA','',12),{h:50});
+  o+=ld.g+db.g+ts.g+discNode(52,321,15,'','●',{id:'end',glyphSz:11}).g;
+
+  a+=arrow('M51,56 H70','c');
+  a+=arrow(`M124,${30+t1.h} V165`,'c');
+  a+=arrow('M142,185 H152 Q158,185 158,179 V160 Q158,154 164,154 H354','c');
+  a+=arrow('M124,203 V212 Q124,218 130,218 H354','c');
+  a+=arrow('M656,154 H662 Q666,154 666,158 V317 Q666,321 662,321 H658','c');
+  a+=arrow(`M549,${192+oc.h} V290`,'c');
+  a+=arrow('M442,321 H416','c')+arrow('M250,321 H224','c')+arrow('M110,321 H69','c');
+  return svg(W,H,Pp.title,a+o)};
 
 // 6. Security and infrastructure: one row per layer, four cards across.
 export function dInfra(D, inst=""){
@@ -389,25 +427,25 @@ export function dWorkflow(D, inst="", platformId){
   const GATE={c:'#b54708',f:'#fffaeb',s:'#fedf89'};
   const steps=[{t:'Pull request',s:P.path},...P.pr,{t:'Merge',s:P.merge},...P.post];
   const narrow=typeof window!=='undefined'&&window.innerWidth<560;
-  const pad=10,gx=22,cols=narrow?2:3,cw=154;
+  const pad=10,gx=18,cols=narrow?2:3,cw=156;
   const W=pad*2+cols*cw+(cols-1)*gx;
-  const tsz=9.4,ssz=8.2,gsz=7.6,lh=1.25;
+  const tsz=10.6,ssz=9.3,gsz=8.4,lh=1.26;
   const lay=(st)=>{const tl=wrapW(st.t,cw-18,tsz,600),sl=st.s?wrapW(st.s,cw-18,ssz,400):[];
-    return {st,tl,sl,h:12+tl.length*tsz*lh+sl.length*ssz*lh+(st.gate?20:0)}};
+    return {st,tl,sl,h:14+tl.length*tsz*lh+sl.length*ssz*lh+(st.gate?22:0)}};
   const card=(x,y,h,c,i)=>{const st=c.st;const hero=!!st.gate;let g='',ty=y+8;
     c.tl.forEach((l)=>{g+=T(x+9,ty+tsz*lh/2,l,{sz:tsz,w:600,a:'start',c:LIAM.ink});ty+=tsz*lh});
     c.sl.forEach((l)=>{g+=T(x+9,ty+ssz*lh/2,l,{sz:ssz,a:'start',c:LIAM.schema});ty+=ssz*lh});
-    if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+14;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="14" rx="7" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.4,st.gate,{sz:gsz,w:600,c:GATE.c})}
+    if(st.gate){const pw=meas(st.gate,gsz,600)/0.9+16;g+=`<rect x="${x+9}" y="${ty+4}" width="${pw}" height="15" rx="7.5" fill="${GATE.f}" stroke="${GATE.s}"/>`+T(x+9+pw/2,ty+11.8,st.gate,{sz:gsz,w:600,c:GATE.c})}
     return `<g class="nd" data-node="wf-${i}" data-b="${x},${y},${cw},${h},9,8" data-shape="box"><g class="nd-face" filter="url(#${ID}sh)"><rect x="${x}" y="${y}" width="${cw}" height="${h}" rx="8" fill="${hero?'#f4fbf7':'#fff'}" stroke="${hero?LIAM.green:LIAM.border}" stroke-width="${hero?1.5:1}"/></g>${g}</g>`};
   // Shared trunk: small, top-right, out of the way of the platform flow.
-  const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?6.8:7.6,ph=16,pg=narrow?10:14;
+  const tr=[['Branch + PR',0],['Required checks','github'],['Merge to main',0]];const psz=narrow?7.4:8.4,ph=18,pg=narrow?10:12;
   const tws=tr.map(([t])=>meas(t,psz,600)/0.9+14);const tw=tws.reduce((s,w)=>s+w,0)+pg*(tr.length-1);
   let x=W-pad-tw;const ty0=6;
-  if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
+  if(!narrow)o+=T(x-8,ty0+ph/2,'EVERY CHANGE',{sz:7.5,w:600,ls:.5,mono:1,c:LIAM.schema,a:'end'});
   tr.forEach(([t],k)=>{const w=tws[k];o+=`<g class="nd" data-node="wf-trunk-${k}" data-b="${x},${ty0},${w},${ph},7,0" data-shape="pill"><g class="nd-face"><rect x="${x}" y="${ty0}" width="${w}" height="${ph}" rx="${ph/2}" fill="${k===2?'#f4fbf7':'#fff'}" stroke="${k===2?LIAM.green:LIAM.border}"/></g>`+T(x+w/2,ty0+ph/2+0.4,t,{sz:psz,w:600,c:LIAM.ink})+'</g>';
     if(k<tr.length-1)a+=arrow(`M${x+w+2},${ty0+ph/2} H${x+w+pg-3}`,'c');x+=w+pg});
   let y=ty0+ph+14;
-  if(narrow){o+=lab(pad,y,`${P.label} release path`);y+=12}else o+=lab(pad,ty0+ph/2,`${P.label} release path`);const C2=steps.map(lay);const rows=[];
+  o+=lab(pad,y,`${P.label} release path`);y+=14;const C2=steps.map(lay);const rows=[];
   for(let r=0;r<C2.length;r+=cols)rows.push(C2.slice(r,r+cols));
   let prev=null;
   rows.forEach((row,ri)=>{const h=Math.max(...row.map((c)=>c.h));
@@ -418,11 +456,11 @@ export function dWorkflow(D, inst="", platformId){
     y+=h+18});
   // Other platforms, one dashed summary each: what their chips open.
   const others=Wf.platforms.filter((p)=>p.id!==P.id);const sc=narrow?1:others.length;
-  const sw=(W-2*pad-(sc-1)*10)/sc;const ssz2=8;
+  const sw=(W-2*pad-(sc-1)*10)/sc;const ssz2=8.8;
   const sums=others.map((p)=>wrapW(`${p.label} · ${p.summary}`,sw-18,ssz2,400));
-  for(let r=0;r<others.length;r+=sc){const grp=others.slice(r,r+sc);const sh=Math.max(...grp.map((_,k)=>sums[r+k].length))*ssz2*lh+14;
+  for(let r=0;r<others.length;r+=sc){const grp=others.slice(r,r+sc);const sh=Math.max(...grp.map((_,k)=>sums[r+k].length))*ssz2*lh+16;
     grp.forEach((p,k)=>{const sx=pad+k*(sw+10);const L=sums[r+k];o+=`<rect x="${sx}" y="${y}" width="${sw}" height="${sh}" rx="8" fill="none" stroke="${LIAM.border}" stroke-dasharray="3.5 3.5"/>`;
-      L.forEach((l,li)=>{const yy=y+7+(li+0.5)*ssz2*lh;
+      L.forEach((l,li)=>{const yy=y+8+(li+0.5)*ssz2*lh;
         if(li===0&&l.startsWith(p.label)){const rest=l.slice(p.label.length);o+=`<text x="${sx+9}" y="${yy}" dominant-baseline="middle" font-family="${F}" font-size="${ssz2}" fill="${LIAM.schema}"><tspan font-weight="600" fill="${LIAM.ink}">${esc(p.label)}</tspan>${esc(rest)}</text>`}
         else o+=T(sx+9,yy,l,{sz:ssz2,a:'start',c:LIAM.schema})})});
     y+=sh+8}
@@ -461,68 +499,50 @@ export function dDatabase(D, dbId, inst=""){
   begin(false,inst);ID='liam'+inst+(dbId||'ledger');
   const model=ERD_MODELS[dbId]||ERD_MODELS.ledger;
   if(!model) return '';
-  const isTile=String(inst||'').includes('tile')||inst==='t'||inst==='tile';
-  // Tile: compact thumbnail (original card size). Popup: schema-column layout, denser nodes.
-  const scale=isTile?0.72:1;
-  const headH=isTile?Math.round(34*scale):20;
-  const rowH=isTile?Math.round(24*scale):13;
-  const padX=isTile?Math.round(10*scale):6;
-  const nameSz=isTile?Math.max(9,10.5*scale):7.6;
-  const typeSz=isTile?Math.max(8,9.2*scale):6.6;
-  const schemaSz=isTile?Math.max(7.5,8.5*scale):6.2;
-  const cardW=isTile?Math.round(200*scale):152;
-  const gapX=12, gapY=isTile?10:8;
-  let laid=model.tables;
-  let schemaLabels=[]; // [{schema,x,y}]
-  if(isTile){
-    // Compact Style-A style strip for the card thumbnail - first ~5 tables only
-    const preview=model.tables.slice(0,5);
-    laid=[];
-    let x=16;
-    preview.forEach((t,i)=>{
-      laid.push({...t, x, y:44, w:cardW});
-      x+=cardW+gapX;
-    });
-  } else {
-    // Popup: one column per schema (grouped), clear headers - scroll vertically within columns
-    const bySchema={};
-    model.tables.forEach((t)=>{
-      const s=t.schema||'OTHER';
-      (bySchema[s]||(bySchema[s]=[])).push(t);
-    });
-    const order=[...SCHEMA_COL_ORDER.filter((s)=>bySchema[s]), ...Object.keys(bySchema).filter((s)=>!SCHEMA_COL_ORDER.includes(s)).sort()];
-    laid=[]; schemaLabels=[];
-    // Leave room under title+subtitle so schema header chips don't cover the lede
-    // Five schema columns per band keeps every database at the same viewBox width, so table cards render at one size.
-    let headerY=48;
-    for(let b=0;b<order.length;b+=ERD_COLS){
-      let bandBottom=headerY+12;
-      order.slice(b,b+ERD_COLS).forEach((schema, ci)=>{
-        const x=16+ci*(cardW+gapX);
-        schemaLabels.push({schema, x, y:headerY});
-        let y=headerY+12;
-        bySchema[schema].forEach((t)=>{
-          const h=headH+t.cols.length*rowH+4;
-          laid.push({...t, x, y, w:cardW});
-          y+=h+gapY;
-        });
-        bandBottom=Math.max(bandBottom,y);
+  const scale=1;
+  const headH=20;
+  const rowH=13;
+  const padX=6;
+  const nameSz=7.6;
+  const typeSz=6.6;
+  const schemaSz=6.2;
+  const cardW=152;
+  const gapX=12, gapY=8;
+  // Always render full schema-column ERD (all tables, columns, PK/FK icons, and edges)
+  const bySchema={};
+  model.tables.forEach((t)=>{
+    const s=t.schema||'OTHER';
+    (bySchema[s]||(bySchema[s]=[])).push(t);
+  });
+  const order=[...SCHEMA_COL_ORDER.filter((s)=>bySchema[s]), ...Object.keys(bySchema).filter((s)=>!SCHEMA_COL_ORDER.includes(s)).sort()];
+  const laid=[]; const schemaLabels=[]; // [{schema,x,y}]
+  // Five schema columns per band keeps every database at the same viewBox width, so table cards render at one size.
+  let headerY=48;
+  for(let b=0;b<order.length;b+=ERD_COLS){
+    let bandBottom=headerY+12;
+    order.slice(b,b+ERD_COLS).forEach((schema, ci)=>{
+      const x=16+ci*(cardW+gapX);
+      schemaLabels.push({schema, x, y:headerY});
+      let y=headerY+12;
+      bySchema[schema].forEach((t)=>{
+        const h=headH+t.cols.length*rowH+4;
+        laid.push({...t, x, y, w:cardW});
+        y+=h+gapY;
       });
-      headerY=bandBottom+24;
-    }
+      bandBottom=Math.max(bandBottom,y);
+    });
+    headerY=bandBottom+24;
   }
   const tables={}; let maxX=0,maxY=0; let o='',a='';
-  o+=T(16,isTile?18:14,model.title,{sz:isTile?12:12,w:600,a:'start',c:LIAM.ink});
-  if(!isTile){
-    schemaLabels.forEach((lab)=>{
-      o+=`<rect x="${lab.x}" y="${lab.y-11}" width="${cardW}" height="16" rx="4" fill="${LIAM.header}" stroke="${LIAM.border}"/>`;
-      o+=T(lab.x+cardW/2,lab.y-3,lab.schema,{sz:8,w:600,mono:1,c:LIAM.schema});
-    });
-  }
+  o+=T(16,14,model.title,{sz:12,w:600,a:'start',c:LIAM.ink});
+  schemaLabels.forEach((lab)=>{
+    o+=`<rect x="${lab.x}" y="${lab.y-11}" width="${cardW}" height="16" rx="4" fill="${LIAM.header}" stroke="${LIAM.border}"/>`;
+    o+=T(lab.x+cardW/2,lab.y-3,lab.schema,{sz:8,w:600,mono:1,c:LIAM.schema});
+  });
 
   const tableGeom=(t)=>{
     const w=t.w||cardW;
-    const h=headH+t.cols.length*rowH+(isTile?Math.round(4*scale):4);
+    const h=headH+t.cols.length*rowH+4;
     return {x:t.x, y:t.y, w, h};
   };
 
@@ -545,7 +565,7 @@ export function dDatabase(D, dbId, inst=""){
     else { x1=ag.x+ag.w/2; x2=bg.x+bg.w/2; }
     // Orthogonal-ish cubic like Style A (no Issuing arrowheads, Liam gray connectors)
     const mx=(x1+x2)/2;
-    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="${isTile?Math.max(1.1,1.25*scale):1.1}"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+    a+=`<path class="edge" d="M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}" fill="none" stroke="${LIAM.conn}" stroke-width="1.1"/>`+flowPath(`M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
   });
 
   laid.forEach((t,ti)=>{
@@ -587,14 +607,13 @@ export function dDatabase(D, dbId, inst=""){
     o+=g+'</g>';
   });
 
-  const legendY=maxY+(isTile?16:18);
+  const legendY=maxY+18;
   o+=`<circle cx="20" cy="${legendY}" r="4.5" fill="none" stroke="${LIAM.green}" stroke-width="1.25"/><circle cx="20" cy="${legendY}" r="1.6" fill="${LIAM.green}"/>`;
   o+=T(32,legendY,'PK',{sz:9,c:LIAM.schema,a:'start'});
   o+=`<path d="M58,${legendY-3} h6 a3.2,3.2 0 0 1 0,6 h-3" fill="none" stroke="${LIAM.green}" stroke-width="1.25"/>`;
   o+=T(80,legendY,'FK',{sz:9,c:LIAM.schema,a:'start'});
-  const fullW=isTile?Math.max(720,maxX+20):16+ERD_COLS*(cardW+gapX)-gapX+24;
+  const fullW=16+ERD_COLS*(cardW+gapX)-gapX+24;
   const fullH=legendY+16;
-  // Tile returns compact viewBox matching card thumbnail (original size - not an enlarged clip)
   return svg(fullW,fullH,`${model.title} ERD`,a+o,'bx-arch--liam')};
 
 export function dAirflow(D, inst=""){
@@ -691,9 +710,10 @@ const pcard=(x,y,w,c,o={})=>{
   const bk=d/2*0.72,badge=c.logo&&PLATFORM[c.logo]?platformBadge(cx+bk-w+BADGE/2+4,cy+bk-BADGE/2+4,w,BADGE,c.logo):'';
   return {h,g:`<g class="nd" data-node="${esc(c.t)}" data-b="${cx-d/2-4},${y},${d+8},${h},9,6" data-shape="box">${tok}${g}${badge}</g>`}};
 
-export function dDbt(D, inst=""){
+export function dDbt(D, inst="", width=0){
   begin(true,inst);setDensity(1);ID='db'+inst;const B=D.dbt;let o='',a='';
-  const narrow=typeof window!=='undefined'&&window.innerWidth<560;
+  const narrow=(typeof window!=='undefined'&&window.innerWidth<560)||(width>0&&width<380);
+  const medium=inst==='open'||(width>0&&width<720);
   const W=narrow?350:528,pad=10;
   if(narrow){
     o+=lab(pad,10,'What starts it');let y=20;const tops=[];
@@ -701,13 +721,13 @@ export function dDbt(D, inst=""){
     a+=arrow(`M${W/2},${y-6} V${y+12}`,'c');y+=16;o+=lab(pad,y+4,'What it builds');y+=14;
     B.layers.forEach((l,i)=>{const n=node(l.cyl?'cyl':'box',pad,y,W-2*pad,n2(l.t,l.s,9),{h:l.cyl?40:30,hero:!!l.hero,platform:l.dbt?'dbt':undefined});o+=n.g;if(i<B.layers.length-1)a+=arrow(`M${W/2},${y+n.h} V${y+n.h+10}`,'c');y+=n.h+12});
     return svg(W,y,B.title,a+o)}
-  if(inst==='open'){
+  if(medium){
     const lw=196,rx=lw+pad+40,rw=W-rx-pad;
     o+=lab(pad,10,'What starts it')+lab(rx,10,'What it builds');
     let ry=22;const ln=[];
     B.layers.forEach((l,i)=>{const n=node(l.cyl?'cyl':'box',rx,ry,rw,n2(l.t,l.s,9),{h:l.cyl?40:30,hero:!!l.hero,platform:l.dbt?'dbt':undefined});o+=n.g;ln.push(n);if(i<B.layers.length-1)a+=arrow(`M${rx+rw/2},${ry+n.h} V${ry+n.h+10}`,'c');ry+=n.h+12});
     const g0=ln[2],g1=ln[3];const gy=g0.y-6,gh=g1.y+g1.h+6-gy;
-    o=group(rx-6,gy,rw+12,gh,'',{})+o;o+=T(rx+rw+2,gy-3,'dbt builds',{sz:7.4,a:'end',c:LIAM.schema,mono:1});
+    o=group(rx-6,gy,rw+12,gh,'',{})+o;o+=T(rx+rw-2,gy-3,'dbt builds',{sz:7.4,a:'end',c:LIAM.schema,mono:1});
     const cards=B.triggers.map((t)=>lcard(pad,0,lw,t));const tot=cards.reduce((s2,c)=>s2+c.h,0)+(cards.length-1)*10;
     let ty=Math.max(22,Math.round(gy+gh/2-tot/2));const tgt=gy+gh/2;
     B.triggers.forEach((t)=>{const c=lcard(pad,ty,lw,t);o+=c.g;const my=ty+c.h/2;a+=arrow(`M${pad+lw},${my} C${pad+lw+20},${my} ${rx-26},${tgt} ${rx-9},${tgt}`,'c');ty+=c.h+10});
@@ -724,20 +744,18 @@ export function dDbt(D, inst=""){
   B.triggers.forEach((t,k)=>{const x=pad+k*(tw+tg);const c=lcard(x,22,tw,t,{h:th});o+=c.g;const sx=x+tw/2,sy=22+th;a+=arrow(`M${sx},${sy} C${sx},${sy+24} ${tx},${gy-24} ${tx},${gy-3}`,'c')});
   return svg(WW,gy+gh+6,B.title,a+o)};
 
-export function dTerraform(D, inst=""){
+export function dTerraform(D, inst="", width=0){
   begin(true,inst);setDensity(1);ID='tf'+inst;const F=D.terraform;let o='',a='';
-  const narrow=typeof window!=='undefined'&&window.innerWidth<560;
-  const big=!narrow&&inst==='open';
-  const pad=10,gx=22,cw=narrow?330:big?200:156,half=cw*3+gx*2;const W=narrow?350:big?pad*2+half:pad*2+half*2+36;
+  const narrow=(typeof window!=='undefined'&&window.innerWidth<560)||(width>0&&width<380);
+  const pad=10,gx=26,cw=narrow?330:236,half=cw*3+gx*2;const W=narrow?350:pad*2+half;
   let y=6;
   const row=(items,title,x0,y0,dash)=>{let yy=y0;o+=lab(x0,yy+5,title);yy+=14;const h=narrow?0:Math.max(...items.map((c)=>lcard(0,0,cw,c).h));
     items.forEach((c,k)=>{const cx=narrow?x0:x0+k*(cw+gx);const r=lcard(cx,yy,cw,{...c,logo:k===0&&!dash?'terraform':c.logo},{h,dash});o+=r.g;
       if(!narrow&&k>0&&!dash)a+=arrow(`M${cx-gx+3},${yy+h/2} H${cx-3}`,'c');
       if(narrow){if(k<items.length-1&&!dash)a+=arrow(`M${W/2},${yy+r.h} V${yy+r.h+8}`,'c');yy+=r.h+10}});
-    return narrow?yy+6:yy+h+16};
-  if(narrow||big){y=row(F.apply,'Plan to apply',pad,y,false);y=row(F.recover,'How it comes back',pad,y,true)}
-  else{const xR=pad+half+36;const e1=row(F.apply,'Plan to apply',pad,y,false);const e2=row(F.recover,'How it comes back',xR,y,true);
-    o+=`<line x1="${pad+half+18}" y1="${y}" x2="${pad+half+18}" y2="${Math.max(e1,e2)-16}" stroke="${LIAM.border}" stroke-dasharray="3 3"/>`;y=Math.max(e1,e2)}
+    return narrow?yy+6:yy+h+18};
+  y=row(F.apply,'Plan to apply',pad,y,false);
+  y=row(F.recover,'How it comes back',pad,y,true);
   return svg(W,y-8,F.title,a+o)};
 
 export function dRearch(inst=""){
@@ -956,27 +974,20 @@ export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
   const hero = !!o.hero
   const lines = Array.isArray(title) ? title : [title]
   const sub = subs || []
-  const headerH = o.header ? 24 : 0
   let g = `<g class="nd" tabindex="0" role="button" data-node="${liamEsc(o.id || lines.join(' ') || 'node')}" data-b="${x},${y},${w},${h},8,6" data-shape="box"`
   if (o.noteTitle) g += ` data-note-title="${liamEsc(o.noteTitle)}" data-note-text="${liamEsc(o.noteText || '')}"`
   g += `><g class="nd-face" fill="#ffffff" stroke="${hero ? LIAM.green : LIAM.border}" stroke-width="${hero ? 1.5 : 1}" filter="url(#${ID}${hero ? 'shH' : 'sh'})"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8"/></g>`
-  if (o.header) {
-    g += `<path d="M${x + 1},${y + headerH} V${y + 9} Q${x + 1},${y + 1} ${x + 9},${y + 1} H${x + w - 9} Q${x + w - 1},${y + 1} ${x + w - 1},${y + 9} V${y + headerH} Z" fill="${LIAM.header}"/>`
-    g += T(x + 10, y + 13, o.header, { sz: 12, w: 500, c: LIAM.schema, a: 'start' })
-  }
-  const bodyTop = y + headerH
-  const bodyH = h - headerH
-  const total = lines.length + sub.length
   const rsv = badgeReserve(o.platform, w, h)
   const tx = x + (w - rsv) / 2
-  let cy = bodyTop + bodyH / 2 - ((total - 1) * 16) / 2
-  lines.forEach((t) => {
-    g += T(tx, cy, t, { sz: 13, w: 600, c: LIAM.ink })
-    cy += 16
-  })
-  sub.forEach((t) => {
-    g += T(tx, cy, t, { sz: 12, c: LIAM.schema })
-    cy += 16
+  const rows = []
+  if (o.header) rows.push({ t: String(o.header).toUpperCase(), sz: 10, w: 600, mono: 1, c: hero ? '#0f7a4c' : LIAM.schema, lh: 14 })
+  lines.forEach((t) => rows.push({ t, sz: 13, w: 600, c: LIAM.ink, lh: 16 }))
+  sub.forEach((t) => rows.push({ t, sz: 12, c: LIAM.schema, lh: 15 }))
+  const totalH = rows.reduce((sum, r) => sum + r.lh, 0)
+  let cy = y + (h - totalH) / 2
+  rows.forEach((r) => {
+    g += T(tx, cy + r.lh / 2, r.t, { sz: r.sz, w: r.w, c: r.c, mono: r.mono })
+    cy += r.lh
   })
   if (o.platform) {
     // Bottom-right. Scale up when the node has room.
@@ -984,3 +995,4 @@ export function liamPublicNode(x, y, w, h, title, subs, o = {}) {
   }
   return `${g}</g>`
 }
+

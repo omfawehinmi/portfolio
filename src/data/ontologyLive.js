@@ -8,10 +8,48 @@ export const ONTOLOGY_COUNTS = {
   predicates: 23,
   prodDatabases: 6,
   devDatabases: 7,
+  bridgeKeys: 7,
+  crossDbPredicates: 1,
   dagFiles: 22,
   semanticViews: 15,
   dbtModels: 59,
+  snowflakeNodes: 2419113,
+  snowflakeEdges: 2078468,
 }
+
+export const ONTOLOGY_PROJECTION_METRICS = {
+  snowflake: {
+    label: 'Snowflake CONTROL.ONTOLOGY (live projection)',
+    nodes: '2,419,113',
+    nodesView: 'V_GRAPH_NODE',
+    edges: '2,078,468',
+    edgesView: 'V_GRAPH_EDGE',
+  },
+  neo4jSample: {
+    label: 'Local Neo4j 5.26 (Slice 1B sample)',
+    nodes: '~89K',
+    edges: '~97K',
+    note: 'Curated local Slice 1B property-graph sample; full totals live in Snowflake V_GRAPH_NODE / V_GRAPH_EDGE.',
+  },
+  oxigraph: {
+    label: 'Internal Oxigraph SPARQL 1.1 sidecar',
+    note: 'Internal Dockerized RDF triple store projected from CONTROL.ONTOLOGY (household-platform).',
+  },
+}
+
+export const ONTOLOGY_DATABASE_SHAPE = [
+  { name: 'HOUSEHOLD_LEDGER', cluster: 'ledger', classes: 12, predicates: 9, status: 'live' },
+  { name: 'MOONSHOTS', cluster: 'moonshots', classes: 6, predicates: 5, status: 'live' },
+  { name: 'AGENTIC_WORKFORCE', cluster: 'workforce', classes: 5, predicates: 4, status: 'live' },
+  { name: 'HOUSEHOLD_HEALTH', cluster: 'health', classes: 5, predicates: 4, status: 'planned' },
+  { name: 'CONTROL', cluster: 'control', classes: 1, predicates: 0, status: 'live' },
+  { name: 'AUDIT', cluster: 'audit', classes: 1, predicates: 0, status: 'live' },
+]
+
+export const ONTOLOGY_COVERAGE_GAPS = [
+  'HOUSEHOLD_HEALTH: all 5 classes (HealthPatient, HealthEncounter, HealthCondition, HealthObservation, HealthCoverage) are typed empty placeholder branches until dbt health_build lands.',
+  'LedgerEmail currently has 0 declared predicates in CONTROL.ONTOLOGY.',
+]
 
 export const ONTOLOGY_CLASSES = [
   { id: 'LedgerInstitution', label: 'Institution', cluster: 'ledger' },

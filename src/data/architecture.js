@@ -57,19 +57,44 @@ export const COPY = {
       n: '12',
       title: 'Knowledge Graph',
       stats: [
-        { n: '30', label: 'classes' },
-        { n: '23', label: 'predicates' },
-        { n: '6', label: 'source databases' },
+        { n: '2,419,113', label: 'Snowflake nodes (V_GRAPH_NODE)' },
+        { n: '2,078,468', label: 'Snowflake edges (V_GRAPH_EDGE)' },
+        { n: '~89K / ~97K', label: 'local Neo4j Slice 1B sample' },
+        { n: '30 / 23', label: 'classes / predicates (6 DBs)' },
+        { n: '7', label: 'bridge keys' },
+        { n: '1', label: 'cross-DB bridge (tested_in_pipeline)' },
       ],
       lead:
-        'This card shows a hub and spoke graph. The six production databases keep their own domain tables. The Control ontology schema is the semantic hub for 30 classes and 23 predicates, and those triples project into a local Neo4j graph that GraphRAG reads.',
+        'CONTROL.ONTOLOGY in Snowflake is the semantic hub across 6 production databases: 30 classes, 23 predicates, 7 bridge keys, and 1 cross-DB bridge predicate (tested_in_pipeline). Live Snowflake views project 2,419,113 nodes (V_GRAPH_NODE) and 2,078,468 edges/triples (V_GRAPH_EDGE) into both Neo4j 5.26 (local Slice 1B sample ~89K nodes / ~97K edges) and a Dockerized Oxigraph SPARQL 1.1 sidecar.',
       body:
-        'HOUSEHOLD_LEDGER, MOONSHOTS, AGENTIC_WORKFORCE, CONTROL, HOUSEHOLD_HEALTH, and AUDIT keep their domain tables. The Control ontology schema holds the class list, the predicate list, the source objects, and the bridge keys. Graph node and graph edge views project that hub, and Neo4j node and edge views feed the local property graph. The class graph stops at classes. Select a domain pill to show only that database section. Select a class to highlight its direct edges and neighbors. A dashed green edge marks the cross-database bridge from a control test result to an audit pipeline event. The detail strip shows the subject, the predicate, the object, and the source database.',
+        'HOUSEHOLD_LEDGER (12 classes / 9 predicates), MOONSHOTS (6 / 5), AGENTIC_WORKFORCE (5 / 4), HOUSEHOLD_HEALTH (5 planned / 4), CONTROL (1), and AUDIT (1) keep their domain tables while CONTROL.ONTOLOGY holds the class list, predicate list, source objects, and 7 bridge keys. V_GRAPH_NODE (2,419,113 nodes) and V_GRAPH_EDGE (2,078,468 edges/triples) project into two targets: Neo4j 5.26 for Cypher and GraphRAG (currently loaded with the local Slice 1B sample of ~89K nodes and ~97K edges) and a Dockerized Oxigraph SPARQL 1.1 sidecar being built in household-platform. Coverage gaps are tracked explicitly: all 5 HOUSEHOLD_HEALTH classes are typed empty placeholder branches until dbt health_build lands, and LedgerEmail currently has 0 predicates. Select any database pill to filter the graph, or select any class to inspect its edges.',
     },
     {
       id: 'graphragazure',
       n: '15',
       title: 'Azure GraphRAG',
+      choices: [
+        {
+          t: 'Neo4j Community on Container Apps (scale to zero)',
+          d: 'Runs Neo4j Community on Azure Container Apps with minReplicas = 0, a 60s idle cooldown, and fast cold start, holding both graph and vector indexes in one engine instead of paying for Azure AI Search or running Neo4j inside Snowflake.',
+        },
+        {
+          t: 'CPU sidecar for BGE embeddings & re-ranking',
+          d: 'A lightweight CPU sidecar computes BGE embeddings once at ingest and handles retrieval re-ranking, rather than keeping idle GPUs running.',
+        },
+        {
+          t: 'API Management Consumption as unified gateway',
+          d: 'Azure API Management on the Consumption tier fronts GPT-4.1 (primary) with GPT-4.1-mini for evaluation and fallback, paying per call with no fixed gateway floor.',
+        },
+        {
+          t: 'Private S3 allowlist, warehouse suspend & $10/mo guardrails',
+          d: 'Container Apps Jobs chunk documents from a private S3 landing zone using a strict non-sensitive folder allowlist, explicitly suspend the Snowflake warehouse post-job, and enforce a $10/mo budget alert with auto-stop guardrails.',
+        },
+        {
+          t: 'Microsoft Entra ID auth & East US deployment',
+          d: 'Authentication is managed through Microsoft Entra ID and all Azure resources deploy in East US for low latency and unified identity controls.',
+        },
+      ],
       lead:
         'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Neo4j hybrid search retrieves with vector and full-text search. API Management Consumption is the AI gateway for models.',
       body:

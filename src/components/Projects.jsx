@@ -10,6 +10,7 @@ import CardSearch, { SEARCH_LABELS, matchesQuery } from './CardSearch.jsx'
 import GraphRagAzureDiagram from './diagrams/GraphRagAzureDiagram.jsx'
 import OmConnections from './OmConnections.jsx'
 import KnowledgeGraphCard from './KnowledgeGraphCard.jsx'
+import { KG_CLUSTER_MARKS, KG_TONES } from '../data/kgClassMarks.js'
 
 // Card E Transfer Learning stays reserved and is not rendered.
 // Locked ontology order (DESIGN.md): OpenMetadata, Knowledge Graph, Azure GraphRAG, Agent Orchestration.
@@ -18,20 +19,20 @@ const ONTOLOGY_TILE_IDS = ['openmetadata', 'knowledge', 'graphragazure', 'orches
 /** Left jump rail: labeled anchors - names mirror what each block captures. */
 const PROJECT_RAIL = [
   { id: 'openmetadata', label: 'OpenMetadata' },
+  { id: 'lead', label: 'Data Infrastructure' },
   { id: 'knowledge', label: 'Knowledge Graph' },
   { id: 'graphragazure', label: 'Azure GraphRAG' },
   { id: 'orchestration', label: 'Agent Orchestration' },
-  { id: 'lead', label: 'Data Infrastructure' },
-  { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'pipes', label: 'Feeds → schemas' },
+  { id: 'workflow', label: 'CI / CD ship path' },
   { id: 'airflow', label: 'Airflow DAGs' },
   { id: 'dbt', label: 'dbt layers' },
   { id: 'terraform', label: 'Terraform · infra' },
   { id: 'domains', label: 'DBs · tables · models' },
   { id: 'mcp', label: 'MCP · agents · tools' },
-  { id: 'security', label: 'Roles · WH · cost' },
-  { id: 'infra', label: 'Security · access' },
   { id: 'grokbot', label: 'Grokbot · per MCP' },
+  { id: 'infra', label: 'Security · access' },
+  { id: 'security', label: 'Roles · WH · cost' },
 ]
 
 const KICKERS = {
@@ -313,10 +314,11 @@ function LeadTile({ tall }) {
   const L = COPY.lead
   const [query, setQuery] = useState('')
   return (
-    <article id="project-lead" className="bx-tile bx-lead bx-tile--hero" data-testid="project-tile">
-      <div className="bx-leadtop">
+    <article id="project-lead" className="bx-tile bx-lead bx-tile--hero bx-tile--blue" data-testid="project-tile">
+      <div className="bx-head">
         <div>
-          <h3 className="bx-h1">{L.title}</h3>
+          <p className="bx-kicker">Warehouse · semantic layer · MCP</p>
+          <h3 className="bx-h2">{L.title}</h3>
           {L.subhead ? <p className="bx-subhead">{L.subhead}</p> : null}
         </div>
       </div>
@@ -329,6 +331,14 @@ function LeadTile({ tall }) {
         <figure className="bx-fig bx-leadfig">
           <ArchitectureDiagram kind="lead" tall={tall} inst="tile" query={query} />
         </figure>
+        <div className="bx-card-links">
+          <a className="bx-moretoggle" href="#project-pipes" onClick={(event) => event.stopPropagation()}>
+            Open the source feeds &amp; pipelines card ↓
+          </a>
+          <a className="bx-moretoggle" href="#project-domains" onClick={(event) => event.stopPropagation()}>
+            Open the databases card ↓
+          </a>
+        </div>
       </div>
     </article>
   )
@@ -361,7 +371,7 @@ function ShipPathChips({ value, onChange, query = '' }) {
 function TileFigure({ tile, tall, inst, ship, onShip, dbId, big = false, query = '' }) {
   const variant = tile.id === 'workflow' ? ship : tile.id === 'domains' ? dbId : null
   return (
-    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--lanes' : ''}`}>
+    <figure className={`bx-fig${big ? ' bx-fig-big' : ''}${tile.id === 'domains' ? ' bx-fig--erd' : ''}`}>
       {tile.id === 'workflow' ? <ShipPathChips value={ship} onChange={onShip} query={query} /> : null}
       {tile.id === 'mcp' ? (
         <McpMatrix query={query} />
@@ -377,7 +387,8 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   const [dbId, setDbId] = useState(tile.databases?.[0]?.id || null)
   const [query, setQuery] = useState('')
   const diagramFirst = tile.id === 'grokbot' || tile.id === 'security' || tile.id === 'infra'
-  const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot'
+  const isHero = tile.id === 'mcp' || tile.id === 'domains' || tile.id === 'grokbot' || tile.id === 'graphragazure'
+  const isBlue = tile.id === 'graphragazure' || tile.id === 'domains'
   const isAzureCard = tile.id === 'graphragazure'
   const [cardFOpen, setCardFOpen] = useState(false)
   const databases = (tile.databases || []).filter((db) =>
@@ -386,7 +397,7 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
   return (
     <article
       id={`project-${tile.id}`}
-      className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${expanded ? ' is-expanded' : ''}`}
+      className={`bx-tile bx-t-${tile.id}${isHero ? ' bx-tile--hero' : ''}${isBlue ? ' bx-tile--blue' : ''}${expanded ? ' is-expanded' : ''}`}
       data-testid="project-tile"
       {...(isAzureCard ? {} : tileHandlers(expanded, tile.id, onOpen))}
     >
@@ -399,7 +410,6 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           <ExpandToggle
             expanded={expanded}
             label={tile.title}
-            text={tile.id === 'domains' ? 'Expand for ERD' : null}
             onToggle={() => onOpen(expanded ? null : tile.id)}
           />
         )}
@@ -432,22 +442,33 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           {tile.stats ? <StatStrip stats={tile.stats} /> : null}
           {tile.id === 'domains' && databases.length ? (
             <div className="bx-dbtabs bx-dbtabs--tile" role="tablist" aria-label="Snowflake databases">
-              {databases.map((db) => (
-                <button
-                  key={db.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={dbId === db.id}
-                  className={`bx-dbtab${dbId === db.id ? ' is-active' : ''}`}
-                  onClick={(event) => {
-                    event.stopPropagation()
-                    setDbId(db.id)
-                  }}
-                >
-                  <strong>{db.name}</strong>
-                  <span>{db.status}</span>
-                </button>
-              ))}
+              {databases.map((db) => {
+                const selected = dbId === db.id
+                const tone = KG_TONES[db.id]
+                const mark = KG_CLUSTER_MARKS[db.id]
+                return (
+                  <button
+                    key={db.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={selected}
+                    title={`${db.name} · ${db.status}`}
+                    className={`bx-dbtab${selected ? ' is-active' : ''}`}
+                    style={tone ? { borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' } : undefined}
+                    onClick={(event) => {
+                      event.stopPropagation()
+                      setDbId(db.id)
+                    }}
+                  >
+                    <span className="bx-dbtab__label">{db.name}</span>
+                    {mark ? (
+                      <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
+                        <img className="bx-kg-logo" src={mark.src} alt="" />
+                      </span>
+                    ) : null}
+                  </button>
+                )
+              })}
             </div>
           ) : null}
           {diagramFirst ? null : isAzureCard ? (
@@ -457,7 +478,19 @@ function ArchitectureTile({ tile, onOpen, tall, expanded }) {
           ) : tile.id === 'knowledge' ? (
             <KnowledgeGraphCard query={query} />
           ) : (
-            <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+            <>
+              <TileFigure tile={tile} tall={tall} inst="tile" ship={ship} onShip={setShip} dbId={dbId} query={query} />
+              {tile.id === 'orchestration' ? (
+                <div className="bx-card-links">
+                  <a className="bx-moretoggle" href="#project-mcp" onClick={(event) => event.stopPropagation()}>
+                    Open the MCP servers &amp; tools card ↓
+                  </a>
+                  <a className="bx-moretoggle" href="#project-grokbot" onClick={(event) => event.stopPropagation()}>
+                    Open the Grokbot architecture card ↓
+                  </a>
+                </div>
+              ) : null}
+            </>
           )}
         </>
       )}
@@ -580,19 +613,30 @@ function DomainsPanel({ tile, tall, dbId, setDbId, query = '' }) {
   return (
     <div className="bx-panel-body bx-panel-body--erd">
       <div className="bx-dbtabs" role="tablist" aria-label="Snowflake databases">
-        {databases.map((db) => (
-          <button
-            key={db.id}
-            type="button"
-            role="tab"
-            aria-selected={active?.id === db.id}
-            className={`bx-dbtab${active?.id === db.id ? ' is-active' : ''}`}
-            onClick={() => setDbId(db.id)}
-          >
-            <strong>{db.name}</strong>
-            <span>{db.status}</span>
-          </button>
-        ))}
+        {databases.map((db) => {
+          const selected = active?.id === db.id
+          const tone = KG_TONES[db.id]
+          const mark = KG_CLUSTER_MARKS[db.id]
+          return (
+            <button
+              key={db.id}
+              type="button"
+              role="tab"
+              aria-selected={selected}
+              title={`${db.name} · ${db.status}`}
+              className={`bx-dbtab${selected ? ' is-active' : ''}`}
+              style={tone ? { borderLeftColor: tone.border, background: selected ? tone.fill : '#ffffff' } : undefined}
+              onClick={() => setDbId(db.id)}
+            >
+              <span className="bx-dbtab__label">{db.name}</span>
+              {mark ? (
+                <span className="bx-kg-spoke__badge" style={{ background: mark.bg, borderColor: mark.stroke }} aria-hidden="true">
+                  <img className="bx-kg-logo" src={mark.src} alt="" />
+                </span>
+              ) : null}
+            </button>
+          )
+        })}
       </div>
       <figure className="bx-fig bx-fig-big bx-fig--erd">
         <ArchitectureDiagram kind="domains" tall={tall} inst="open" dbId={active?.id} query={query} />
@@ -607,7 +651,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
     return (
       <div className="bx-panel-body">
         <p>{tile.body}</p>
-        <OmConnections query={query} />
+        <OmConnections query={query} expanded />
       </div>
     )
   if (tile.id === 'knowledge')
@@ -635,12 +679,19 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
+const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'security', 'infra', 'grokbot']
+
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
   const railVisible = useRailVisible()
   const open = resolveOpen(openId)
   const ontologyTiles = ONTOLOGY_TILE_IDS.map((id) => COPY.tiles.find((tile) => tile.id === id)).filter(Boolean)
-  const restTiles = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const [openMetadataTile, ...otherOntologyTiles] = ontologyTiles
+  const restRaw = COPY.tiles.filter((tile) => !ONTOLOGY_TILE_IDS.includes(tile.id))
+  const restTiles = [
+    ...INFRA_TILE_ORDER.map((id) => restRaw.find((tile) => tile.id === id)).filter(Boolean),
+    ...restRaw.filter((tile) => !INFRA_TILE_ORDER.includes(tile.id)),
+  ]
   const railItems = PROJECT_RAIL.filter((item) => item.id === 'lead' || COPY.tiles.some((tile) => tile.id === item.id))
   const railIds = railItems.map((item) => item.id)
   const activeRail = useProjectRailActive(railVisible ? railIds : [])
@@ -675,17 +726,28 @@ export default function Projects({ openId, onOpen }) {
 
   return (
     <section className="projects section" id="projects">
-      <SectionHeader title={COPY.section.title} subtitle={COPY.section.kicker} />
-
-      {/* Rail padding applies only to this shell - title stays flush above content. */}
+      {/* Rail padding applies only to this shell - title aligns cleanly with the left-aligned intro block. */}
       <div className="bx-with-rail">
         {railVisible ? <ProjectsJumpRail items={railItems} activeId={activeRail} /> : null}
 
         <div className="container bx">
+          <div className="bx-section-head">
+            <SectionHeader title={COPY.section.title} subtitle={COPY.section.kicker} />
+          </div>
           <p className="bx-intro">{COPY.section.intro}</p>
           <div className="bx-grid">
             <p className="bx-kicker bx-layer">Ontology layer</p>
-            {ontologyTiles.map((tile) => (
+            {openMetadataTile ? (
+              <ArchitectureTile
+                key={openMetadataTile.id}
+                tile={openMetadataTile}
+                onOpen={onOpen}
+                tall={tall}
+                expanded={expandedId === openMetadataTile.id}
+              />
+            ) : null}
+            <LeadTile tall={tall} />
+            {otherOntologyTiles.map((tile) => (
               <ArchitectureTile
                 key={tile.id}
                 tile={tile}
@@ -695,13 +757,11 @@ export default function Projects({ openId, onOpen }) {
               />
             ))}
             <div className="bx-layer-head">
-              <span className="bx-layer-rule" aria-hidden="true" />
-              <h3>Data Infrastructure</h3>
+              <p className="bx-kicker">Pipelines, warehouse &amp; operations</p>
               <p className="bx-layer-copy">
-                Workflows, pipelines, and the semantic layer that the ontology sits on. Snowflake holds the warehouse. Cortex Search and MCP stay in the stack.
+                Source feeds, CI/CD ship paths, Airflow DAGs, dbt layers, Terraform, database ERDs, MCP servers, and access controls.
               </p>
             </div>
-            <LeadTile tall={tall} />
             {restTiles.map((tile) => (
               <ArchitectureTile key={tile.id} tile={tile} onOpen={onOpen} tall={tall} expanded={expandedId === tile.id} />
             ))}
