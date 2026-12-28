@@ -24,12 +24,17 @@ async function loadPdfJs() {
     pdfjsPromise = Promise.all([
       import('pdfjs-dist'),
       import('pdfjs-dist/build/pdf.worker.min.mjs?url'),
-    ]).then(([pdfjs, workerMod]) => {
-      if (pdfjs.GlobalWorkerOptions) {
-        pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default
-      }
-      return pdfjs
-    })
+    ])
+      .then(([pdfjs, workerMod]) => {
+        if (pdfjs.GlobalWorkerOptions && workerMod?.default) {
+          pdfjs.GlobalWorkerOptions.workerSrc = workerMod.default
+        }
+        return pdfjs
+      })
+      .catch((err) => {
+        pdfjsPromise = null
+        throw err
+      })
   }
   return pdfjsPromise
 }
@@ -88,7 +93,7 @@ export default function PdfViewerModal({ pdf, onClose }) {
       try {
         const pdfjs = await loadPdfJs()
         if (cancelled) return
-        const res = await fetch(pdf.url)
+        const res = await fetch(pdf.url, { credentials: 'same-origin' })
         if (!res.ok) throw new Error(`HTTP ${res.status}`)
         const buffer = await res.arrayBuffer()
         if (cancelled) return
@@ -127,9 +132,7 @@ export default function PdfViewerModal({ pdf, onClose }) {
           canvas.style.height = `${Math.floor(baseViewport.height * cssScale)}px`
           canvas.setAttribute('aria-label', `${pdf.title} — page ${num} of ${doc.numPages}`)
 
-          const ctx = canvas.getContext('2d')
-          if (!ctx) throw new Error('2D canvas unavailable')
-          await page.render({ canvasContext: ctx, viewport }).promise
+          await page.render({ canvas, viewport }).promise
           if (cancelled) break
 
           wrap.appendChild(canvas)
