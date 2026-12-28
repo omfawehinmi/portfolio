@@ -188,7 +188,7 @@ const begin=(compact,inst="",opts={})=>{
 
 // 1. Lead: zone overview, left to right. Data and read path in accent; the write path is ink and dashed.
 const CLIENT_MARKS=['person','grokbot'];
-const SOURCES=[['Monarch','monarch'],['Gmail','gmail'],['Drive','drive'],['YouTube','youtube']];
+const SOURCES=[['Monarch','monarch'],['Gmail','gmail'],['AWS S3','s3'],['YouTube','youtube']];
 export function dLead(D,tall, inst="", width=0){
   const useTall = Boolean(tall) || (width > 0 && width < 580);
   begin(false,inst,{lead:1});if(useTall)setDensity(1);ID=(useTall?'lT':'lW')+inst;const N=D.lead,K=D.code;let o='',a='';
@@ -320,7 +320,7 @@ export function dPipes(D, inst="", width=0){
     const W=360,pad=10,iw=W-2*pad;
     let y=8;
     o+=group(pad,y,iw,84,'Sources',{z:'src'});
-    const s1=node('box',pad+10,y+24,iw-20,n2('Source feeds','Monarch · Gmail · Drive · YouTube · MyChart',10.5),{h:50,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
+    const s1=node('box',pad+10,y+24,iw-20,n2('Source feeds','Monarch · Gmail · AWS S3 · YouTube · MyChart',10.5),{h:50,z:'src',hero:1,platform:['youtube','s3','gmail','monarch']});
     o+=s1.g; y+=84;
     a+=arrow(`M${W/2},${y} V${y+16}`,'c'); y+=18;
     o+=group(pad,y,iw,154,'Airflow',{z:'src'});
@@ -340,7 +340,7 @@ export function dPipes(D, inst="", width=0){
   const W=680,H=376;
   o+=group(8,6,664,90,'Sources',{z:'src'});
   o+=discNode(36,56,15,'','▶',{id:'start',glyphSz:11}).g;
-  const t1=node('box',72,30,584,n2('Source feeds','Monarch · Gmail · Google Drive · YouTube · MyChart',12.5),{h:52,z:'src',hero:1,platform:['youtube','drive','gmail','monarch']});
+  const t1=node('box',72,30,584,n2('Source feeds','Monarch · Gmail · AWS S3 · YouTube · MyChart',12.5),{h:52,z:'src',hero:1,platform:['youtube','s3','gmail','monarch']});
   o+=t1.g;
 
   o+=group(8,108,664,146,'Airflow',{z:'src'});
@@ -348,7 +348,7 @@ export function dPipes(D, inst="", width=0){
   const ex=node('box',356,128,300,n2('Extract and land','',12.5,K.land,'src'),{h:52,z:'src',hero:1,platform:'airflow'});
   const oc=node('box',356,192,300,n2(Pp.ocr.t,Pp.ocr.s,12,K.ocr,'src'),{h:52,z:'src',platform:'python'});
   o+=ex.g+oc.g;
-  o+=tag(248,154,'Monarch / Gmail / MyChart',{light:1})+tag(248,218,'Google Drive Docs',{light:1});
+  o+=tag(248,154,'Monarch / Gmail / MyChart',{light:1})+tag(248,218,'AWS S3 Docs',{light:1});
 
   o+=group(8,266,664,102,'Snowflake',{z:'data'});
   const ld=node('cyl',442,292,214,n2('RAW and CORE','',12.5,K.raw+', '+K.core,'data'),{h:58,z:'data',hero:1,platform:'snowflake'});
@@ -887,7 +887,7 @@ export function dMychart(D,tall, inst=""){
 export function dDrillMap(inst=""){
   begin(true,inst);ID='map'+inst;const W=520;let o='',a='';
   const areas=[
-    {t:'Source feeds',s:'Monarch · Gmail · Drive · YT · MyChart',x:14,y:36,z:'src'},
+    {t:'Source feeds',s:'Monarch · Gmail · S3 · YT · MyChart',x:14,y:36,z:'src'},
     {t:'Databases',s:'5 prod DBs + *_DEV',x:270,y:36,z:'data'},
     {t:'Warehouses & cost',s:'LEDGER · INGEST · ADHOC · caps',x:14,y:130,z:'sec'},
     {t:'MCP & tools',s:'Read · write · Moonshots',x:270,y:130,z:'agent'},

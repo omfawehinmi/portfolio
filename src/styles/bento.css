@@ -1446,6 +1446,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-t-domains .bx-fig--erd {
+  max-width: 100%;
+  box-sizing: border-box;
   max-height: min(46rem, 78vh);
   overflow: auto;
   border: 1px solid #e2e5eb;
@@ -1467,7 +1469,8 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 
 .bx-tile.is-expanded .bx-fig--erd {
   max-height: none;
-  overflow: visible;
+  overflow-x: auto;
+  overflow-y: visible;
 }
 
 .bx-shipchips {

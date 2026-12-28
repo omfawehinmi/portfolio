@@ -187,7 +187,7 @@ test('catalog connections carry a breakdown and a handoff', () => {
     'Power BI HR',
     'Household Website S3',
     'Household Prod Snowflake MCP',
-    'Household Local kg-api',
+    'Knowledge Graph API',
     'Household Local Azure Option A',
     'Household Local Snowflake MCP',
     'Household Local Transfer Learning',
