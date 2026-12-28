@@ -1382,6 +1382,12 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
   text-align: left;
 }
 
+.bx-t-graphragazure .bx-choices__card {
+  width: min(30rem, calc(100vw - 3rem));
+  max-height: min(34rem, 72vh);
+  overflow-y: auto;
+}
+
 .bx-choices__card::after {
   content: '';
   position: absolute;

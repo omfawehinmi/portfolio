@@ -73,6 +73,28 @@ export const COPY = {
       id: 'graphragazure',
       n: '15',
       title: 'Azure GraphRAG',
+      choices: [
+        {
+          t: 'Neo4j Community on Container Apps (scale to zero)',
+          d: 'Runs Neo4j Community on Azure Container Apps with minReplicas = 0, a 60s idle cooldown, and fast cold start, holding both graph and vector indexes in one engine instead of paying for Azure AI Search or running Neo4j inside Snowflake.',
+        },
+        {
+          t: 'CPU sidecar for BGE embeddings & re-ranking',
+          d: 'A lightweight CPU sidecar computes BGE embeddings once at ingest and handles retrieval re-ranking, rather than keeping idle GPUs running.',
+        },
+        {
+          t: 'API Management Consumption as unified gateway',
+          d: 'Azure API Management on the Consumption tier fronts GPT-4.1 (primary) with GPT-4.1-mini for evaluation and fallback, paying per call with no fixed gateway floor.',
+        },
+        {
+          t: 'Private S3 allowlist, warehouse suspend & $10/mo guardrails',
+          d: 'Container Apps Jobs chunk documents from a private S3 landing zone using a strict non-sensitive folder allowlist, explicitly suspend the Snowflake warehouse post-job, and enforce a $10/mo budget alert with auto-stop guardrails.',
+        },
+        {
+          t: 'Microsoft Entra ID auth & East US deployment',
+          d: 'Authentication is managed through Microsoft Entra ID and all Azure resources deploy in East US for low latency and unified identity controls.',
+        },
+      ],
       lead:
         'This card shows the Azure GraphRAG process flow, then the architecture. Files land in a private S3 bucket, Container Apps Jobs chunk them and build one-time BGE embeddings, and Neo4j on Container Apps holds the graph and embeddings. Neo4j hybrid search retrieves with vector and full-text search. API Management Consumption is the AI gateway for models.',
       body:

@@ -291,3 +291,18 @@ test('PDF links open in an in-browser PDF viewer modal with Download, New tab, a
   assert.doesNotMatch(home, /download=""/)
   assert.doesNotMatch(about, /download=""/)
 })
+
+test('Azure GraphRAG card includes public-safe Design choices covering scale-to-zero, CPU BGE, APIM, S3 guardrails, and Entra ID', () => {
+  const azureTile = COPY.tiles.find((tile) => tile.id === 'graphragazure')
+  assert.ok(Array.isArray(azureTile.choices) && azureTile.choices.length === 5)
+  const joined = azureTile.choices.map((c) => `${c.t} ${c.d}`).join(' ')
+  assert.match(joined, /minReplicas = 0/)
+  assert.match(joined, /60s idle cooldown/)
+  assert.match(joined, /BGE/)
+  assert.match(joined, /GPT-4\.1/)
+  assert.match(joined, /GPT-4\.1-mini/)
+  assert.match(joined, /\$10\/mo/)
+  assert.match(joined, /Microsoft Entra ID/)
+  assert.match(joined, /East US/)
+  assert.doesNotMatch(joined, /\/Users\/|C:\\\\|\/home\/|@/)
+})
