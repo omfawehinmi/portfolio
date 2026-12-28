@@ -8,7 +8,7 @@
   gap: 1rem;
   padding: 0 1rem;
   width: 100%;
-  max-width: 1360px;
+  max-width: 1200px;
   margin: 0 auto;
   box-sizing: border-box;
 }
@@ -138,7 +138,7 @@
 @media (min-width: 1440px) {
   .bx-with-rail {
     --bx-rail-open: 9.75rem;
-    padding-left: max(var(--bx-rail-width), min(10.75rem, calc(21.5rem + 1360px - 100%)));
+    padding-left: max(var(--bx-rail-width), min(10.75rem, calc(21.5rem + 1200px - 100%)));
   }
 
   .bx-rail__list,
@@ -666,43 +666,22 @@ p.bx-subhead {
     overflow: visible;
   }
 
-  /* Large / panoramic cards each own a full row so diagrams stay crystal clear and nothing stretches. */
+  /* Every architecture card owns its own full row so no card stretches or squeezes beside a neighbor. */
   .bx-t-openmetadata,
   .bx-t-knowledge,
   .bx-t-graphragazure,
   .bx-t-orchestration,
+  .bx-t-pipes,
+  .bx-t-workflow,
   .bx-t-airflow,
+  .bx-t-dbt,
+  .bx-t-terraform,
   .bx-t-domains,
   .bx-t-mcp,
+  .bx-t-grokbot,
+  .bx-t-infra,
   .bx-t-security {
     grid-column: 1 / -1;
-  }
-
-  /* Bento pair A (7 / 5): Source feeds -> Data platform + CI / CD ship path */
-  .bx-t-pipes {
-    grid-column: span 7;
-  }
-
-  .bx-t-workflow {
-    grid-column: span 5;
-  }
-
-  /* Bento pair B (5 / 7): dbt layers + Terraform infra & recovery */
-  .bx-t-dbt {
-    grid-column: span 5;
-  }
-
-  .bx-t-terraform {
-    grid-column: span 7;
-  }
-
-  /* Bento pair C (6 / 6): Grokbot architecture + Security & infrastructure */
-  .bx-t-grokbot {
-    grid-column: span 6;
-  }
-
-  .bx-t-infra {
-    grid-column: span 6;
   }
 
   /* Roles, warehouses & cost: warehouse lanes beside the Snowflake roles table on desktop */
@@ -771,6 +750,27 @@ p.bx-subhead {
   .bx-t-infra .bx-fig svg,
   .bx-t-grokbot .bx-fig svg {
     max-height: none;
+  }
+
+  /* Keep medium-width diagrams crisp at natural scale instead of blowing up to 2x on full-width rows. */
+  .bx-lead .bx-leadfig svg {
+    max-width: min(100%, 940px);
+  }
+
+  .bx-t-pipes .bx-fig svg {
+    max-width: min(100%, 840px);
+  }
+
+  .bx-t-workflow .bx-fig svg {
+    max-width: min(100%, 740px);
+  }
+
+  .bx-t-grokbot .bx-fig svg {
+    max-width: min(100%, 720px);
+  }
+
+  .bx-t-infra .bx-fig svg {
+    max-width: min(100%, 760px);
   }
 
   .bx-feat {

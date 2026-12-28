@@ -638,7 +638,7 @@ function TilePanel({ tile, tall, ship, onShip, dbId, onDb, query = '' }) {
   )
 }
 
-const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'grokbot', 'infra', 'mcp', 'security']
+const INFRA_TILE_ORDER = ['pipes', 'workflow', 'airflow', 'dbt', 'terraform', 'domains', 'mcp', 'grokbot', 'infra', 'security']
 
 export default function Projects({ openId, onOpen }) {
   const tall = useNarrow()
