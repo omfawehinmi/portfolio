@@ -1609,14 +1609,43 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-mcpm-pill {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.32rem;
   border: 1px solid #e2e5eb;
   border-radius: 999px;
-  padding: 0.05rem 0.5rem;
+  padding: 0.08rem 0.5rem;
   font-size: 0.64rem;
   font-weight: 600;
   color: #475467;
   background: #fff;
+  vertical-align: middle;
+}
+
+.bx-mcpm-pill.has-avatar {
+  padding: 0.08rem 0.5rem 0.08rem 0.14rem;
+}
+
+.bx-mcpm-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center top;
+  border: 1.5px solid #fff;
+  box-shadow: 0 0 0 1px #d0d5dd;
+  flex: none;
+  background: #0b1d36;
+}
+
+.bx-mcpm-stack {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+}
+
+.bx-mcpm-stack .bx-mcpm-avatar + .bx-mcpm-avatar {
+  margin-left: -6px;
 }
 
 .bx-mcpm-pill.is-ok {
@@ -1655,10 +1684,15 @@ dialog.project-dialog.bx-dialog.bx-dialog--erd-full .bx-fig-big:has(.bx-arch--li
 }
 
 .bx-mcpm-users th .bx-mcpm-pill {
-  display: inline-block;
+  display: inline-flex;
   margin: 0.1rem 0.15rem;
   text-transform: none;
   letter-spacing: 0;
+}
+
+.bx-mcpm-users th .bx-mcpm-avatar {
+  width: 17px;
+  height: 17px;
 }
 
 .bx-mcpm-table th small {

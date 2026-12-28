@@ -1,11 +1,34 @@
 import { useState } from 'react'
 import { DIAG } from '../data/architecture.js'
+import { publicUrl } from '../utils.js'
 import { PLATFORM } from './diagrams/architectureSvg.js'
 
 const KIND_LABEL = { read: 'read', write: 'write', jobs: 'jobs' }
 
+const USER_AVATAR = {
+  Stephen: 'stephen',
+  Eta: 'eta',
+  Cynthia: 'cynthia',
+}
+
 function Logo({ id }) {
   return PLATFORM[id] ? <img className="bx-mcpm-logo" src={PLATFORM[id].src} alt="" /> : null
+}
+
+function Avatar({ slug, title }) {
+  if (!slug) return null
+  return (
+    <img
+      className="bx-mcpm-avatar"
+      src={publicUrl(`assets/avatars/${slug}.webp`)}
+      alt=""
+      title={title}
+      width={20}
+      height={20}
+      loading="lazy"
+      decoding="async"
+    />
+  )
 }
 
 function matchesQuery(text, query) {
@@ -33,8 +56,18 @@ export default function McpMatrix({ query = '' }) {
             <Logo id="grokbot" />
             <strong>Grokbot desks</strong>
             {M.desks.map((d) => (
-              <span key={d.name} className="bx-mcpm-pill">
-                {d.name} · {d.access}
+              <span key={d.name} className={`bx-mcpm-pill${d.avatar || d.avatars ? ' has-avatar' : ''}`}>
+                {d.avatar ? <Avatar slug={d.avatar} title={d.name} /> : null}
+                {d.avatars?.length ? (
+                  <span className="bx-mcpm-stack" aria-hidden="true">
+                    {d.avatars.map((a) => (
+                      <Avatar key={a.slug} slug={a.slug} title={`${a.name} · ${a.title}`} />
+                    ))}
+                  </span>
+                ) : null}
+                <span>
+                  {d.name} · {d.access}
+                </span>
               </span>
             ))}
           </div>
@@ -76,11 +109,15 @@ export default function McpMatrix({ query = '' }) {
               <th>Used by</th>
               {M.servers.map((s) => (
                 <th key={s.id} className="is-num">
-                  {s.users.map((u) => (
-                    <span key={u} className="bx-mcpm-pill">
-                      {u}
-                    </span>
-                  ))}
+                  {s.users.map((u) => {
+                    const slug = USER_AVATAR[u]
+                    return (
+                      <span key={u} className={`bx-mcpm-pill${slug ? ' has-avatar' : ''}`}>
+                        {slug ? <Avatar slug={slug} title={u} /> : null}
+                        <span>{u}</span>
+                      </span>
+                    )
+                  })}
                 </th>
               ))}
               <th className="is-kind" />

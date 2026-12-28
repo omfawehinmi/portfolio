@@ -1,0 +1,87 @@
+{
+  "amina": {
+    "name": "Amina",
+    "title": "Household Admin",
+    "file": "assets/avatars/amina.webp"
+  },
+  "art": {
+    "name": "Art",
+    "title": "Growth Desk",
+    "file": "assets/avatars/art.webp"
+  },
+  "courtland": {
+    "name": "Courtland",
+    "title": "DevOps & Security",
+    "file": "assets/avatars/courtland.webp"
+  },
+  "cynthia": {
+    "name": "Cynthia",
+    "title": "Moonshot & Architecture Advisory",
+    "file": "assets/avatars/cynthia.webp"
+  },
+  "dami": {
+    "name": "Dami",
+    "title": "Lab Chief of Staff",
+    "file": "assets/avatars/dami.webp"
+  },
+  "elias": {
+    "name": "Elias",
+    "title": "Migration Support \u00b7 Controls Perception Desk",
+    "file": "assets/avatars/elias.webp"
+  },
+  "eta": {
+    "name": "Eta",
+    "title": "Household COO",
+    "file": "assets/avatars/eta.webp"
+  },
+  "ibrahim": {
+    "name": "Ibrahim",
+    "title": "Platform Desk",
+    "file": "assets/avatars/ibrahim.webp"
+  },
+  "ismael": {
+    "name": "Ismael",
+    "title": "Migration Support \u00b7 Soft Robotics",
+    "file": "assets/avatars/ismael.webp"
+  },
+  "koirede": {
+    "name": "Koirede",
+    "title": "Newsroom",
+    "file": "assets/avatars/koirede.webp"
+  },
+  "laila": {
+    "name": "Laila",
+    "title": "Global Sourcing Lead",
+    "file": "assets/avatars/laila.webp"
+  },
+  "lilian": {
+    "name": "Lilian",
+    "title": "Design Desk",
+    "file": "assets/avatars/lilian.webp"
+  },
+  "maryam": {
+    "name": "Maryam",
+    "title": "Funding Desk",
+    "file": "assets/avatars/maryam.webp"
+  },
+  "ola": {
+    "name": "Ola",
+    "title": "Robotics Desk",
+    "file": "assets/avatars/ola.webp"
+  },
+  "richard": {
+    "name": "Richard",
+    "title": "Brand Desk",
+    "file": "assets/avatars/richard.webp"
+  },
+  "stephen": {
+    "name": "Stephen",
+    "title": "Household CFO",
+    "file": "assets/avatars/stephen.webp"
+  },
+  "zainab": {
+    "name": "Zainab",
+    "title": "Comms",
+    "file": "assets/avatars/zainab.webp"
+  }
+}
